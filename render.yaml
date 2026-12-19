@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: nurs-shop-server
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: FINIK_API_KEY
+        sync: false
+      - key: FINIK_PRIVATE_PEM
+        sync: false
+      - key: FINIK_ACCOUNT_ID
+        sync: false
+      - key: FINIK_QR_NAME
+        value: NURS SHOP
+      - key: FINIK_ENV
+        value: beta
+      - key: PUBLIC_SERVER_URL
+        sync: false
+      - key: SHOP_SUCCESS_URL
+        value: https://rozaisaeva17071994-collab.github.io/nurs-shop/
+      - key: ALLOWED_ORIGINS
+        value: https://rozaisaeva17071994-collab.github.io
