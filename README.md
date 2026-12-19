@@ -1,21 +1,33 @@
-# NURS SHOP server (Finik Web SDK starter)
+# NURS DANAT KG server
 
-## Deploy
-1. Upload this folder to a private GitHub repository.
-2. In Render, create a Blueprint from the repository (it reads `render.yaml`).
-3. In Render Environment, set the variables from `.env.example`.
-4. Use `FINIK_ENV=beta` for testing first. Switch to `prod` only after Finik confirms production credentials and setup.
-5. Keep `FINIK_PRIVATE_PEM`, `FINIK_API_KEY`, and `ADMIN_TOKEN` only in Render Environment. Never commit them to GitHub or put them in browser JavaScript.
+Node.js backend starter using Finik Web SDK (QR acquiring).
 
-## Finik details
-- This uses the official Web SDK endpoint `POST /v1/payment`, not `/payment`.
-- Each request is signed with RSA-SHA256 using the private PEM and `@mancho.devs/authorizer`.
-- A successful request returns a 302 with the payment URL in the `Location` header.
-- The API key alone is not enough: Finik's Web SDK also requires the private key, Finik account ID, QR display name, redirect URL, and webhook URL.
+## Render settings
+- Runtime: Node
+- Build command: `npm install`
+- Start command: `npm start`
+- Health check: `/health`
 
-## Important before real payments
-- The webhook route is intentionally a placeholder. It does NOT verify Finik webhook signatures and does NOT mark orders paid.
-- Add the official webhook signature verification and payload handling before treating a payment as successful.
-- Orders currently live in memory and disappear after restart. Add persistent database storage before production.
-- The current admin review is manual and should only be used after checking the payment in the Finik merchant account.
-- The browser-supplied amount is not yet validated against a server-side package catalogue. Add a trusted catalogue before production.
+## Required Render Environment
+Set every variable from `.env.example` in Render. Do not upload real keys to GitHub or send them in chat.
+`PACKAGES_JSON` must contain your actual package IDs and prices. Example:
+`{"diamonds_100":{"label":"100 diamonds","amount":100},"diamonds_310":{"label":"310 diamonds","amount":310}}`
+The amounts above are examples only; replace them with the exact prices configured in your shop.
+
+For `FINIK_ENV`, use `beta` while testing and `production` only after Finik activates your live credentials.
+`FINIK_PRIVATE_PEM` is the private PEM contents. `FINIK_PUBLIC_KEY` is the Finik public key for the selected environment, used to verify webhooks.
+
+## Routes
+- `GET /` and `GET /health`
+- `GET /api/config`
+- `POST /api/orders` body: `{ "playerId": "...", "nickname": "...", "packageId": "..." }`
+- `POST /api/payments/finik/create` body: `{ "orderId": "..." }`
+- `POST /api/webhooks/finik` (Finik signature + timestamp verified)
+- `GET /api/admin/orders` with `Authorization: Bearer ADMIN_TOKEN`
+- `POST /api/admin/orders/:id/review` with `Authorization: Bearer ADMIN_TOKEN` and body `{ "decision": "approve" }` or `{ "decision": "reject" }`
+
+## Important limitations before production
+Orders are stored in memory for this starter and are lost on restart/redeploy. Connect a persistent database such as PostgreSQL before real sales.
+This server only creates Finik QR payments; MVP Shop API and receipt-image upload are not implemented here.
+The admin approval endpoint only approves an order after a verified Finik webhook has marked it `paid`.
+Test with Finik beta first. Do not use real customer payments until database persistence, website integration, package prices, provider credentials and end-to-end tests are completed.
