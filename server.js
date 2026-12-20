@@ -208,21 +208,31 @@ function adminOnly(req, res, next) {
 function getPackages() {
   try {
     const value = JSON.parse(process.env.PACKAGES_JSON || "{}");
-    if (!value || typeof value !== "object" || Array.isArray(value)) {
-      throw new Error("PACKAGES_JSON must be a JSON object keyed by package ID");
+    if (!value || typeof value !== "object" ||
+        (!Array.isArray(value) && Object.getPrototypeOf(value) !== Object.prototype)) {
+      throw new Error("PACKAGES_JSON must be a JSON object keyed by package ID or an array of packages");
     }
-    return Object.fromEntries(Object.entries(value).map(([id, item]) => {
-      if (!item || typeof item !== "object" || !item.label ||
+    const entries = Array.isArray(value)
+      ? value.map(item => [item?.id, item])
+      : Object.entries(value);
+    const packages = entries.map(([id, item]) => {
+      const packageId = typeof id === "string" ? id.trim() : "";
+      if (!packageId || !item || typeof item !== "object" || Array.isArray(item) ||
+          typeof item.label !== "string" || !item.label.trim() ||
           !Number.isFinite(Number(item.amount)) || Number(item.amount) <= 0) {
         throw new Error(`Invalid package configuration for ${id}`);
       }
-      return [id, {
-        id,
-        label: String(item.label),
+      return [packageId, {
+        id: packageId,
+        label: item.label.trim(),
         amount: Number(item.amount),
         currency: String(item.currency || "сом")
       }];
-    }));
+    });
+    if (new Set(packages.map(([id]) => id)).size !== packages.length) {
+      throw new Error("PACKAGES_JSON contains duplicate package IDs");
+    }
+    return Object.fromEntries(packages);
   } catch (error) {
     if (error instanceof SyntaxError) throw new Error("PACKAGES_JSON must contain valid JSON");
     throw error;
@@ -230,7 +240,7 @@ function getPackages() {
 }
 
 function missingSettings(names) {
-  return names.filter(key => !process.env[key]);
+  return names.filter(key => !process.env[key]?.trim());
 }
 
 function finikConfigMissing() {
@@ -264,10 +274,13 @@ async function lookupPlayer(playerId) {
   const response = await fetch(endpoint, {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${process.env.MVP_API_KEY}`,
+      Authorization: `Bearer ${process.env.MVP_API_KEY.trim()}`,
       "Content-Type": "application/json"
     },
-    body: JSON.stringify({ playerId }),
+    body: JSON.stringify({
+      product_id: "ff.cis.dia.110",
+      fields: { player_id: playerId }
+    }),
     signal: AbortSignal.timeout(10000)
   });
   if (!response.ok) {
@@ -283,14 +296,22 @@ async function lookupPlayer(playerId) {
     error.status = 502;
     throw error;
   }
-  if (result?.valid !== true) return null;
-  const player = result.player;
-  if (!player || String(player.id) !== playerId || typeof player.name !== "string" || !player.name.trim()) {
+  if (result?.valid === false || result?.success === false || result?.ok === false ||
+      result?.status === false || ["error", "failed", "not_found"].includes(String(result?.status).toLowerCase())) {
+    return null;
+  }
+  const player = result?.data?.player ?? result?.data ?? result?.player ?? result?.result?.player ?? result?.result;
+  const nickname = typeof player?.nickname === "string" ? player.nickname.trim()
+    : typeof player?.name === "string" ? player.name.trim()
+      : "";
+  const returnedPlayerId = player?.player_id ?? player?.playerId ?? player?.id;
+  if (!player || (returnedPlayerId != null && String(returnedPlayerId) !== playerId) ||
+      !nickname || nickname.length > 64 || /[\u0000-\u001f\u007f]/.test(nickname)) {
     const error = new Error("MVP Shop API returned an invalid player record");
     error.status = 502;
     throw error;
   }
-  return { id: playerId, nickname: player.name.trim(), region: player.region || null };
+  return { id: playerId, nickname, region: player.region || null };
 }
 
 app.get("/", (_req, res) => res.json({ service: "NURS DANAT KG API", status: "running" }));
