@@ -1,546 +1,421 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ky">
 <head>
-<meta charset="utf-8">
-<title>NURS SHOP — Free Fire Алмаз дүкөнү</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#050807">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;800&family=Russo+One&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#050807;--g:#39ff14;--g2:#00ff9c;--gold:#ffc83d;--gold2:#ff9d00;--tx:#eafff0;--mu:#80a592;--line:rgba(57,255,20,.22);--red:#ff3b5c;--yel:#ffd600;
---hero-img:none;--fh:"Russo One","Exo 2",system-ui,sans-serif;--fb:"Exo 2",system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--fb);min-height:100vh;overflow-x:hidden;padding-bottom:30px}
-body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 40% at 15% 0,rgba(57,255,20,.12),transparent),radial-gradient(50% 35% at 90% 20%,rgba(255,200,61,.08),transparent)}
-.wrap{max-width:1040px;margin:0 auto;padding:0 14px}
-svg.gm{width:38px;height:38px;filter:drop-shadow(0 0 6px rgba(57,255,20,.6))}
-/* boot loader */
-#boot{position:fixed;inset:0;z-index:99;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:14px;transition:opacity .5s,visibility .5s}
-#boot.off{opacity:0;visibility:hidden}
-#boot svg{width:84px;height:84px;animation:pulse 1.2s ease-in-out infinite;filter:drop-shadow(0 0 18px var(--g))}
-#boot b{font-family:var(--fh);letter-spacing:4px;color:var(--gold);font-weight:400}
-#boot i{display:block;width:150px;height:3px;background:#0f1f14;border-radius:3px;overflow:hidden}
-#boot i:after{content:"";display:block;width:40%;height:100%;background:linear-gradient(90deg,var(--g),var(--gold));animation:ld 1s linear infinite}
-@keyframes ld{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
-@keyframes pulse{50%{transform:scale(1.12)}}
-/* header */
-header{position:sticky;top:0;z-index:10;background:rgba(5,8,7,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
-.brand{display:flex;align-items:center;gap:9px;cursor:pointer}
-.brand svg{width:36px;height:36px;filter:drop-shadow(0 0 8px rgba(57,255,20,.7))}
-.brand b{font-family:var(--fh);font-weight:400;font-size:21px;letter-spacing:1.5px;background:linear-gradient(180deg,#fff0b0,var(--gold) 55%,var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.brand b em{font-style:normal;margin-left:5px;background:linear-gradient(180deg,#b8ffa6,var(--g));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 18px rgba(57,255,20,.55)}
-nav{display:flex;gap:6px}
-nav button{font-family:var(--fb);font-weight:700;background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--mu);padding:8px 13px;border-radius:11px;font-size:13px;cursor:pointer;transition:.2s}
-nav button:hover{color:var(--tx);border-color:var(--g)}
-nav button.on{color:#021;background:linear-gradient(135deg,var(--g),var(--g2));border-color:transparent;box-shadow:0 0 16px rgba(57,255,20,.55)}
-/* hero */
-.hero{position:relative;overflow:hidden;margin:16px 0 20px;border-radius:24px;border:1px solid var(--line);background:linear-gradient(160deg,#04140a,#06190e 50%,#0a1405);box-shadow:0 0 40px rgba(57,255,20,.18),inset 0 0 60px rgba(57,255,20,.06);isolation:isolate}
-.hero-photo{position:absolute;inset:0;background:var(--hero-img) center/cover;opacity:.35;z-index:-3}
-.hero .grid3d{position:absolute;left:-30%;right:-30%;bottom:-10%;height:70%;z-index:-2;background-image:linear-gradient(rgba(57,255,20,.28) 1px,transparent 1px),linear-gradient(90deg,rgba(57,255,20,.28) 1px,transparent 1px);background-size:44px 44px;transform:perspective(260px) rotateX(62deg);-webkit-mask-image:linear-gradient(transparent,#000 40%);mask-image:linear-gradient(transparent,#000 40%);animation:gridmove 2.2s linear infinite}
-@keyframes gridmove{to{background-position:0 44px}}
-.hero .beam{position:absolute;top:-20%;bottom:-20%;width:34%;z-index:-1;background:linear-gradient(100deg,transparent,rgba(255,255,255,.1),rgba(57,255,20,.14),transparent);transform:skewX(-18deg) translateX(-200%);animation:beam 6s ease-in-out infinite}
-@keyframes beam{0%{transform:skewX(-18deg) translateX(-200%)}60%,100%{transform:skewX(-18deg) translateX(420%)}}
-.hero-in{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:8px;padding:34px 26px}
-.tag{display:inline-flex;gap:7px;align-items:center;font-size:12px;font-weight:700;letter-spacing:1px;color:var(--gold);border:1px solid rgba(255,200,61,.4);background:rgba(255,200,61,.07);padding:5px 12px;border-radius:30px}
-.hero h1{font-family:var(--fh);font-weight:400;margin:14px 0 10px;font-size:clamp(28px,6vw,52px);line-height:1.05}
-.hero h1 .gl{color:var(--g);text-shadow:0 0 20px var(--g),0 0 50px rgba(57,255,20,.5)}
-.hero h1 .gd{background:linear-gradient(180deg,#fff2b8,var(--gold),var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{margin:0 0 20px;color:#a9cdb6;font-size:15px;max-width:460px;line-height:1.5}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-.chips span{font-size:12px;font-weight:700;padding:6px 11px;border-radius:30px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:#bfe6cb}
-.art{position:relative;display:grid;place-items:center;min-height:250px}
-.art .halo{position:absolute;width:75%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(57,255,20,.55),rgba(0,255,156,.12) 55%,transparent 70%);animation:halo 3.2s ease-in-out infinite}
-@keyframes halo{50%{transform:scale(1.15);opacity:.7}}
-.art .big{width:min(78%,290px);position:relative;animation:flo 4.5s ease-in-out infinite;filter:drop-shadow(0 18px 24px rgba(0,0,0,.6)) drop-shadow(0 0 22px rgba(57,255,20,.6))}
-.art .s{position:absolute;width:15%;animation:flo 3.5s ease-in-out infinite}
-.art .s1{left:4%;top:10%;animation-delay:-1s}.art .s2{right:2%;top:28%;width:12%;animation-delay:-2s}.art .s3{right:14%;bottom:6%;width:17%;animation-delay:-.5s}.art .s4{left:10%;bottom:12%;width:11%;animation-delay:-2.7s}
-@keyframes flo{50%{transform:translateY(-12px) rotate(3deg)}}
-.crosshair{position:absolute;right:6%;top:8%;width:46px;height:46px;opacity:.5;animation:spin 14s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-/* buttons */
-.btn{position:relative;overflow:hidden;width:100%;border:0;border-radius:16px;padding:16px 18px;font-family:var(--fh);font-size:16px;letter-spacing:.5px;cursor:pointer;color:#02140a;background:linear-gradient(135deg,var(--g),var(--g2));box-shadow:0 0 22px rgba(57,255,20,.55),inset 0 -3px 0 rgba(0,0,0,.18);transition:transform .12s,box-shadow .2s}
-.btn:before{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:shine 3.2s ease-in-out infinite}
-@keyframes shine{60%,100%{left:130%}}
-.btn:hover{box-shadow:0 0 34px rgba(57,255,20,.85),inset 0 -3px 0 rgba(0,0,0,.18)}
-.btn:active{transform:scale(.96)}
-.btn:disabled{opacity:.4;box-shadow:none;cursor:not-allowed}.btn:disabled:before{display:none}
-.btn.gold{background:linear-gradient(135deg,#ffe27a,var(--gold) 50%,var(--gold2));box-shadow:0 0 22px rgba(255,200,61,.5),inset 0 -3px 0 rgba(0,0,0,.18)}
-.btn.hero-b{width:auto;display:inline-block;padding:16px 30px;font-size:17px}
-.btn.sm{width:auto;padding:10px 14px;font-size:13px;border-radius:11px;font-family:var(--fb);font-weight:800}
-.btn.red{background:linear-gradient(135deg,#ff5a76,var(--red));color:#fff;box-shadow:0 0 14px rgba(255,59,92,.4)}
-.btn.ghost{background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--tx);box-shadow:none}.btn.ghost:before{display:none}
-/* glass cards */
-.card{position:relative;background:rgba(255,255,255,.035);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:16px;box-shadow:0 0 28px rgba(57,255,20,.07),inset 0 1px 0 rgba(255,255,255,.06);transition:border-color .25s,box-shadow .25s}
-.card:hover{border-color:rgba(57,255,20,.5);box-shadow:0 0 34px rgba(57,255,20,.16),inset 0 1px 0 rgba(255,255,255,.08)}
-h2{margin:0 0 14px;font-size:17px;font-weight:800;display:flex;align-items:center;gap:10px;color:#fff}
-h2 i{font-style:normal;font-family:var(--fh);background:linear-gradient(135deg,var(--gold),var(--gold2));color:#2a1a00;width:28px;height:28px;border-radius:9px;display:inline-grid;place-items:center;font-size:14px;box-shadow:0 0 12px rgba(255,200,61,.5)}
-label{font-size:12px;color:var(--mu);display:block;margin:12px 0 5px;font-weight:600}
-input{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--line);color:var(--tx);padding:14px;border-radius:13px;font-size:16px;font-family:var(--fb);outline:none;transition:.2s}
-input:focus{border-color:var(--g);box-shadow:0 0 16px rgba(57,255,20,.4)}
-input[type=file]{padding:10px}
-/* layout */
-.shop{display:grid;gap:0 18px}
-@media(min-width:860px){.shop{grid-template-columns:minmax(0,1fr) 370px;align-items:start}#c-pk{grid-column:1;grid-row:1/3}#c-pl{grid-column:2;grid-row:1}#c-pay{grid-column:2;grid-row:2;position:sticky;top:76px}}
-@media(max-width:700px){.hero-in{grid-template-columns:1fr;padding:24px 18px 8px}.art{min-height:210px;order:-1}.hero p{max-width:none}.crosshair{display:none}}
-@media(max-width:380px){header .wrap{gap:4px;padding-inline:8px}.brand{gap:4px}.brand b{font-size:15px;letter-spacing:0}.brand b em{margin-left:2px}nav{gap:3px}nav button{padding:7px 6px;font-size:10px;border-radius:8px}}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-@media(min-width:520px){.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
-/* packs */
-.pk{position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(57,255,20,.07),rgba(0,0,0,.35));border:1px solid var(--line);border-radius:16px;padding:14px 8px 12px;text-align:center;cursor:pointer;transition:transform .18s,border-color .2s,box-shadow .2s;animation:pop .5s both}
-.pk:nth-child(2){animation-delay:.05s}.pk:nth-child(3){animation-delay:.1s}.pk:nth-child(4){animation-delay:.15s}.pk:nth-child(5){animation-delay:.2s}.pk:nth-child(6){animation-delay:.25s}
-@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.95)}}
-.pk:hover{transform:translateY(-4px);border-color:var(--g);box-shadow:0 8px 26px rgba(57,255,20,.3)}
-.pk:active{transform:scale(.95)}
-.pk .ic{height:48px;display:grid;place-items:center}
-.pk .ic .gm{width:44px;height:44px;transition:transform .25s}.pk:hover .ic .gm{transform:scale(1.15) rotate(-6deg)}
-.pk .nm{font-size:14px;font-weight:800;margin:6px 0 4px}
-.pk .pr{display:inline-block;font-weight:800;color:#2a1a00;background:linear-gradient(135deg,#ffe27a,var(--gold));padding:4px 11px;border-radius:30px;font-size:13px}
-.pk.sel{border-color:var(--g);background:linear-gradient(160deg,rgba(57,255,20,.2),rgba(0,0,0,.35));box-shadow:0 0 0 1px var(--g),0 0 26px rgba(57,255,20,.6);animation:selp .4s}
-.pk.sel:after{content:"✓";position:absolute;top:6px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--g);color:#021;font-size:12px;font-weight:900;display:grid;place-items:center}
-@keyframes selp{40%{transform:scale(1.07)}}
-.cat{font-size:12px;color:var(--gold);margin:14px 0 9px;text-transform:uppercase;letter-spacing:2px;font-weight:800}
-.skel{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.skel div{height:118px;border-radius:16px;background:linear-gradient(100deg,rgba(255,255,255,.03) 30%,rgba(57,255,20,.12) 50%,rgba(255,255,255,.03) 70%) 0 0/250% 100%;animation:sk 1.2s linear infinite}
-@keyframes sk{to{background-position:-250% 0}}
-.tot{display:flex;justify-content:space-between;align-items:center;margin:4px 0 16px;font-size:14px;color:var(--mu)}
-.tot b{font-family:var(--fh);font-weight:400;color:var(--gold);font-size:24px;text-shadow:0 0 16px rgba(255,200,61,.5)}
-.sec{font-family:var(--fh);font-weight:400;text-align:center;font-size:22px;margin:30px 0 16px}.sec b{color:var(--g);font-weight:400;text-shadow:0 0 16px rgba(57,255,20,.6)}
-.steps{display:grid;gap:12px}
-@media(min-width:700px){.steps{grid-template-columns:repeat(4,1fr)}}
-.steps .card{margin:0;text-align:center;padding:16px 12px}
-.steps .card b{display:block;font-family:var(--fh);font-weight:400;font-size:28px;color:var(--g);text-shadow:0 0 14px var(--g)}
-.steps .card span{font-size:13px;color:#b4d3c0}
-.pk:before{content:"";position:absolute;left:50%;top:-35%;width:130%;aspect-ratio:1;transform:translateX(-50%);background:radial-gradient(circle,rgba(57,255,20,.35),transparent 60%);opacity:.45;transition:opacity .25s;pointer-events:none}
-.pk:hover:before,.pk.sel:before{opacity:1}
-.pk .ic{position:relative;display:flex;justify-content:center;align-items:center;height:58px}
-.pk .ic .gm{width:44px;height:44px;margin:0 -7px;animation:gf 3s ease-in-out infinite}
-.pk .ic .gm:nth-child(2){width:54px;height:54px;z-index:1;animation-delay:-1s}.pk .ic .gm:nth-child(3){animation-delay:-2s}
-@keyframes gf{50%{transform:translateY(-5px) rotate(4deg)}}
-.pk .amt{position:relative;font-family:var(--fh);font-size:26px;line-height:1.1;margin-top:4px}
-.pk .amt em{font-style:normal;font-size:14px;color:var(--g);text-shadow:0 0 10px var(--g);margin-left:4px}
-.pk .unit{position:relative;font-size:11px;color:var(--mu);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
-.pk .nm,.pk .pr{position:relative}
-.st.approved,.st.paid{background:rgba(57,255,20,.16);color:var(--g)}.st.paymentcreated{background:rgba(255,214,0,.15);color:var(--yel)}
-.pk{padding:8px 8px 14px}
-.pk .ph{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:398/318;margin:0 0 9px;box-shadow:0 0 14px rgba(57,255,20,.22);transition:box-shadow .25s}
-.pk:hover .ph,.pk.sel .ph{box-shadow:0 0 24px rgba(57,255,20,.65)}
-.pk .ph img{display:block;width:100%;height:100%;object-fit:cover;animation:imgf 4.5s ease-in-out infinite}
-@keyframes imgf{50%{transform:scale(1.045)}}
-.pk .ph .ic{height:100%;background:linear-gradient(160deg,#10281a,#07100a)}
-.idrow{display:flex;gap:8px}.idrow input{flex:1;min-width:0}.idrow .btn{flex:none}
-input[readonly]{border-style:dashed;color:var(--g2)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.stats div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
-.stats b{display:block;font-family:var(--fh);font-weight:400;font-size:17px;color:var(--gold)}.stats span{font-size:11px;color:var(--mu)}
-/* messages / status */
-.msg{padding:12px 14px;border-radius:13px;font-size:14px;margin-top:12px;display:none;word-break:break-word;line-height:1.4}
-.msg.on{display:block;animation:pop .3s}
-.msg.err{background:rgba(255,59,92,.1);border:1px solid var(--red);color:#ffc0cb}
-.msg.ok{background:rgba(57,255,20,.1);border:1px solid var(--g);color:#d0ffc6}
-.msg.info{background:rgba(255,214,0,.08);border:1px solid var(--yel);color:#fff3a0}
-.st{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:800;background:#222;color:#ccc}
-.st.paid,.st.completed,.st.success,.st.delivered{background:rgba(57,255,20,.16);color:var(--g);box-shadow:0 0 10px rgba(57,255,20,.3)}
-.st.pending,.st.created,.st.processing{background:rgba(255,214,0,.15);color:var(--yel)}
-.st.rejected,.st.failed,.st.cancelled{background:rgba(255,59,92,.15);color:var(--red)}
-.row{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:7px 0;border-bottom:1px dashed rgba(57,255,20,.15)}
-.row span:first-child{color:var(--mu)}.row span:last-child{text-align:right;word-break:break-all}
-.ord{background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
-.acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
-.rc{font-size:13px;color:var(--mu)}.rc img{max-width:100%;border-radius:12px;margin-top:8px;border:1px solid var(--line)}
-.hide{display:none!important}
-.spin{display:inline-block;width:15px;height:15px;border:3px solid rgba(0,0,0,.35);border-top-color:#021;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:8px}
-@keyframes sp{to{transform:rotate(360deg)}}
-footer{text-align:center;color:#4c6d5a;font-size:12px;margin-top:30px;padding:0 14px}
-/* reveal */
-.rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}.rv.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#050807">
+  <meta name="description" content="NURS DANAT KG — Free Fire алмаз жана ваучер дүкөнү">
+  <title>NURS DANAT KG — NURS SHOP</title>
+  <style>
+    :root{color-scheme:dark;--bg:#050807;--panel:#0c1511;--panel2:#101d16;--line:#1d3829;--green:#20e879;--green2:#9cffc1;--gold:#f4c75e;--text:#f2fff7;--muted:#9bb3a4;--red:#ff6b6b}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:radial-gradient(ellipse at 50% -20%,#153a25 0,#07110b 42%,var(--bg) 78%);color:var(--text);font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+    a{color:var(--green2)}
+    .wrap{width:min(1080px,calc(100% - 28px));margin:auto}
+    header{position:sticky;top:0;z-index:10;background:#050b08ed;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}
+    .brand{font-size:21px;font-weight:950;letter-spacing:.08em}.brand span{color:var(--green)}
+    .nav{display:flex;gap:14px;flex-wrap:wrap}.nav a{text-decoration:none;color:var(--muted);font-size:14px}
+    .hero{margin:24px 0;padding:clamp(24px,5vw,48px);border:1px solid #28543a;border-radius:24px;background:linear-gradient(120deg,#0b1b12ee,#102b1bdb),radial-gradient(circle at 90% 10%,#1b7442,transparent 45%);box-shadow:0 18px 60px #0008}
+    .eyebrow{color:var(--green);font-weight:800;letter-spacing:.16em;font-size:12px}
+    h1{font-size:clamp(34px,7vw,62px);line-height:1.02;margin:12px 0;color:#fff}
+    h1 span{color:var(--green);text-shadow:0 0 25px #20e87955}
+    .hero p{max-width:650px;color:#c4d9cc}
+    .chips{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}
+    .chip{border:1px solid #28543a;background:#07130c;border-radius:99px;padding:7px 12px;color:#d8f6e3;font-size:13px}
+    .section{margin:30px 0}
+    .section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:14px}
+    h2{font-size:22px;margin:0}.sub{color:var(--muted);font-size:13px}
+    .notice{display:none;padding:12px 14px;border:1px solid #80672b;background:#241d0c;border-radius:12px;color:#ffe5a0;margin:14px 0}
+    .notice.show{display:block}.notice.error{border-color:#713333;background:#230e0e;color:#ffb3b3}.notice.good{border-color:#23633d;background:#0b2114;color:#aaffc7}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+    .pack{border:1px solid var(--line);border-radius:17px;background:linear-gradient(155deg,#112219,#09110c);padding:17px;min-height:150px;display:flex;flex-direction:column;gap:8px;cursor:pointer;text-align:left;color:var(--text);font:inherit;transition:.18s}
+    .pack:hover,.pack.selected{border-color:var(--green);box-shadow:0 0 0 2px #20e87922,0 10px 28px #0005;transform:translateY(-2px)}
+    .gem{font-size:25px}.pack strong{font-size:19px}.price{color:var(--green);font-size:20px;font-weight:900;margin-top:auto}.pack small{color:var(--muted)}
+    .card{background:linear-gradient(145deg,#0e1a13,#09110c);border:1px solid var(--line);border-radius:18px;padding:18px}
+    label{display:block;font-size:13px;color:#c8dfd0;font-weight:700;margin:12px 0 6px}
+    input,select{width:100%;background:#050b08;border:1px solid #294735;border-radius:11px;padding:13px;color:#fff;font:inherit;outline:none}
+    input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #20e87920}
+    .row{display:flex;gap:9px}.row>*{min-width:0}.row input{flex:1}
+    .btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:11px;padding:12px 17px;background:linear-gradient(100deg,#16c964,#8affb3);color:#041009;font-weight:900;font-size:14px;cursor:pointer;text-decoration:none}
+    .btn.secondary{background:#17271d;color:#d9f6e4;border:1px solid #31533c}
+    .btn.gold{background:linear-gradient(100deg,#c9952d,#ffe08a);color:#171006}
+    .btn:disabled{opacity:.45;cursor:not-allowed}
+    .msg{font-size:13px;margin-top:8px;color:var(--muted);min-height:19px}.msg.ok{color:#8effb3}.msg.err{color:#ff9696}
+    .summary{display:flex;justify-content:space-between;gap:10px;padding:13px;border:1px dashed #386247;border-radius:12px;margin:12px 0;color:#d7f6e2}
+    .summary b{color:var(--green)}
+    .hidden{display:none!important}
+    .status{display:inline-block;padding:4px 9px;border-radius:99px;background:#1b3022;color:#b8ffd0;font-size:12px}
+    .admin{margin:36px 0 60px}
+    table{width:100%;border-collapse:collapse;min-width:600px}
+    th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px;vertical-align:top}
+    th{color:var(--green2)}
+    .table-wrap{overflow:auto}
+    footer{border-top:1px solid var(--line);padding:24px 0 90px;color:var(--muted);font-size:13px}
+    .bottom{display:none}
+    @media(max-width:620px){.nav{display:none}.row{flex-direction:column}.row .btn{width:100%}.section-head{align-items:start;flex-direction:column}.bottom{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:9;justify-content:space-around;background:#050b08f2;border-top:1px solid var(--line);padding:10px 4px calc(10px + env(safe-area-inset-bottom));backdrop-filter:blur(12px)}.bottom a{font-size:11px;color:#b8d2c2;text-decoration:none;text-align:center}.bottom a span{display:block;font-size:18px}}
+  </style>
 </head>
 <body>
-
-<!-- SVG элементтер: алмаз, логотип -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-<defs>
-<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b8"/><stop offset=".5" stop-color="#ffc83d"/><stop offset="1" stop-color="#ff9d00"/></linearGradient>
-<symbol id="gem" viewBox="0 0 300 300">
-<polygon points="90,70 150,70 120,120" fill="#8dffd8"/><polygon points="150,70 210,70 180,120" fill="#35e69c"/>
-<polygon points="90,70 120,120 50,120" fill="#1cc47f"/><polygon points="150,70 180,120 120,120" fill="#c4ffe9"/>
-<polygon points="210,70 250,120 180,120" fill="#0e9a5b"/><polygon points="50,120 120,120 150,260" fill="#14a566"/>
-<polygon points="120,120 180,120 150,260" fill="#5ff7b4"/><polygon points="180,120 250,120 150,260" fill="#0a7a49"/>
-<polygon points="100,78 140,78 122,108" fill="#fff" opacity=".45"/>
-</symbol>
-</defs></svg>
-
-<div id="boot"><svg viewBox="0 0 300 300"><use href="#gem"/></svg><b>NURS SHOP</b><i></i></div>
-
-<header><div class="wrap">
-  <div class="brand" onclick="go('shop')">
-    <svg viewBox="0 0 40 40"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#39ff14"/><stop offset="1" stop-color="#ffc83d"/></linearGradient></defs><polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="#06160c" stroke="url(#lg)" stroke-width="2"/><path d="M12 28V12l16 16V12" fill="none" stroke="url(#lg)" stroke-width="3.2" stroke-linejoin="round"/></svg>
-    <b>NURS<em>SHOP</em></b>
+<header>
+  <div class="wrap top">
+    <div class="brand">NURS <span>DANAT</span> KG</div>
+    <nav class="nav"><a href="#packages">Пакеттер</a><a href="#order">Заказ</a><a href="#status">Заказ абалы</a><a href="#admin">Админ</a></nav>
+    <a class="btn" href="#packages">Сатып алуу</a>
   </div>
-  <nav>
-    <button id="n-shop" class="on" onclick="go('shop')">Дүкөн</button>
-    <button id="n-track" onclick="go('track')">Заказ</button>
-    <button id="n-admin" onclick="go('admin')">Админ</button>
-  </nav>
-</div></header>
+</header>
 
 <main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">FREE FIRE • NURS SHOP</div>
+    <h1>АЛМАЗДАРДЫ<br><span>ТАНДА!</span></h1>
+    <p>Free Fire алмаздары жана ваучерлери. Пакетти танда, оюн ID'син текшер жана жеткиликтүү төлөм ыкмасы аркылуу улант.</p>
+    <div class="chips"><span class="chip">⚡ Онлайн заказ</span><span class="chip">🛡️ ID текшерүү</span><span class="chip">💚 NURS SHOP</span></div>
+  </section>
 
-<!-- ДҮКӨН -->
-<section id="v-shop">
-  <div class="hero rv">
-    <div class="hero-photo"></div><div class="grid3d"></div><div class="beam"></div>
-    <svg class="crosshair" viewBox="0 0 48 48" fill="none" stroke="#39ff14" stroke-width="2"><circle cx="24" cy="24" r="14"/><path d="M24 2v12M24 34v12M2 24h12M34 24h12"/></svg>
-    <div class="hero-in">
-      <div>
-        <span class="tag">⚡ ТЕЗ · ИШЕНИМДҮҮ · 24/7</span>
-        <h1><span class="gd">Free Fire</span><br><span class="gl">АЛМАЗ</span> дүкөнү</h1>
-        <p>Player ID киргизиңиз, пакет тандаңыз жана Finik аркылуу коопсуз төлөңүз. Алмаз аккаунтуңузга салынат.</p>
-        <button class="btn hero-b gold" onclick="toShop()">💎 Алмаз сатып алуу</button>
-        <div class="chips"><span>🔒 Finik төлөмү</span><span>🎟️ Ваучерлер</span><span>📲 Мобилдик</span></div>
-      </div>
-      <div class="art">
-        <div class="halo"></div>
-        <svg class="s s1" viewBox="0 0 300 300"><use href="#gem"/></svg>
-        <svg class="s s2" viewBox="0 0 300 300"><use href="#gem"/></svg>
-        <svg class="s s3" viewBox="0 0 300 300"><use href="#gem"/></svg>
-        <svg class="s s4" viewBox="0 0 300 300"><use href="#gem"/></svg>
-        <svg class="big" viewBox="0 0 300 300"><use href="#gem"/></svg>
-      </div>
+  <div id="notice" class="notice"></div>
+
+  <section class="section" id="packages">
+    <div class="section-head"><div><h2>💎 Алмаз жана ваучерлер</h2><div class="sub">Баалар Render серверинен жүктөлөт</div></div><span class="status" id="serverState">Сервер текшерилүүдө…</span></div>
+    <div class="grid" id="packagesGrid"><div class="card">Каталог жүктөлүүдө…</div></div>
+  </section>
+
+  <section class="section" id="order">
+    <div class="section-head"><div><h2>🧾 Заказ берүү</h2><div class="sub">Адегенде пакет тандаңыз</div></div></div>
+    <div class="card">
+      <div class="summary"><span id="selectedName">Пакет тандалган жок</span><b id="selectedPrice">—</b></div>
+      <label for="playerId">Free Fire Player ID</label>
+      <div class="row"><input id="playerId" inputmode="numeric" maxlength="20" placeholder="Оюнчунун ID номерин жазыңыз"><button class="btn secondary" id="validateBtn" type="button">ID текшерүү</button></div>
+      <div class="msg" id="playerMsg"></div>
+      <div class="msg" id="checkoutMsg"></div>
+      <button class="btn gold" id="orderBtn" type="button" style="width:100%;margin-top:12px" disabled>Төлөмгө өтүү</button>
+      <p class="sub">Эскертүү: заказ түзүү жана төлөм шилтемесин алуу сервердин Finik жөндөөлөрү даяр болгондо гана иштейт.</p>
     </div>
-  </div>
+  </section>
 
-  <div class="shop">
-    <div class="card rv" id="c-pl">
-      <h2><i>1</i>Оюнчунун маалыматы</h2>
-      <label>Free Fire Player ID</label>
-      <div class="idrow">
-        <input id="pid" inputmode="numeric" placeholder="Мис: 123456789" autocomplete="off">
-        <button class="btn sm" id="vbtn" type="button" onclick="validatePlayer()">ID текшерүү</button>
-      </div>
-      <div id="m-id" class="msg"></div>
-      <label>Никнейм</label>
-      <input id="nick" placeholder="ID текшергенден кийин автоматтык чыгат" autocomplete="off" readonly>
+  <section class="section" id="status">
+    <div class="section-head"><div><h2>🔎 Заказдын абалы</h2><div class="sub">Заказ номерин киргизиңиз</div></div></div>
+    <div class="card">
+      <div class="row"><input id="lookupId" placeholder="Заказ ID"><button class="btn secondary" id="lookupBtn" type="button">Текшерүү</button></div>
+      <div class="msg" id="lookupMsg"></div>
     </div>
+  </section>
 
-    <div class="card rv" id="c-pk">
-      <h2><i>2</i>Пакет тандаңыз</h2>
-      <div id="packs"><div class="skel"><div></div><div></div><div></div><div></div></div></div>
+  <section class="section admin" id="admin">
+    <div class="section-head"><div><h2>🔐 Админ панель</h2><div class="sub">ADMIN_TOKEN серверде коюлган болушу керек</div></div></div>
+    <div class="card">
+      <label for="adminToken">Админ токени</label>
+      <input id="adminToken" type="password" autocomplete="off" placeholder="Render'деги ADMIN_TOKEN">
+      <div class="row" style="margin-top:10px"><button class="btn secondary" id="adminLoadBtn" type="button">Заказдарды жүктөө</button><button class="btn secondary" id="adminClearBtn" type="button">Тазалоо</button></div>
+      <div class="msg" id="adminMsg"></div>
+      <div class="table-wrap" style="margin-top:12px"><table id="ordersTable" class="hidden"><thead><tr><th>Заказ</th><th>Оюнчу</th><th>Пакет</th><th>Сумма</th><th>Абал</th><th>Аракет</th></tr></thead><tbody id="ordersBody"></tbody></table></div>
     </div>
-
-    <div class="card rv" id="c-pay">
-      <h2><i>3</i>Төлөм</h2>
-      <div class="tot"><span>Пакет: <span id="selname">—</span></span><b id="seltot">0</b></div>
-      <button class="btn" id="buy" onclick="createOrder()" disabled>Заказ берүү жана төлөө</button>
-      <div id="m-shop" class="msg"></div>
-    </div>
-  </div>
-
-  <div class="sec rv">Кантип <b>иштейт</b></div>
-  <div class="steps rv">
-    <div class="card"><b>01</b><span>Player ID жана никнейм</span></div>
-    <div class="card"><b>02</b><span>Алмаз пакетин тандаңыз</span></div>
-    <div class="card"><b>03</b><span>Finik аркылуу төлөңүз</span></div>
-    <div class="card"><b>04</b><span>Finik төлөмдү текшерет, админ алмазды кол менен салат</span></div>
-  </div>
-</section>
-
-<!-- ЗАКАЗ СТАТУСУ -->
-<section id="v-track" class="hide">
-  <div class="card" style="margin-top:18px">
-    <h2>Заказдын статусу</h2>
-    <label>Заказдын ID</label>
-    <input id="tid" placeholder="Заказ ID">
-    <div style="height:14px"></div>
-    <button class="btn" onclick="track()">Текшерүү</button>
-    <div id="m-track" class="msg"></div>
-    <div id="trackbox" style="margin-top:14px"></div>
-  </div>
-</section>
-
-<!-- АДМИН -->
-<section id="v-admin" class="hide">
-  <div class="card" id="a-login" style="margin-top:18px;max-width:480px">
-    <h2>Админ кирүү</h2>
-    <label>Админ сырсөзү</label>
-    <input id="apass" type="password" placeholder="Сырсөз" autocomplete="current-password">
-    <div style="height:14px"></div>
-    <button class="btn" onclick="adminLogin()">Кирүү</button>
-    <div id="m-login" class="msg"></div>
-  </div>
-  <div id="a-panel" class="hide" style="margin-top:18px">
-    <div class="tabs">
-      <button class="btn sm" id="f-all" onclick="setFilter('all')">Баары</button>
-      <button class="btn sm ghost" id="f-paid" onclick="setFilter('paid')">Төлөнгөндөр</button>
-      <button class="btn sm ghost" onclick="loadAdmin()">⟳ Жаңыртуу</button>
-      <button class="btn sm ghost" onclick="adminLogout()">Чыгуу</button>
-    </div>
-    <div id="m-admin" class="msg"></div>
-    <div id="olist"></div>
-  </div>
-</section>
-
-<footer>© NURS SHOP · Free Fire Алмаз дүкөнү · Алмаз кол менен салынат</footer>
+  </section>
 </main>
 
+<footer><div class="wrap"><b style="color:#eafff0">NURS DANAT KG</b><p>Free Fire оюн кызматтары. Төлөмдүн жана заказдын абалын сервер аркылуу текшериңиз.</p>© 2026 NURS SHOP</div></footer>
+<nav class="bottom"><a href="#"><span>⌂</span>Башкы бет</a><a href="#packages"><span>💎</span>Пакеттер</a><a href="#order"><span>🧾</span>Заказ</a><a href="#status"><span>🔎</span>Абал</a></nav>
+
 <script>
-const API_BASE = "https://nurs-danat-kg.onrender.com";
-function netErr(e){
-  const net = e instanceof TypeError || /load failed|failed to fetch|networkerror/i.test((e&&e.message)||"");
-  return net ? "Серверге туташуу мүмкүн болбоду: сервер уктап жатат, дарек туура эмес же CORS бөгөттөп жатат. Бул сайттын origin'и: "+location.origin+" (Render'де ALLOWED_ORIGINS ичине так ушул маани жазылышы керек)." : "Ката: "+e.message;
-}
-const $ = id => document.getElementById(id);
-let CONFIG = null, PACKS = [], SEL = null, ADMIN_TOKEN = sessionStorage.getItem("nurs_admin") || "";
-let ORDERS = [], FILTER = "all", POLL = null;
+(() => {
+  'use strict';
 
-function msg(id, text, type){ const e=$(id); e.className="msg on "+(type||"info"); e.textContent=text; }
-function clr(id){ $(id).className="msg"; }
-function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-function money(n,cur){ return (n==null||n==="")?"—":Number(n).toLocaleString("ru-RU")+" "+(cur||CONFIG&&CONFIG.currency||"сом"); }
+  // NURS DANAT KG Render backend
+  const API_BASE = 'https://nurs-danat-kg-1.onrender.com';
 
-async function api(path, opts={}, admin=false){
-  const h = Object.assign({"Content-Type":"application/json"}, opts.headers||{});
-  if(admin){ h["Authorization"]="Bearer "+ADMIN_TOKEN; }
-  let r;
-  try{ r = await fetch(API_BASE+path, Object.assign({}, opts, {headers:h})); }
-  catch(x){ const e=new Error(netErr(x)); e.network=true; throw e; }
-  let data=null; const t=await r.text();
-  try{ data=t?JSON.parse(t):null; }catch(e){ data={raw:t}; }
-  if(!r.ok){ const e=new Error((data&&(data.error||data.message))||(r.status===404?"Серверде бул маршрут жок: "+(opts.method||"GET")+" "+path:"Сервер катасы "+r.status)); e.status=r.status; e.routeMissing=(r.status===404&&!(data&&(data.error||data.message||data.valid!==undefined))); throw e; }
-  return data;
-}
+  const $ = id => document.getElementById(id);
+  let config = null;
+  let packages = [];
+  let selectedPackage = null;
+  let verifiedPlayer = null;
+  let adminOrders = [];
 
-function go(v){
-  ["shop","track","admin"].forEach(x=>{ $("v-"+x).classList.toggle("hide",x!==v); $("n-"+x).classList.toggle("on",x===v); });
-  if(v==="admin" && ADMIN_TOKEN) loadAdmin();
-  window.scrollTo(0,0);
-}
+  const money = value => `${Number(value).toLocaleString('ru-RU')} сом`;
+  const showMessage = (id, message, type = '') => {
+    const el = $(id);
+    el.textContent = message || '';
+    el.className = 'msg' + (type ? ` ${type}` : '');
+  };
+  const showNotice = (message, type = '') => {
+    const el = $('notice');
+    el.textContent = message;
+    el.className = 'notice show' + (type ? ` ${type}` : '');
+  };
+  const clearNotice = () => {
+    $('notice').textContent = '';
+    $('notice').className = 'notice';
+  };
 
-/* ---------- Config / пакеттер (серверден) ---------- */
-function pickList(c){
-  if(!c) return [];
-  if(Array.isArray(c)) return c;
-  for(const k of ["packages","products","items","diamonds","catalog"]) if(Array.isArray(c[k])) return c[k];
-  // {diamonds:[], vouchers:[]} түрүндөгү топтор
-  let out=[]; for(const k in c){ if(Array.isArray(c[k]) && c[k].length && typeof c[k][0]==="object") out=out.concat(c[k].map(p=>Object.assign({category:k},p))); }
-  return out;
-}
-const pId = p => p.id!=null?p.id:(p.productId!=null?p.productId:p.sku);
-const pName = p => p.name||p.title||p.label||("Пакет "+pId(p));
-const pPrice = p => p.price!=null?p.price:(p.amount!=null?p.amount:p.cost);
-
-async function loadConfig(){
-  try{
-    CONFIG = await api("/api/config");
-    PACKS = pickList(CONFIG).filter(p=>pId(p)!=null && pPrice(p)!=null);
-    renderPacks();
-  }catch(e){
-    $("packs").innerHTML='<div class="msg err on">'+esc(e.message)+'</div>';
+  async function api(path, options = {}) {
+    const headers = new Headers(options.headers || {});
+    if (options.body && !(options.body instanceof FormData) && !headers.has('Content-Type')) {
+      headers.set('Content-Type', 'application/json');
+    }
+    const response = await fetch(API_BASE + path, {...options, headers});
+    const raw = await response.text();
+    let data = {};
+    try { data = raw ? JSON.parse(raw) : {}; }
+    catch { throw new Error(`Сервер JSON эмес жооп берди (HTTP ${response.status}).`); }
+    if (!response.ok) throw new Error(data.error || `Сервер катасы: HTTP ${response.status}`);
+    return data;
   }
-}
-const isVoucher=p=>/ваучер|voucher|weekly|monthly|lite|пропуск|pass/i.test((p.category||p.type||"")+pName(p));
-function parseGems(label){ const m=String(label).match(/(\d+)\s*\+\s*(\d+)/); return m?{base:+m[1],bonus:+m[2]}:null; }
-const IMGS=new Set(["d110","d341","d572","d1166","d2398","d6160","monthly","lvl6","lvl10","lvl15","lvl20","lvl25","lvl30"]);
-function imgKey(p){
-  const n=pName(p), gm=parseGems(n);
-  if(gm&&!isVoucher(p)) return "d"+(gm.base+gm.bonus);
-  const lv=n.match(/(\d+)\s*LVL|LVL\s*(\d+)/i); if(lv) return "lvl"+(lv[1]||lv[2]);
-  if(/lite/i.test(n)) return "lite";
-  if(/weekly|недел|week/i.test(n)) return "weekly";
-  if(/monthly|месяц|month/i.test(n)) return "monthly";
-  return null;
-}
-function phHtml(p,ic){
-  const k=imgKey(p);
-  if(k&&IMGS.has(k)) return '<div class="ph"><img src="assets/'+k+'.webp" alt="'+esc(pName(p))+'" width="398" height="318" loading="lazy" decoding="async" onerror="this.remove()"></div>';
-  return '<div class="ph"><div class="ic">'+ic+'</div></div>';
-}
-function renderPacks(){
-  if(!PACKS.length){ $("packs").innerHTML='<div class="msg info on">Серверде пакеттер жок. Render → Environment → <b>PACKAGES_JSON</b> өзгөрмөсүнө пакеттерди кошуңуз (ар биринде <b>label</b> жана <b>amount</b>), анан серверди кайра иштетиңиз. Азыр /api/config бош тизме кайтарууда.</div>'; return; }
-  const groups={};
-  PACKS.forEach(p=>{ const g=p.category||(isVoucher(p)?"Ваучерлер":"Алмаздар"); (groups[g]=groups[g]||[]).push(p); });
-  let h="";
-  Object.keys(groups).forEach(g=>{
-    h+='<div class="cat">'+esc(g)+'</div><div class="grid">'+groups[g].map(p=>{
-      const v=isVoucher(p), gm=parseGems(pName(p));
-      const ic=v?TICKET:GEM.repeat(gm?(gm.base<300?1:gm.base<1000?2:3):1);
-      const body=(!v&&gm)?'<div class="amt">'+gm.base+'<em>+'+gm.bonus+'</em></div><div class="unit">алмаз</div>':'<div class="nm">'+esc(pName(p))+'</div>';
-      return '<div class="pk" data-id="'+esc(pId(p))+'" onclick="pick(this.dataset.id)">'+phHtml(p,ic)+body+'<div class="pr">'+money(pPrice(p),p.currency)+'</div></div>';
-    }).join("")+'</div>';
+
+  function renderPackages() {
+    const grid = $('packagesGrid');
+    grid.replaceChildren();
+
+    if (!packages.length) {
+      const empty = document.createElement('div');
+      empty.className = 'card';
+      empty.textContent = 'Пакеттер табылган жок. Render ичиндеги PACKAGES_JSON жөндөөсүн текшериңиз.';
+      grid.append(empty);
+      return;
+    }
+
+    packages.forEach(pkg => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'pack' + (selectedPackage?.id === pkg.id ? ' selected' : '');
+      const icon = document.createElement('span');
+      icon.className = 'gem';
+      icon.textContent = String(pkg.id).includes('voucher') || String(pkg.label).toLowerCase().includes('ваучер') ? '🎟️' : '💎';
+      const title = document.createElement('strong');
+      title.textContent = pkg.label || pkg.id;
+      const hint = document.createElement('small');
+      hint.textContent = 'Free Fire';
+      const price = document.createElement('span');
+      price.className = 'price';
+      price.textContent = money(pkg.amount);
+      button.append(icon, title, hint, price);
+      button.addEventListener('click', () => {
+        selectedPackage = pkg;
+        $('selectedName').textContent = pkg.label || pkg.id;
+        $('selectedPrice').textContent = money(pkg.amount);
+        document.querySelectorAll('.pack').forEach(node => node.classList.remove('selected'));
+        button.classList.add('selected');
+        updateOrderButton();
+        showMessage('checkoutMsg', '');
+      });
+      grid.append(button);
+    });
+  }
+
+  function updateOrderButton() {
+    const finikReady = config?.finikConfigured === true;
+    $('orderBtn').disabled = !(selectedPackage && verifiedPlayer && finikReady);
+    if (config && !finikReady) {
+      showMessage('checkoutMsg', 'Finik төлөмү серверде азырынча толук жөндөлө элек. Төлөмгө өтүү убактылуу өчүрүлдү.', 'err');
+    } else if (selectedPackage && !verifiedPlayer) {
+      showMessage('checkoutMsg', 'Улантуу үчүн алгач Player ID текшериңиз.');
+    } else if (selectedPackage && verifiedPlayer) {
+      showMessage('checkoutMsg', 'Баары даяр. Төлөмгө өтсөңүз болот.', 'ok');
+    }
+  }
+
+  async function loadConfig() {
+    $('serverState').textContent = 'Туташууда…';
+    try {
+      config = await api('/api/config');
+      packages = Array.isArray(config.packages)
+        ? config.packages.filter(pkg => pkg && pkg.id != null && Number.isFinite(Number(pkg.amount)) && Number(pkg.amount) > 0)
+        : [];
+      renderPackages();
+      $('serverState').textContent = 'Сервер иштеп жатат';
+      $('serverState').style.color = 'var(--green2)';
+      if (!config.finikConfigured) {
+        showNotice('Серверге туташтык, бирок Finik жөндөөлөрү толук эмес. Render Environment бөлүмүндөгү Finik параметрлери бүткөнгө чейин төлөм баскычы иштебейт.', 'error');
+      } else {
+        clearNotice();
+      }
+      if (config.playerLookupConfigured === false) {
+        showMessage('playerMsg', 'MVP Player ID текшерүү үчүн серверде MVP_API_KEY жана MVP_VALIDATE_PRODUCT_ID керек.', 'err');
+      }
+      updateOrderButton();
+    } catch (error) {
+      $('serverState').textContent = 'Серверге туташкан жок';
+      $('serverState').style.color = 'var(--red)';
+      showNotice(`${error.message} CORS же Render серверинин абалын текшериңиз.`, 'error');
+      $('packagesGrid').textContent = 'Каталог жүктөлгөн жок. Сервердин дарегин жана CORS жөндөөлөрүн текшериңиз.';
+    }
+  }
+
+  $('playerId').addEventListener('input', () => {
+    verifiedPlayer = null;
+    showMessage('playerMsg', 'ID өзгөрдү. Кайра текшерүү керек.');
+    updateOrderButton();
   });
-  $("packs").innerHTML=h;
-}
-function pick(id){
-  SEL = PACKS.find(p=>String(pId(p))===String(id));
-  document.querySelectorAll(".pk").forEach(e=>e.classList.toggle("sel",e.dataset.id===String(id)));
-  $("selname").textContent=pName(SEL); $("seltot").textContent=money(pPrice(SEL),SEL.currency);
-  $("buy").disabled=false;
-}
 
-/* ---------- Заказ + Finik ---------- */
-function findUrl(o){
-  if(!o) return null;
-  for(const k of ["paymentUrl","payment_url","url","link","checkoutUrl","checkout_url","redirectUrl","redirect_url"]) if(typeof o[k]==="string"&&/^https?:/.test(o[k])) return o[k];
-  for(const k in o) if(o[k]&&typeof o[k]==="object"){ const u=findUrl(o[k]); if(u) return u; }
-  return null;
-}
-function findOrderId(o){
-  if(!o) return null;
-  if(o.id!=null) return o.id;
-  if(o.orderId!=null) return o.orderId;
-  if(o.order) return findOrderId(o.order);
-  return null;
-}
-/* ---------- Player ID текшерүү (MVP Shop API аркылуу) ---------- */
-let VALID=null;
-async function validatePlayer(){
-  const pid=$("pid").value.trim();
-  if(!/^\d{5,15}$/.test(pid)) return msg("m-id","Player ID туура эмес (5–15 сан).","err");
-  const b=$("vbtn"); b.disabled=true; b.innerHTML='<span class="spin"></span>'; clr("m-id");
-  try{
-    const r=await api("/api/player/validate",{method:"POST",body:JSON.stringify({playerId:pid})});
-    const nick=r&&(r.nickname||r.nick||r.name||(r.player&&(r.player.nickname||r.player.name))||(r.data&&r.data.nickname));
-    const ok=r&&(r.valid!==undefined?!!r.valid:!!nick);
-    if(!ok||!nick){ const x=new Error("Мындай Player ID табылган жок."); x.soft=true; throw x; }
-    VALID={id:pid,nick:String(nick)};
-    $("nick").value=VALID.nick; $("nick").readOnly=true;
-    msg("m-id","✓ Табылды. Никнейм: "+VALID.nick,"ok");
-  }catch(e){
-    VALID=null;
-    msg("m-id",e.message||"Текшерүү катасы","err");
+  $('validateBtn').addEventListener('click', async () => {
+    const playerId = $('playerId').value.trim();
+    verifiedPlayer = null;
+    updateOrderButton();
+
+    if (!/^\d{5,20}$/.test(playerId)) {
+      showMessage('playerMsg', 'Player ID 5–20 сандан турушу керек.', 'err');
+      return;
+    }
+
+    $('validateBtn').disabled = true;
+    showMessage('playerMsg', 'Оюнчунун ID' + 'си текшерилип жатат…');
+    try {
+      const data = await api('/api/player/validate', {
+        method: 'POST',
+        body: JSON.stringify({playerId})
+      });
+      if (data.valid !== true) throw new Error(data.error || 'Player ID текшерилген жок.');
+      verifiedPlayer = {id: playerId, nickname: data.nickname || ''};
+      showMessage('playerMsg', `ID туура. Никнейм: ${verifiedPlayer.nickname || 'сервер никнейм кайтарган жок'}`, 'ok');
+      updateOrderButton();
+    } catch (error) {
+      showMessage('playerMsg', error.message, 'err');
+    } finally {
+      $('validateBtn').disabled = false;
+    }
+  });
+
+  $('orderBtn').addEventListener('click', async () => {
+    if (!selectedPackage || !verifiedPlayer) return;
+    if (config?.finikConfigured !== true) {
+      showMessage('checkoutMsg', 'Finik серверде даяр эмес. Заказ түзүлгөн жок.', 'err');
+      return;
+    }
+
+    $('orderBtn').disabled = true;
+    showMessage('checkoutMsg', 'Заказ түзүлүп, Finik төлөмү даярдалып жатат…');
+    try {
+      const created = await api('/api/orders', {
+        method: 'POST',
+        body: JSON.stringify({
+          playerId: verifiedPlayer.id,
+          nickname: verifiedPlayer.nickname,
+          packageId: selectedPackage.id
+        })
+      });
+      const order = created.order;
+      if (!order?.id) throw new Error('Сервер заказ номерин кайтарган жок.');
+
+      const payment = await api('/api/payments/finik/create', {
+        method: 'POST',
+        body: JSON.stringify({orderId: order.id})
+      });
+      if (!payment.paymentUrl || !/^https:\/\//i.test(payment.paymentUrl)) {
+        throw new Error('Finik төлөм шилтемеси алынган жок. Заказ номери: ' + order.id);
+      }
+
+      $('lookupId').value = order.id;
+      showMessage('checkoutMsg', `Заказ #${order.id} түзүлдү. Finik төлөм барагы ачылат.`, 'ok');
+      window.location.assign(payment.paymentUrl);
+    } catch (error) {
+      showMessage('checkoutMsg', error.message, 'err');
+      $('orderBtn').disabled = false;
+    }
+  });
+
+  $('lookupBtn').addEventListener('click', async () => {
+    const id = $('lookupId').value.trim();
+    if (!id) return showMessage('lookupMsg', 'Заказ номерин киргизиңиз.', 'err');
+    $('lookupBtn').disabled = true;
+    try {
+      const data = await api('/api/orders/' + encodeURIComponent(id));
+      const order = data.order;
+      if (!order) throw new Error('Заказ маалыматы табылган жок.');
+      const statuses = {
+        pending: 'Төлөм күтүлүүдө',
+        payment_created: 'Finik төлөм шилтемеси түзүлдү',
+        paid: 'Төлөм тастыкталды — админ текшерүүсүндө',
+        approved: 'Админ тарабынан бекитилди',
+        rejected: 'Заказ четке кагылды',
+        processing: 'Иштетилүүдө',
+        delivered: 'Аткарылды',
+        failed: 'Аткарууда ката чыкты'
+      };
+      showMessage('lookupMsg', `Заказ: ${order.id} · ${statuses[order.status] || order.status} · ${order.packageLabel || order.packageId || ''} · ${money(order.amount)}`, order.status === 'delivered' || order.status === 'approved' ? 'ok' : '');
+    } catch (error) {
+      showMessage('lookupMsg', error.message, 'err');
+    } finally {
+      $('lookupBtn').disabled = false;
+    }
+  });
+
+  function renderAdminOrders() {
+    const table = $('ordersTable');
+    const body = $('ordersBody');
+    body.replaceChildren();
+    adminOrders.forEach(order => {
+      const tr = document.createElement('tr');
+      const values = [
+        order.id,
+        `${order.playerId || ''}${order.nickname ? ' · ' + order.nickname : ''}`,
+        order.packageLabel || order.packageId || '',
+        money(order.amount),
+        order.status
+      ];
+      values.forEach(value => {
+        const td = document.createElement('td');
+        td.textContent = String(value ?? '');
+        tr.append(td);
+      });
+      const actions = document.createElement('td');
+      if (order.status === 'paid') {
+        const approve = document.createElement('button');
+        approve.type = 'button';
+        approve.className = 'btn';
+        approve.textContent = 'Бекитүү';
+        approve.addEventListener('click', () => reviewOrder(order.id, 'approve'));
+        actions.append(approve);
+      } else if (order.status === 'pending' || order.status === 'payment_created') {
+        actions.textContent = 'Төлөм тастыктала элек';
+      } else {
+        actions.textContent = '—';
+      }
+      tr.append(actions);
+      body.append(tr);
+    });
+    table.classList.toggle('hidden', adminOrders.length === 0);
   }
-  b.disabled=false; b.textContent="ID текшерүү";
-}
-$("pid").addEventListener("input",()=>{
-  if(VALID&&VALID.id!==$("pid").value.trim()){ VALID=null; $("nick").value=""; clr("m-id"); }
-});
 
-async function createOrder(){
-  const pid=$("pid").value.trim(), nick=$("nick").value.trim();
-  if(!/^\d{5,15}$/.test(pid)) return msg("m-shop","Player ID туура эмес (5–15 сан).","err");
-  if(!(VALID&&VALID.id===pid)) return msg("m-shop","Адегенде «ID текшерүү» баскычын басыңыз.","err");
-  if(nick.length<2) return msg("m-shop","Никнейм киргизиңиз.","err");
-  if(!SEL) return msg("m-shop","Пакет тандаңыз.","err");
-  const b=$("buy"); b.disabled=true; b.innerHTML='<span class="spin"></span>Заказ түзүлүүдө…'; clr("m-shop");
-  try{
-    const o = await api("/api/orders",{method:"POST",body:JSON.stringify({
-      playerId:pid, packageId:pId(SEL)
-    })});
-    const oid=findOrderId(o);
-    if(oid==null) throw new Error("Сервер заказдын ID'син кайтарган жок.");
-    localStorage.setItem("nurs_last_order",oid);
-    b.innerHTML='<span class="spin"></span>Finik барагы ачылууда…';
-    let p;
-    try{ p = await api("/api/payments/finik/create",{method:"POST",body:JSON.stringify({orderId:oid})}); }
-    catch(pe){ throw new Error("Finik төлөмү түзүлгөн жок: "+pe.message); }
-    const url=findUrl(p)||findUrl(o);
-    if(!url) throw new Error("Finik төлөм шилтемеси келген жок.");
-    msg("m-shop","Заказ №"+oid+" түзүлдү. Төлөм барагына өтүп жатасыз…","ok");
-    location.href=url;
-  }catch(e){
-    msg("m-shop","Ката: "+e.message,"err");
-    b.disabled=false; b.textContent="Заказ берүү жана төлөө";
+  async function reviewOrder(id, decision) {
+    const token = $('adminToken').value.trim();
+    if (!token) return showMessage('adminMsg', 'Админ токенин киргизиңиз.', 'err');
+    try {
+      await api('/api/admin/orders/' + encodeURIComponent(id) + '/review', {
+        method: 'POST',
+        headers: {Authorization: 'Bearer ' + token},
+        body: JSON.stringify({decision})
+      });
+      showMessage('adminMsg', 'Заказдын абалы жаңыртылды.', 'ok');
+      await loadAdminOrders();
+    } catch (error) {
+      showMessage('adminMsg', error.message, 'err');
+    }
   }
-}
 
-/* ---------- Заказды текшерүү ---------- */
-function stCls(s){ return String(s||"").toLowerCase().replace(/[^a-z]/g,""); }
-const ST_KY={pending:"Күтүүдө",payment_created:"Төлөм түзүлдү",paid:"Төлөндү",approved:"Ырасталды",delivered:"Алмаз салынды",rejected:"Четке кагылды"};
-const stLabel=x=>ST_KY[String(x||"").toLowerCase()]||x;
-function fmtTime(t){ if(!t) return null; const d=new Date(t); return isNaN(d)?String(t):d.toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}); }
-function orderHtml(o){
-  const rows=[["Заказ ID",o.id||o.orderId],["Player ID",o.playerId||o.gameId||o.player_id],["Никнейм",o.nickname||o.nick],
-    ["Пакет",o.packageLabel||o.productName||o.packageName||o.product||o.package||o.productId],["Сумма",o.amount!=null?money(o.amount):(o.price!=null?money(o.price):"—")]];
-  const pt=fmtTime(o.paidAt), ct=fmtTime(o.createdAt);
-  if(pt) rows.push(["Төлөнгөн убакыт",pt]); else if(ct) rows.push(["Түзүлгөн убакыт",ct]);
-  const st=o.status||o.paymentStatus||"—";
-  return rows.map(r=>'<div class="row"><span>'+r[0]+'</span><span>'+esc(r[1]==null?"—":r[1])+'</span></div>').join("")+
-    '<div class="row"><span>Статус</span><span><span class="st '+stCls(st)+'">'+esc(stLabel(st))+'</span></span></div>';
-}
-async function track(auto){
-  const id=$("tid").value.trim(); if(!id) return msg("m-track","Заказ ID киргизиңиз.","err");
-  clr("m-track");
-  try{
-    const r=await api("/api/orders/"+encodeURIComponent(id));
-    const o=r.order||r; $("trackbox").innerHTML='<div class="ord">'+orderHtml(o)+'</div>'; 
-    const s=String(o.status||"").toLowerCase();
-    clearInterval(POLL);
-    if(auto && !/paid|complet|deliver|approv|reject|fail|cancel/.test(s)){
-      msg("m-track","Төлөм текшерилип жатат (Finik webhook күтүлүүдө)… бет автоматтык жаңырат.","info");
-      POLL=setInterval(()=>track(true),5000);
-    }else if(/paid/.test(s)) msg("m-track","Төлөм кабыл алынды. Админ алмазды жөнөтөт.","ok");
-    else if(/complet|deliver/.test(s)) msg("m-track","Алмаз салынды ✅","ok");
-    else if(/reject|fail|cancel/.test(s)) msg("m-track","Заказ четке кагылды же төлөм ишке ашкан жок.","err");
-  }catch(e){ clearInterval(POLL); msg("m-track","Ката: "+e.message,"err"); }
-}
-
-/* ---------- Админ ---------- */
-function isPaid(o){ return /paid|success|deliver|complet|approv/i.test(String(o.status||o.paymentStatus||"")); }
-async function adminLogin(){
-  ADMIN_TOKEN=$("apass").value.trim(); if(!ADMIN_TOKEN) return msg("m-login","Сырсөз киргизиңиз.","err");
-  try{ await api("/api/admin/orders",{},true); sessionStorage.setItem("nurs_admin",ADMIN_TOKEN); clr("m-login"); loadAdmin(); }
-  catch(e){ ADMIN_TOKEN=""; msg("m-login",e.status===401||e.status===403?"Сырсөз туура эмес.":"Ката: "+e.message,"err"); }
-}
-function adminLogout(){ ADMIN_TOKEN=""; sessionStorage.removeItem("nurs_admin"); $("a-panel").classList.add("hide"); $("a-login").classList.remove("hide"); $("apass").value=""; }
-function setFilter(f){ FILTER=f; $("f-all").className="btn sm"+(f==="all"?"":" ghost"); $("f-paid").className="btn sm"+(f==="paid"?"":" ghost"); renderOrders(); }
-async function loadAdmin(){
-  try{
-    const r=await api("/api/admin/orders",{},true);
-    ORDERS=Array.isArray(r)?r:(r.orders||r.items||[]);
-    $("a-login").classList.add("hide"); $("a-panel").classList.remove("hide"); clr("m-admin"); renderOrders();
-  }catch(e){
-    if(e.status===401||e.status===403){ adminLogout(); msg("m-login","Сессия аяктады, кайра кириңиз.","err"); }
-    else { $("a-panel").classList.remove("hide"); $("a-login").classList.add("hide"); msg("m-admin","Ката: "+e.message,"err"); }
+  async function loadAdminOrders() {
+    const token = $('adminToken').value.trim();
+    if (!token) return showMessage('adminMsg', 'Админ токенин киргизиңиз.', 'err');
+    $('adminLoadBtn').disabled = true;
+    try {
+      const data = await api('/api/admin/orders', {headers: {Authorization: 'Bearer ' + token}});
+      adminOrders = Array.isArray(data.orders) ? data.orders : [];
+      renderAdminOrders();
+      showMessage('adminMsg', `${adminOrders.length} заказ жүктөлдү.`, 'ok');
+    } catch (error) {
+      showMessage('adminMsg', error.message, 'err');
+    } finally {
+      $('adminLoadBtn').disabled = false;
+    }
   }
-}
-function renderOrders(){
-  const list=ORDERS.filter(o=>FILTER==="all"||isPaid(o));
-  if(!list.length){ $("olist").innerHTML='<div class="card" style="color:var(--mu)">Буйрутма жок.</div>'; return; }
-  const paidAll=ORDERS.filter(isPaid), sum=paidAll.reduce((a,o)=>a+(Number(o.amount)||Number(o.price)||0),0);
-  const stats='<div class="stats"><div><b>'+paidAll.length+'</b><span>Төлөнгөн</span></div><div><b>'+esc(money(sum))+'</b><span>Жалпы сумма</span></div><div><b>'+(ORDERS.length-paidAll.length)+'</b><span>Башкалар</span></div></div>';
-  $("olist").innerHTML=stats+list.map(o=>{
-    const status=String(o.status||"").toLowerCase();
-    const id=esc(o.id||o.orderId), done=/approv|complet|reject|deliver/i.test(status);
-    const activePayment=/payment_creating|payment_created|paid|approv|deliver/i.test(status);
-    return '<div class="ord">'+orderHtml(o)+'<div class="acts">'+
-      '<button class="btn sm" '+((isPaid(o)&&!done)?'':'disabled')+' data-id="'+id+'" onclick="review(this.dataset.id,\'approve\')">Ырастоо</button>'+
-      '<button class="btn sm red" '+((done||activePayment)?'disabled':'')+' data-id="'+id+'" onclick="review(this.dataset.id,\'reject\')">Четке кагуу</button></div></div>';
-  }).join("");
-}
-async function review(id,action){
-  const prompt=action==="approve"?"Заказ №"+id+" ырасталсынбы?":"Заказ №"+id+" четке кагылсынбы?";
-  if(!confirm(prompt)) return;
-  try{
-    await api("/api/admin/orders/"+encodeURIComponent(id)+"/review",{method:"POST",body:JSON.stringify({decision:action})},true);
-    msg("m-admin",action==="approve"?"Заказ №"+id+" ырасталды.":"Заказ №"+id+" четке кагылды.","ok"); loadAdmin();
-  }catch(e){ msg("m-admin","Ката: "+e.message,"err"); }
-}
 
-/* ---------- Дизайн жардамчылары ---------- */
-const GEM='<svg class="gm"><use href="#gem"/></svg>';
-const TICKET='<svg class="gm" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2.5a2.5 2.5 0 0 0 0 5V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.5a2.5 2.5 0 0 0 0-5z" fill="url(#gold)"/><path d="M14 6v12" stroke="#2a1a00" stroke-dasharray="2 2"/></svg>';
-function toShop(){ go("shop"); document.getElementById("c-pl").scrollIntoView({behavior:"smooth",block:"start"}); }
-(function(){
-  const els=document.querySelectorAll(".rv");
-  if(!("IntersectionObserver" in window)){ els.forEach(e=>e.classList.add("in")); return; }
-  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target);} }),{threshold:.12});
-  els.forEach(e=>io.observe(e)); setTimeout(()=>els.forEach(e=>e.classList.add("in")),2500);
-})();
+  $('adminLoadBtn').addEventListener('click', loadAdminOrders);
+  $('adminClearBtn').addEventListener('click', () => {
+    $('adminToken').value = '';
+    adminOrders = [];
+    renderAdminOrders();
+    showMessage('adminMsg', 'Админ токени бул барактан тазаланды.');
+  });
 
-/* ---------- Баштоо ---------- */
-$("apass").addEventListener("keydown",e=>{ if(e.key==="Enter") adminLogin(); });
-(function init(){
-  loadConfig().finally(()=>{$("boot").classList.add("off");}); setTimeout(()=>$("boot").classList.add("off"),7000);
-  const qs=new URLSearchParams(location.search);
-  const oid=qs.get("order")||qs.get("orderId")||qs.get("order_id")||localStorage.getItem("nurs_last_order");
-  if(oid && (qs.get("order")||qs.get("orderId")||qs.get("order_id")||qs.get("paid")||qs.get("status"))){ $("tid").value=oid; go("track"); track(true); }
-  else if(oid){ $("tid").value=oid; }
+  loadConfig();
 })();
 </script>
 </body>
