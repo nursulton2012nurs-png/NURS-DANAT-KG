@@ -10,13 +10,21 @@ Static GitHub Pages shop with an Express API deployed on Render. The Render blue
 - Runtime: Node.js 20+
 - PostgreSQL: create or select a persistent PostgreSQL instance and set its connection string as `DATABASE_URL`. Production order endpoints return `503` rather than silently using volatile memory when this variable is missing.
 
-Set the environment variables listed in `.env.example` in Render. Never commit actual API keys, passwords, private keys, or the admin token. `PACKAGES_JSON` must contain the real package IDs, labels, and prices, for example:
+Set the environment variables listed in `.env.example` in Render. Never commit actual API keys, passwords, private keys, or the admin token. `PACKAGES_JSON` accepts either an object keyed by package ID or an array of package objects with `id`, `label`, and `amount`. Use the real package IDs, labels, and prices:
 
 ```json
 {"diamonds_100":{"label":"100 diamonds","amount":100}}
 ```
 
-Set `MVP_API_URL` to the complete MVP validation endpoint (the endpoint path supplied for this project is `/v1/players/validate`) and `MVP_API_KEY` in Render. Requests use `Authorization: Bearer ...`; the server revalidates the player ID when creating an order and uses the returned MVP nickname instead of trusting browser input.
+Array format:
+
+```json
+[{"id":"diamonds_100","label":"100 diamonds","amount":100}]
+```
+
+The package IDs and prices are supplied by the deployment through `PACKAGES_JSON`; this repository does not contain the authoritative 15-package price list. The API rejects missing, empty, or malformed package configuration instead of reporting a successful empty catalog.
+
+Set `MVP_API_URL` to the complete MVP validation endpoint ending in `/players/validate` and `MVP_API_KEY` in Render. Requests use `Authorization: Bearer ...` and send `{"product_id":"ff.cis.dia.110","fields":{"player_id":"1234567890"}}`; the server revalidates the player ID when creating an order and uses the returned MVP nickname instead of trusting browser input.
 
 Use the matching Finik credentials and public key for `FINIK_ENV` (`beta` for testing, `production` only after Finik enables live credentials). The webhook accepts only a valid Finik signature, a fresh timestamp, a matching payment ID, a successful status, and an exact amount match. Redirects and admin actions cannot mark an order paid.
 

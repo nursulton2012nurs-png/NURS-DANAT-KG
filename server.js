@@ -206,31 +206,50 @@ function adminOnly(req, res, next) {
 }
 
 function getPackages() {
+  let value;
   try {
-    const value = JSON.parse(process.env.PACKAGES_JSON || "{}");
-    if (!value || typeof value !== "object" || Array.isArray(value)) {
-      throw new Error("PACKAGES_JSON must be a JSON object keyed by package ID");
-    }
-    return Object.fromEntries(Object.entries(value).map(([id, item]) => {
-      if (!item || typeof item !== "object" || !item.label ||
-          !Number.isFinite(Number(item.amount)) || Number(item.amount) <= 0) {
-        throw new Error(`Invalid package configuration for ${id}`);
-      }
-      return [id, {
-        id,
-        label: String(item.label),
-        amount: Number(item.amount),
-        currency: String(item.currency || "сом")
-      }];
-    }));
+    value = JSON.parse(process.env.PACKAGES_JSON || "{}");
   } catch (error) {
     if (error instanceof SyntaxError) throw new Error("PACKAGES_JSON must contain valid JSON");
     throw error;
   }
+
+  let entries;
+  if (Array.isArray(value)) {
+    entries = value.map(item => [item?.id, item]);
+  } else if (value && typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype) {
+    entries = Object.entries(value);
+  } else {
+    throw new Error("PACKAGES_JSON must be an object keyed by package ID or an array of packages");
+  }
+  if (!entries.length) throw new Error("PACKAGES_JSON must contain at least one package");
+
+  const packages = entries.map(([rawId, item], index) => {
+    const id = typeof rawId === "string" ? rawId.trim() : "";
+    const amount = item?.amount;
+    if (!id || !item || typeof item !== "object" || Array.isArray(item) ||
+        typeof item.label !== "string" || !item.label.trim() ||
+        (typeof amount !== "number" && typeof amount !== "string") ||
+        (typeof amount === "string" && !amount.trim()) ||
+        !Number.isFinite(Number(amount)) || Number(amount) <= 0) {
+      throw new Error(`Invalid package configuration at item ${index + 1}`);
+    }
+    return [id, {
+      id,
+      label: item.label.trim(),
+      amount: Number(amount),
+      currency: String(item.currency || "сом"),
+      ...(item.category ? { category: String(item.category) } : {})
+    }];
+  });
+  if (new Set(packages.map(([id]) => id)).size !== packages.length) {
+    throw new Error("PACKAGES_JSON contains duplicate package IDs");
+  }
+  return Object.fromEntries(packages);
 }
 
 function missingSettings(names) {
-  return names.filter(key => !process.env[key]);
+  return names.filter(key => !process.env[key]?.trim());
 }
 
 function finikConfigMissing() {
@@ -261,15 +280,25 @@ async function lookupPlayer(playerId) {
     error.status = 503;
     throw error;
   }
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${process.env.MVP_API_KEY}`,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({ playerId }),
-    signal: AbortSignal.timeout(10000)
-  });
+  let response;
+  try {
+    response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.MVP_API_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        product_id: "ff.cis.dia.110",
+        fields: { player_id: playerId }
+      }),
+      signal: AbortSignal.timeout(10000)
+    });
+  } catch {
+    const error = new Error("MVP Shop API is unavailable");
+    error.status = 502;
+    throw error;
+  }
   if (!response.ok) {
     const error = new Error("MVP Shop API returned an unsuccessful response");
     error.status = 502;
@@ -283,7 +312,12 @@ async function lookupPlayer(playerId) {
     error.status = 502;
     throw error;
   }
-  if (result?.valid !== true) return null;
+  if (result?.valid === false) return null;
+  if (result?.valid !== true) {
+    const error = new Error("MVP Shop API returned an invalid response");
+    error.status = 502;
+    throw error;
+  }
   const player = result.player;
   if (!player || String(player.id) !== playerId || typeof player.name !== "string" || !player.name.trim()) {
     const error = new Error("MVP Shop API returned an invalid player record");
@@ -461,8 +495,8 @@ app.post("/api/payments/finik/create", requireStorage, async (req, res) => {
     });
 
     if (upstream.status !== 302) {
-      const details = await upstream.text();
-      console.error("Finik create payment error:", upstream.status, details);
+      await upstream.body?.cancel();
+      console.error("Finik create payment error:", upstream.status);
       const error = new Error("Finik did not return the expected payment redirect");
       error.statusCode = 502;
       error.providerStatus = upstream.status;
