@@ -88,6 +88,35 @@ test("health and package config respond successfully", async () => {
   }]);
 });
 
+test("package config accepts a 15-item array and rejects empty or duplicate catalogs", async () => {
+  const originalPackages = process.env.PACKAGES_JSON;
+  const packages = Array.from({ length: 15 }, (_, index) => ({
+    id: `test_package_${index + 1}`,
+    label: `Test package ${index + 1}`,
+    amount: (index + 1) * 100
+  }));
+  try {
+    process.env.PACKAGES_JSON = JSON.stringify(packages);
+    const arrayResponse = await fetch(`${baseUrl}/api/config`);
+    const arrayResult = await arrayResponse.json();
+    assert.equal(arrayResponse.status, 200);
+    assert.equal(arrayResult.packages.length, 15);
+    assert.deepEqual(arrayResult.packages[0], { ...packages[0], currency: "сом" });
+
+    process.env.PACKAGES_JSON = "[]";
+    const emptyResponse = await fetch(`${baseUrl}/api/config`);
+    assert.equal(emptyResponse.status, 500);
+    assert.match((await emptyResponse.json()).error, /at least one package/);
+
+    process.env.PACKAGES_JSON = JSON.stringify([packages[0], packages[0]]);
+    const duplicateResponse = await fetch(`${baseUrl}/api/config`);
+    assert.equal(duplicateResponse.status, 500);
+    assert.match((await duplicateResponse.json()).error, /duplicate package IDs/);
+  } finally {
+    process.env.PACKAGES_JSON = originalPackages;
+  }
+});
+
 test("GitHub Pages CORS allows GET, POST, and preflight", async () => {
   const origin = "https://nursulton2012nurs-png.github.io";
   const response = await fetch(`${baseUrl}/api/config`, {
@@ -233,6 +262,17 @@ test("admin review cannot approve an unpaid order", async () => {
   });
   assert.equal(listed.status, 200);
   assert.ok((await listed.json()).orders.some(item => item.id === order.id));
+
+  const rejected = await fetch(`${baseUrl}/api/admin/orders/${order.id}/review`, {
+    method: "POST",
+    headers: {
+      authorization: "Bearer test-admin-token",
+      "content-type": "application/json"
+    },
+    body: JSON.stringify({ decision: "reject" })
+  });
+  assert.equal(rejected.status, 200);
+  assert.equal((await rejected.json()).order.status, "rejected");
 });
 
 test("signed Finik success webhook alone marks a matching payment as paid", async () => {
@@ -286,6 +326,17 @@ test("signed Finik success webhook alone marks a matching payment as paid", asyn
   });
   assert.deepEqual(await duplicate.json(), { ok: true, duplicate: true });
 
+  const approved = await fetch(`${baseUrl}/api/admin/orders/${order.id}/review`, {
+    method: "POST",
+    headers: {
+      authorization: "Bearer test-admin-token",
+      "content-type": "application/json"
+    },
+    body: JSON.stringify({ decision: "approve" })
+  });
+  assert.equal(approved.status, 200);
+  assert.equal((await approved.json()).order.status, "approved");
+
   const unpaid = { ...order, id: "unsigned-order", status: "payment_created", finikPaymentId: "unsigned-payment" };
   orders.set(unpaid.id, unpaid);
   const unsignedBody = {
@@ -300,4 +351,39 @@ test("signed Finik success webhook alone marks a matching payment as paid", asyn
   });
   assert.equal(unsigned.status, 401);
   assert.equal(orders.get(unpaid.id).status, "payment_created");
+
+  const mismatchOrder = {
+    ...order,
+    id: "amount-mismatch-order",
+    status: "payment_created",
+    finikPaymentId: "amount-mismatch-payment",
+    finikTransactionId: null
+  };
+  orders.set(mismatchOrder.id, mismatchOrder);
+  const mismatchBody = {
+    ...body,
+    transactionId: "amount-mismatch-transaction",
+    amount: order.amount + 1,
+    fields: { ...body.fields, paymentId: mismatchOrder.finikPaymentId }
+  };
+  const mismatchTimestamp = String(Date.now());
+  const mismatchRequestData = {
+    ...requestData,
+    headers: { Host: new URL(baseUrl).host, "x-api-timestamp": mismatchTimestamp },
+    body: mismatchBody
+  };
+  const mismatchSignature = await new Signer(mismatchRequestData).sign(
+    privateKey.export({ type: "pkcs8", format: "pem" }).toString()
+  );
+  const mismatch = await fetch(`${baseUrl}/api/webhooks/finik`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-api-timestamp": mismatchTimestamp,
+      signature: mismatchSignature
+    },
+    body: JSON.stringify(mismatchBody)
+  });
+  assert.equal(mismatch.status, 400);
+  assert.equal(orders.get(mismatchOrder.id).status, "payment_created");
 });

@@ -371,13 +371,14 @@ function renderPacks(){
       const v=isVoucher(p), gm=parseGems(pName(p));
       const ic=v?TICKET:GEM.repeat(gm?(gm.base<300?1:gm.base<1000?2:3):1);
       const body=(!v&&gm)?'<div class="amt">'+gm.base+'<em>+'+gm.bonus+'</em></div><div class="unit">алмаз</div>':'<div class="nm">'+esc(pName(p))+'</div>';
-      return '<div class="pk" data-id="'+esc(pId(p))+'" onclick="pick(this.dataset.id)">'+phHtml(p,ic)+body+'<div class="pr">'+money(pPrice(p),p.currency)+'</div></div>';
+      return '<div class="pk" data-id="'+esc(pId(p))+'" onclick="pick(this.dataset.id)">'+phHtml(p,ic)+body+'<div class="pr">'+esc(money(pPrice(p),p.currency))+'</div></div>';
     }).join("")+'</div>';
   });
   $("packs").innerHTML=h;
 }
 function pick(id){
   SEL = PACKS.find(p=>String(pId(p))===String(id));
+  if(!SEL) return;
   document.querySelectorAll(".pk").forEach(e=>e.classList.toggle("sel",e.dataset.id===String(id)));
   $("selname").textContent=pName(SEL); $("seltot").textContent=money(pPrice(SEL),SEL.currency);
   $("buy").disabled=false;
@@ -481,7 +482,7 @@ async function track(auto){
 }
 
 /* ---------- Админ ---------- */
-function isPaid(o){ return /paid|success|deliver|complet|approv/i.test(String(o.status||o.paymentStatus||"")); }
+function isPaid(o){ return String(o.status||o.paymentStatus||"").toLowerCase()==="paid"; }
 async function adminLogin(){
   ADMIN_TOKEN=$("apass").value.trim(); if(!ADMIN_TOKEN) return msg("m-login","Сырсөз киргизиңиз.","err");
   try{ await api("/api/admin/orders",{},true); sessionStorage.setItem("nurs_admin",ADMIN_TOKEN); clr("m-login"); loadAdmin(); }
