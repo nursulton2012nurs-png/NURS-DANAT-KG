@@ -305,7 +305,9 @@ function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;"
 function money(n,cur){ return (n==null||n==="")?"—":Number(n).toLocaleString("ru-RU")+" "+(cur||CONFIG&&CONFIG.currency||"сом"); }
 
 async function api(path, opts={}, admin=false){
-  const h = Object.assign({"Content-Type":"application/json"}, opts.headers||{});
+  const h = Object.assign({}, opts.headers||{});
+  const method = (opts.method||"GET").toUpperCase();
+  if(method==="POST" && opts.body!=null && !Object.keys(h).some(k=>k.toLowerCase()==="content-type")) h["Content-Type"]="application/json";
   if(admin){ h["Authorization"]="Bearer "+ADMIN_TOKEN; }
   let r;
   try{ r = await fetch(API_BASE+path, Object.assign({}, opts, {headers:h})); }
