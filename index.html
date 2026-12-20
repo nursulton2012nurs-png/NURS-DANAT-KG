@@ -108,6 +108,14 @@
         <button class="btn secondary" id="adminLoadBtn" type="button">Заказдарды көрүү</button>
       </div>
       <div id="adminMessage" class="msg"></div>
+      <details style="margin:10px 0">
+        <summary class="small">MVP Shop диагностикасы</summary>
+        <div class="row" style="margin-top:8px">
+          <input id="mvpDebugId" inputmode="numeric" maxlength="15" placeholder="Текшерүү үчүн оюн ID">
+          <button class="btn secondary" id="mvpDebugBtn" type="button">MVP жообун көрүү</button>
+        </div>
+        <pre id="mvpDebugOut" class="small" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+      </details>
       <div id="adminOrders"></div>
     </section>
   </main>
@@ -402,6 +410,17 @@
     finally { $("adminLoadBtn").disabled = false; }
   }
   $("adminLoadBtn").addEventListener("click", loadAdmin);
+
+  $("mvpDebugBtn").addEventListener("click", async () => {
+    const token = $("adminToken").value.trim(), playerId = $("mvpDebugId").value.trim();
+    if (!token) { message("adminMessage", "Админ токенди киргизиңиз.", "error"); return; }
+    if (!/^\d{5,15}$/.test(playerId)) { message("adminMessage", "Оюн ID 5–15 сан болушу керек.", "error"); return; }
+    $("mvpDebugOut").textContent = "Жүктөлүүдө…";
+    try {
+      const data = await api("/api/admin/mvp-debug", { method: "POST", headers: { Authorization: "Bearer " + token }, body: JSON.stringify({ playerId }) });
+      $("mvpDebugOut").textContent = JSON.stringify(data, null, 2);
+    } catch (e) { $("mvpDebugOut").textContent = ""; message("adminMessage", e.message, "error"); }
+  });
 
   /* NURS AI */
   $("chatLaunch").addEventListener("click", () => $("chatPanel").classList.toggle("hidden"));

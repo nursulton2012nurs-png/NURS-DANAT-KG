@@ -386,77 +386,133 @@ function finikConfigMissing() {
   ]);
 }
 
-async function lookupPlayer(playerId) {
+/* ---------- MVP Shop API ----------
+   Бул жерде МВП документациясынан божомолдолгон эч нерсе жок: сурамдын бардык
+   параметрлери environment аркылуу берилет (README ' MVP Shop' бөлүмүн караңыз). */
+function mvpError(message, status = 503, extra = {}) {
+  return Object.assign(new Error(message), { status }, extra);
+}
+
+function mvpEnvJson(name) {
+  const raw = process.env[name];
+  if (!raw) return {};
+  try {
+    const value = JSON.parse(raw);
+    if (value && typeof value === "object" && !Array.isArray(value)) return value;
+  } catch { /* төмөндө ката ыргытылат */ }
+  throw mvpError(`${name} must be a JSON object`);
+}
+
+function getByPath(object, dotPath) {
+  return String(dotPath).split(".").reduce(
+    (value, key) => (value == null ? undefined : value[key]), object
+  );
+}
+
+function buildMvpRequest(playerId) {
   const missing = missingSettings(["MVP_API_URL", "MVP_API_KEY"]);
   if (missing.length) {
-    const error = new Error("MVP Shop API settings are incomplete");
-    error.status = 503;
-    error.missing = missing;
-    throw error;
+    throw mvpError("MVP Shop API settings are incomplete", 503, { missing });
   }
-
+  const rawUrl = process.env.MVP_API_URL;
   let endpoint;
   try {
-    endpoint = new URL(process.env.MVP_API_URL);
+    endpoint = new URL(rawUrl);
   } catch {
-    const error = new Error("MVP_API_URL must be an absolute URL");
-    error.status = 503;
-    throw error;
+    throw mvpError("MVP_API_URL must be an absolute URL");
   }
-  if (
-    process.env.NODE_ENV === "production" &&
-    endpoint.protocol !== "https:"
-  ) {
-    const error = new Error("MVP_API_URL must use HTTPS in production");
-    error.status = 503;
-    throw error;
+  if (process.env.NODE_ENV === "production" && endpoint.protocol !== "https:") {
+    throw mvpError("MVP_API_URL must use HTTPS in production");
   }
 
-  // ЭСКЕРТҮҮ: сурам/жооп форматы (playerId -> {valid, player:{id,name,region}})
-  // MVP Shop документациясына дал келиши керек. README'ни караңыз.
-  // Сурам формасы env аркылуу ылайыкташтырылат (MVP Shop документациясына жараша)
   const method = (process.env.MVP_API_METHOD || "POST").toUpperCase();
+  if (!["GET", "POST"].includes(method)) {
+    throw mvpError("MVP_API_METHOD must be GET or POST");
+  }
   const authHeader = process.env.MVP_AUTH_HEADER || "Authorization";
-  const authScheme = process.env.MVP_AUTH_SCHEME ?? "Bearer"; // бош = схемасыз, ачкыч гана
+  const authScheme = process.env.MVP_AUTH_SCHEME ?? "Bearer"; // бош = схемасыз
   const idField = process.env.MVP_ID_FIELD || "playerId";
+  const extra = mvpEnvJson("MVP_EXTRA_PARAMS_JSON"); // мис. game же region (документация боюнча)
+
   const headers = {
     Accept: "application/json",
     [authHeader]: authScheme
       ? `${authScheme} ${process.env.MVP_API_KEY}`
       : process.env.MVP_API_KEY
   };
-  let url = endpoint;
+
+  // MVP_API_URL ичинде {id} болсо, ID жолго коюлат (мис. https://host/check/{id})
+  const idInPath = rawUrl.includes("{id}");
+  let url = idInPath
+    ? new URL(rawUrl.replace("{id}", encodeURIComponent(playerId)))
+    : new URL(endpoint);
   const init = { method, headers, signal: AbortSignal.timeout(10000) };
+  let bodyKeys = [];
+
   if (method === "GET") {
-    url = new URL(endpoint);
-    url.searchParams.set(idField, playerId);
+    if (!idInPath) url.searchParams.set(idField, playerId);
+    for (const [key, value] of Object.entries(extra)) {
+      url.searchParams.set(key, String(value));
+    }
   } else {
+    const body = { ...(idInPath ? {} : { [idField]: playerId }), ...extra };
     headers["Content-Type"] = "application/json";
-    init.body = JSON.stringify({ [idField]: playerId });
+    init.body = JSON.stringify(body);
+    bodyKeys = Object.keys(body);
   }
+
+  return {
+    url,
+    init,
+    summary: {
+      method,
+      url: url.origin + url.pathname,
+      queryKeys: [...url.searchParams.keys()],
+      bodyKeys,
+      authHeader,
+      authScheme: authScheme || "(схемасыз)",
+      idField: idInPath ? "(URL жолунда {id})" : idField
+    }
+  };
+}
+
+async function lookupPlayer(playerId) {
+  const { url, init, summary } = buildMvpRequest(playerId);
   const response = await fetch(url, init);
   if (!response.ok) {
     let snippet = "";
     try { snippet = (await response.text()).slice(0, 300); } catch { /* ignore */ }
-    // Ачкыч логго жазылбайт: HTTP статус жана жооптун башы гана
-    console.error("MVP Shop API HTTP", response.status, method,
-      endpoint.origin + endpoint.pathname, "->", snippet);
-    const error = new Error("MVP Shop API returned an unsuccessful response");
-    error.status = 502;
-    error.providerStatus = response.status;
-    throw error;
+    snippet = snippet.split(process.env.MVP_API_KEY).join("[REDACTED]");
+    console.error("MVP Shop API HTTP", response.status, summary.method,
+      summary.url, "query:", summary.queryKeys.join(","),
+      "body:", summary.bodyKeys.join(","), "->", snippet);
+    throw mvpError("MVP Shop API returned an unsuccessful response", 502,
+      { providerStatus: response.status });
   }
 
   let result;
   try {
     result = await response.json();
   } catch {
-    const error = new Error("MVP Shop API returned invalid JSON");
-    error.status = 502;
-    throw error;
+    throw mvpError("MVP Shop API returned invalid JSON", 502);
   }
-  if (result?.valid !== true) return null;
 
+  // 1) Жооптун формасы env аркылуу көрсөтүлсө (документация боюнча)
+  const nicknamePath = process.env.MVP_NICKNAME_PATH;
+  if (nicknamePath) {
+    const nickname = getByPath(result, nicknamePath);
+    if (typeof nickname !== "string" || !nickname.trim()) {
+      console.warn("MVP жообунда никнейм табылган жок. Жогорку деңгээл ачкычтары:",
+        result && typeof result === "object" ? Object.keys(result).join(",") : typeof result);
+      return null;
+    }
+    const regionPath = process.env.MVP_REGION_PATH;
+    const region = regionPath ? getByPath(result, regionPath) : null;
+    return { id: playerId, nickname: nickname.trim(), region: region ? String(region) : null };
+  }
+
+  // 2) Мурунку код колдонгон формат: {valid:true, player:{id,name,region}}
+  if (result?.valid !== true) return null;
   const player = result.player;
   if (
     !player ||
@@ -464,9 +520,7 @@ async function lookupPlayer(playerId) {
     typeof player.name !== "string" ||
     !player.name.trim()
   ) {
-    const error = new Error("MVP Shop API returned an invalid player record");
-    error.status = 502;
-    throw error;
+    throw mvpError("MVP Shop API returned an invalid player record", 502);
   }
   return {
     id: playerId,
@@ -989,6 +1043,38 @@ app.post(
     }
   }
 );
+
+/* Админ: MVP Shop жообун көрүү (400 себебин табуу үчүн). Ачкыч жашырылат. */
+app.post("/api/admin/mvp-debug", limitAdmin, adminOnly, async (req, res) => {
+  const playerId = String(req.body?.playerId || "").trim();
+  if (!/^\d{5,15}$/.test(playerId)) {
+    return res.status(400).json({ error: "playerId must contain 5 to 15 digits" });
+  }
+  let built;
+  try {
+    built = buildMvpRequest(playerId);
+  } catch (error) {
+    return res.status(error.status || 500).json({
+      error: error.message,
+      ...(error.missing ? { missing: error.missing } : {})
+    });
+  }
+  try {
+    const upstream = await fetch(built.url, built.init);
+    let text = await upstream.text();
+    text = text.split(process.env.MVP_API_KEY).join("[REDACTED]").slice(0, 1000);
+    return res.json({
+      request: built.summary,
+      response: {
+        status: upstream.status,
+        contentType: upstream.headers.get("content-type"),
+        body: text
+      }
+    });
+  } catch (error) {
+    return res.status(502).json({ error: "MVP Shop API request failed", detail: error.name });
+  }
+});
 
 // Белгисиз маршруттар жана күтүлбөгөн каталар үчүн JSON жооптору.
 app.use((req, res) => {
