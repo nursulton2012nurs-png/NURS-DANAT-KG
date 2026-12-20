@@ -11,9 +11,13 @@ for (const name of [
   "FINIK_API_KEY", "FINIK_PRIVATE_PEM", "FINIK_ACCOUNT_ID", "FINIK_QR_NAME",
   "FINIK_PUBLIC_KEY", "PUBLIC_SERVER_URL", "SHOP_SUCCESS_URL"
 ]) delete process.env[name];
-process.env.PACKAGES_JSON = JSON.stringify({
-  diamonds_100: { label: "100 diamonds", amount: 100 }
+const packageFixtures = Array.from({ length: 15 }, (_, index) => {
+  const amount = (index + 1) * 100;
+  return { id: `diamonds_${amount}`, label: `${amount} diamonds`, amount };
 });
+process.env.PACKAGES_JSON = JSON.stringify(Object.fromEntries(
+  packageFixtures.map(({ id, label, amount }) => [id, { label, amount }])
+));
 process.env.ADMIN_TOKEN = "test-admin-token";
 process.env.MVP_API_KEY = "test-mvp-key";
 process.env.MVP_API_URL = "http://127.0.0.1:1/v1/players/validate";
@@ -34,12 +38,19 @@ before(async () => {
     let body = "";
     req.on("data", chunk => { body += chunk; });
     req.on("end", () => {
-      const { playerId } = JSON.parse(body);
+      const request = JSON.parse(body);
+      assert.deepEqual(request, {
+        product_id: "ff.cis.dia.110",
+        fields: { player_id: request.fields.player_id }
+      });
+      const playerId = request.fields.player_id;
       res.writeHead(200, { "content-type": "application/json" });
-      res.end(JSON.stringify({
-        valid: playerId === "1234567890",
-        player: { id: playerId, name: "Nick_RU", region: "RU" }
-      }));
+      const result = playerId === "1234567890"
+        ? { status: "success", data: { player_id: playerId, nickname: "Nick_RU", region: "RU" } }
+        : playerId === "1234567891"
+          ? { status: "success", data: { player_id: playerId, nickname: " " } }
+          : { status: "error", message: "Player not found" };
+      res.end(JSON.stringify(result));
     });
   });
   mvpServer.listen(0, "127.0.0.1");
@@ -68,12 +79,34 @@ test("health and package config respond successfully", async () => {
   const config = await fetch(`${baseUrl}/api/config`);
   const result = await config.json();
   assert.equal(config.status, 200);
-  assert.deepEqual(result.packages, [{
+  assert.equal(result.packages.length, 15);
+  assert.deepEqual(result.packages[0], {
     id: "diamonds_100",
     label: "100 diamonds",
     amount: 100,
     currency: "сом"
-  }]);
+  });
+  assert.deepEqual(Object.keys(result.packages[0]).sort(), ["amount", "currency", "id", "label"]);
+});
+
+test("/api/config also normalizes the array package format", async () => {
+  const previous = process.env.PACKAGES_JSON;
+  process.env.PACKAGES_JSON = JSON.stringify(packageFixtures.map(item => ({
+    ...item,
+    currency: "KGS"
+  })));
+  try {
+    const response = await fetch(`${baseUrl}/api/config`);
+    const result = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(result.packages.length, 15);
+    assert.deepEqual(result.packages[0], {
+      ...packageFixtures[0],
+      currency: "KGS"
+    });
+  } finally {
+    process.env.PACKAGES_JSON = previous;
+  }
 });
 
 test("GitHub Pages CORS allows GET, POST, and preflight", async () => {
@@ -91,6 +124,34 @@ test("GitHub Pages CORS allows GET, POST, and preflight", async () => {
   assert.match(response.headers.get("access-control-allow-methods"), /GET/);
   assert.match(response.headers.get("access-control-allow-methods"), /POST/);
   assert.match(response.headers.get("access-control-allow-methods"), /OPTIONS/);
+});
+
+test("MVP settings are required and the URL must be absolute", async () => {
+  const apiKey = process.env.MVP_API_KEY;
+  const apiUrl = process.env.MVP_API_URL;
+  try {
+    process.env.MVP_API_KEY = " ";
+    const missingKey = await fetch(`${baseUrl}/api/player/validate`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ playerId: "1234567890" })
+    });
+    assert.equal(missingKey.status, 503);
+    assert.deepEqual((await missingKey.json()).missing, ["MVP_API_KEY"]);
+
+    process.env.MVP_API_KEY = apiKey;
+    process.env.MVP_API_URL = "not-an-absolute-url";
+    const invalidUrl = await fetch(`${baseUrl}/api/player/validate`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ playerId: "1234567890" })
+    });
+    assert.equal(invalidUrl.status, 503);
+    assert.match((await invalidUrl.json()).error, /absolute URL/);
+  } finally {
+    process.env.MVP_API_KEY = apiKey;
+    process.env.MVP_API_URL = apiUrl;
+  }
 });
 
 test("MVP validates IDs and controls the nickname saved with orders", async () => {
@@ -112,6 +173,20 @@ test("MVP validates IDs and controls the nickname saved with orders", async () =
     player: { id: "1234567890", name: "Nick_RU", region: "RU" }
   });
 
+  const invalidNickname = await fetch(`${baseUrl}/api/player/validate`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ playerId: "1234567891" })
+  });
+  assert.equal(invalidNickname.status, 502);
+
+  const notFound = await fetch(`${baseUrl}/api/player/validate`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ playerId: "1234567892" })
+  });
+  assert.deepEqual(await notFound.json(), { valid: false });
+
   const created = await fetch(`${baseUrl}/api/orders`, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -125,7 +200,7 @@ test("MVP validates IDs and controls the nickname saved with orders", async () =
   assert.equal(created.status, 201);
   assert.equal(order.nickname, "Nick_RU");
   assert.equal(order.amount, 100);
-  assert.equal(mvpRequests, 2);
+  assert.equal(mvpRequests, 4);
 
   const lookup = await fetch(`${baseUrl}/api/orders/${order.id}`);
   const lookupData = await lookup.json();

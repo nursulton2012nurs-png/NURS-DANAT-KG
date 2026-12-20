@@ -16,7 +16,7 @@ Set the environment variables listed in `.env.example` in Render. Never commit a
 {"diamonds_100":{"label":"100 diamonds","amount":100}}
 ```
 
-Set `MVP_API_URL` to the complete MVP validation endpoint (the endpoint path supplied for this project is `/v1/players/validate`) and `MVP_API_KEY` in Render. Requests use `Authorization: Bearer ...`; the server revalidates the player ID when creating an order and uses the returned MVP nickname instead of trusting browser input.
+Set `MVP_API_URL` to the complete MVP Shop API endpoint (the endpoint path supplied for this project is `/v1/players/validate`) and `MVP_API_KEY` in Render. Requests use `Authorization: Bearer ...` and send `{"product_id":"ff.cis.dia.110","fields":{"player_id":"1234567890"}}`; the server revalidates the player ID when creating an order and uses the returned MVP nickname instead of trusting browser input. `PACKAGES_JSON` accepts either an object keyed by package ID or an array of packages with `id`, `label`, `amount`, and optional `currency` fields.
 
 Use the matching Finik credentials and public key for `FINIK_ENV` (`beta` for testing, `production` only after Finik enables live credentials). The webhook accepts only a valid Finik signature, a fresh timestamp, a matching payment ID, a successful status, and an exact amount match. Redirects and admin actions cannot mark an order paid.
 
