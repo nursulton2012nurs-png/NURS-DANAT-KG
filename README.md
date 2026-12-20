@@ -75,6 +75,38 @@ Admin маршруттары `Authorization: Bearer <ADMIN_TOKEN>` талап к
 **Себепти табуу:** Админ панели → «MVP Shop диагностикасы» → оюн ID жазып «MVP жообун көрүү». Ал MVP'ге чыныгы сурам жөнөтүп, анын HTTP статусун жана жооп текстин көрсөтөт (ачкыч `[REDACTED]` болот), ошондой эле кандай талаалар жөнөтүлгөнүн (`request`) көрсөтөт. 400 жоопундагы текст жетишпеген/туура эмес талааны айтат.
 Ошол эле маалымат Render Logs'то `MVP Shop API HTTP ...` сабында.
 
+## NURS AI (Groq)
+
+- `POST /api/ai/chat`: сервер Groq'ко чыныгы сурам жөнөтөт, ачкыч `GROQ_API_KEY` серверде гана.
+- AI дүкөндүн **актуалдуу каталогун** (`/api/config` менен бир булактан) жана Finik абалын системалык промптко алат. Бааны өзү ойлоп таппайт, төлөмдү ырастабайт.
+- Чат тарыхы учурдагы браузер сессиясында сакталат (`sessionStorage`).
+- AI иштебесе, чат түшүнүктүү билдирүү көрсөтөт. Каталог жана заказ ага көз каранды эмес.
+- **Модель катасы** («model does not exist or you do not have access»): сервер ачкычыңызга жеткиликтүү моделдерди Groq'тан сурап, бирин автоматтык тандайт. Админ → «NURS AI текшерүү» тизмени жана колдонулган моделди көрсөтөт. Туруктуу чечим: Render'де `GROQ_MODEL`ди ошол тизмедеги моделге коюңуз же бош калтырыңыз. Эгер тизме бош болсо, Groq Console'до ачкыч/долбоордун моделге уруксатын текшериңиз.
+
+## Render Environment Variables тизмеси
+
+| Өзгөрмө | Милдеттүү | Түшүндүрмө |
+|---|---|---|
+| `NODE_ENV` | ✅ | `production` |
+| `ADMIN_TOKEN` | ✅ | Узун кокус токен |
+| `DATABASE_URL` | ✅ | Render PostgreSQL (Internal URL) |
+| `DATABASE_SSL` | – | `false` болсо SSL өчөт |
+| `ALLOWED_ORIGINS` | – | Кошумча CORS домендер |
+| `PACKAGES_JSON` | – | Каталог (бош болсо демейки 14 товар) |
+| `MVP_API_URL`, `MVP_API_KEY` | ✅ (ID текшерүү үчүн) | MVP Shop эндпоинт жана ачкыч |
+| `MVP_API_METHOD`, `MVP_AUTH_HEADER`, `MVP_AUTH_SCHEME`, `MVP_ID_FIELD` | – | Сурам формасы |
+| `MVP_EXTRA_PARAMS_JSON` | – | `game`/`region` ж.б. (документация боюнча) |
+| `MVP_NICKNAME_PATH`, `MVP_REGION_PATH`, `MVP_NOT_FOUND_STATUS` | – | Жоопту окуу |
+| `GROQ_API_KEY` | ✅ (AI үчүн) | Groq ачкычы |
+| `GROQ_MODEL` | – | Бош = автоматтык |
+| `FINIK_API_KEY`, `FINIK_PRIVATE_PEM`, `FINIK_PUBLIC_KEY`, `FINIK_ACCOUNT_ID`, `FINIK_QR_NAME` | Finik үчүн | Төлөм |
+| `FINIK_ENV` | – | `beta` же `production` |
+| `PUBLIC_SERVER_URL`, `SHOP_SUCCESS_URL` | Finik үчүн | Render жана GitHub Pages даректери |
+
+## Эмне чыныгы тестте текшерилген эмес
+
+Синтаксис гана текшерилген (`node --check`). MVP Shop, Groq, Finik жана PostgreSQL менен чыныгы сурамдар иштетилген эмес. Аларды Render'ге Deploy кылгандан кийин сиз текшересиз (Админ → Диагностика).
+
 ## Жергиликтүү иштетүү
 
 ```bash

@@ -109,10 +109,11 @@
       </div>
       <div id="adminMessage" class="msg"></div>
       <details style="margin:10px 0">
-        <summary class="small">MVP Shop диагностикасы</summary>
+        <summary class="small">Диагностика: MVP Shop жана NURS AI</summary>
         <div class="row" style="margin-top:8px">
           <input id="mvpDebugId" inputmode="numeric" maxlength="15" placeholder="Текшерүү үчүн оюн ID">
           <button class="btn secondary" id="mvpDebugBtn" type="button">MVP жообун көрүү</button>
+          <button class="btn secondary" id="aiCheckBtn" type="button">NURS AI текшерүү</button>
         </div>
         <pre id="mvpDebugOut" class="small" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
       </details>
@@ -125,7 +126,7 @@
   <button class="chat-launch" id="chatLaunch" type="button">✦ NURS AI</button>
   <section class="chat hidden" id="chatPanel" aria-label="NURS AI чат">
     <div class="chat-head"><span>✦ NURS AI жардамчы</span><button class="btn secondary" id="chatClose" type="button" aria-label="Жабуу">×</button></div>
-    <div class="chat-body" id="chatBody"><div class="bubble bot">Салам! Мен NURS AI. Алмаздар, ваучерлер жана заказ боюнча суроолоруңузга жардам берем.</div></div>
+    <div class="chat-body" id="chatBody"><div class="bubble bot">Салам! Мен NURS AI. NURS DANAT KG дүкөнүнө кош келиңиз. Сизге кандай жардам бере алам?</div></div>
     <form class="chat-form" id="chatForm"><input id="chatInput" maxlength="1200" placeholder="Сурооңузду жазыңыз…" required><button class="btn" type="submit">➤</button></form>
   </section>
 
@@ -179,6 +180,16 @@
 
   const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+  function idErrorText(e) {
+    const ps = e.providerStatus;
+    if (!ps) return e.message;
+    if (ps === 400) return `MVP Shop сурамды кабыл албады [MVP ${ps}]. Администратор сервер жөндөөлөрүн текшериши керек.`;
+    if (ps === 401 || ps === 403) return `MVP Shop API уруксаты жок [MVP ${ps}]. Администраторго кайрылыңыз.`;
+    if (ps === 404) return `MVP Shop бул ID'ни же эндпоинтти тапкан жок [MVP ${ps}].`;
+    if (ps >= 500) return `MVP Shop кызматы убактылуу иштебей жатат [MVP ${ps}]. Кийинчерээк аракет кылыңыз.`;
+    return `${e.message} [MVP ${ps}]`;
+  }
+
   class NetworkError extends Error {}
 
   async function api(path, options = {}, { timeout = 30000, retries = 0 } = {}) {
@@ -192,7 +203,10 @@
         const raw = await response.text();
         let data = {};
         try { data = raw ? JSON.parse(raw) : {}; } catch { data = {}; }
-        if (!response.ok) throw new Error((tr(data.error || data.message) || `HTTP ${response.status}`) + (data.providerStatus ? ` (провайдер HTTP ${data.providerStatus}${data.providerMessage ? ": " + data.providerMessage : ""})` : ""));
+        if (!response.ok) {
+          const err = new Error(tr(data.error || data.message) || `HTTP ${response.status}`);
+          err.providerStatus = data.providerStatus; err.code = data.error; throw err;
+        }
         return data;
       } catch (e) {
         const isNet = e instanceof TypeError || e.name === "TimeoutError" || e.name === "AbortError";
@@ -305,10 +319,12 @@
     try {
       const data = await api("/api/player/validate", { method: "POST", body: JSON.stringify({ playerId }) });
       const nick = data.nickname || data.player?.name || "";
+      if (!nick) throw new Error("MVP Shop никнейм кайтарган жок. ID текшерилген жок.");
+      const region = data.player?.region || "";
       validatedPlayerId = playerId; $("nickname").value = nick;
-      message("playerMessage", nick ? `Текшерилди ✓ Никнейм: ${nick}` : "ID текшерилди ✓", "ok");
+      message("playerMessage", `Статус: Текшерилди ✓ · Никнейм: ${nick}` + (region ? ` · Регион: ${region}` : ""), "ok");
       updateOrderBtn();
-    } catch (e) { message("playerMessage", "ID текшерилген жок: " + e.message, "error"); }
+    } catch (e) { message("playerMessage", "ID текшерилген жок: " + idErrorText(e), "error"); }
     finally { $("validateBtn").disabled = false; }
   });
 
@@ -346,7 +362,7 @@
       if (!data.order?.id) throw new Error("Сервер заказ номерин кайтарган жок.");
       showOrder(data.order);
       message("orderMessage", finikReady ? "Заказ түзүлдү. Эми төлөңүз." : "Заказ түзүлдү. Онлайн төлөм жеткиликсүз болгондуктан администратор менен байланышыңыз.", "ok");
-    } catch (e) { message("orderMessage", "Заказ түзүлгөн жок: " + e.message, "error"); }
+    } catch (e) { message("orderMessage", "Заказ түзүлгөн жок: " + idErrorText(e), "error"); }
     finally { updateOrderBtn(); }
   });
 
@@ -422,7 +438,28 @@
     } catch (e) { $("mvpDebugOut").textContent = ""; message("adminMessage", e.message, "error"); }
   });
 
+  $("aiCheckBtn").addEventListener("click", async () => {
+    const token = $("adminToken").value.trim();
+    if (!token) { message("adminMessage", "Админ токенди киргизиңиз.", "error"); return; }
+    $("mvpDebugOut").textContent = "Жүктөлүүдө…";
+    try {
+      const data = await api("/api/admin/ai-check", { method: "POST", headers: { Authorization: "Bearer " + token } }, { timeout: 40000 });
+      $("mvpDebugOut").textContent = JSON.stringify(data, null, 2);
+    } catch (e) { $("mvpDebugOut").textContent = ""; message("adminMessage", e.message, "error"); }
+  });
+
   /* NURS AI */
+  const CHAT_KEY = "nurs_chat";
+  function saveChat() { try { sessionStorage.setItem(CHAT_KEY, JSON.stringify(chatHistory)); } catch { /* ignore */ } }
+  function restoreChat() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(CHAT_KEY) || "[]");
+      if (!Array.isArray(saved)) return;
+      chatHistory = saved.filter(m => m && ["user", "assistant"].includes(m.role) && typeof m.content === "string").slice(-10);
+      chatHistory.forEach(m => addBubble(m.content, m.role === "user" ? "user" : "bot"));
+    } catch { /* ignore */ }
+  }
+
   $("chatLaunch").addEventListener("click", () => $("chatPanel").classList.toggle("hidden"));
   $("chatClose").addEventListener("click", () => $("chatPanel").classList.add("hidden"));
   function addBubble(text, who) {
@@ -441,8 +478,11 @@
       const answer = data.reply || "AI жооп кайтарган жок.";
       waiting.textContent = answer;
       chatHistory = [...history, { role: "assistant", content: answer }].slice(-10);
+      saveChat();
     } catch (err) {
-      waiting.textContent = "NURS AI азыр жооп бере алган жок: " + err.message;
+      waiting.textContent = (err.providerStatus || err instanceof NetworkError)
+        ? "NURS AI азыр убактылуу жеткиликсиз. Каталог жана заказ берүү кадимкидей иштейт, кийинчерээк кайра аракет кылыңыз."
+        : "NURS AI жооп бере алган жок: " + err.message;
     } finally { submit.disabled = false; $("chatBody").scrollTop = $("chatBody").scrollHeight; }
   });
 
@@ -468,6 +508,7 @@
     addEventListener("resize", resize); resize(); loop();
   })();
 
+  restoreChat();
   $("year").textContent = new Date().getFullYear();
   renderTabs();
   loadConfig();

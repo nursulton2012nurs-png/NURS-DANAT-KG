@@ -409,6 +409,18 @@ function getByPath(object, dotPath) {
   );
 }
 
+// Жалпы HTTP маанилери боюнча түшүндүрмө (MVP Shop'ко мүнөздүү божомол эмес)
+function mvpReason(status) {
+  if (status >= 200 && status < 300) return "OK: жооп алынды. Никнейм жолун (MVP_NICKNAME_PATH) жана жооп түзүмүн текшериңиз.";
+  if (status === 400) return "400: сурам форматы туура эмес. Текшериңиз: MVP_ID_FIELD, MVP_API_METHOD, JSON/query формасы, MVP_EXTRA_PARAMS_JSON (game/region). Так себеби response.body ичинде.";
+  if (status === 401) return "401: ачкыч жок же туура эмес. MVP_API_KEY, MVP_AUTH_HEADER, MVP_AUTH_SCHEME текшериңиз.";
+  if (status === 403) return "403: ачкычтын уруксаты жок же аккаунт/IP чектелген. MVP Shop колдоосуна кайрылыңыз.";
+  if (status === 404) return "404: MVP_API_URL туура эмес, же бул ID табылган жок.";
+  if (status === 429) return "429: сурам лимити ашты. Бир аз күтүңүз.";
+  if (status >= 500) return `${status}: MVP Shop серверинин өзүндөгү ката. Кийинчерээк аракет кылыңыз.`;
+  return `${status}: күтүлбөгөн статус.`;
+}
+
 function buildMvpRequest(playerId) {
   const missing = missingSettings(["MVP_API_URL", "MVP_API_KEY"]);
   if (missing.length) {
@@ -479,6 +491,10 @@ function buildMvpRequest(playerId) {
 async function lookupPlayer(playerId) {
   const { url, init, summary } = buildMvpRequest(playerId);
   const response = await fetch(url, init);
+  // MVP_NOT_FOUND_STATUS (мис. "404") берилсе, ошол статус "оюнчу табылган жок" дегенди түшүндүрөт
+  const notFoundStatuses = (process.env.MVP_NOT_FOUND_STATUS || "")
+    .split(",").map(v => Number(v.trim())).filter(Boolean);
+  if (!response.ok && notFoundStatuses.includes(response.status)) return null;
   if (!response.ok) {
     let snippet = "";
     try { snippet = (await response.text()).slice(0, 300); } catch { /* ignore */ }
@@ -550,11 +566,85 @@ app.get("/api/config", (_req, res) => {
   }
 });
 
-/* NURS AI — Groq API ачкычы Render Environment'те гана сакталат. */
+/* ---------- NURS AI (Groq) ---------- */
+const GROQ_BASE = "https://api.groq.com/openai/v1";
+const GROQ_DEFAULT_MODEL = "llama-3.3-70b-versatile";
+const GROQ_SKIP = /whisper|tts|guard|orpheus|playai|safeguard|embed/i; // чат эмес моделдер
+const GROQ_PREFERRED = [
+  "llama-3.3-70b-versatile", "llama-3.1-8b-instant", "openai/gpt-oss-120b",
+  "openai/gpt-oss-20b", "meta-llama/llama-4-scout-17b-16e-instruct", "qwen/qwen3-32b"
+];
+let groqModelCache = null; // автоматтык тандалган иштеген модель
+
+async function listGroqModels() {
+  try {
+    const r = await fetch(`${GROQ_BASE}/models`, {
+      headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}` },
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!r.ok) return [];
+    const d = await r.json().catch(() => null);
+    return Array.isArray(d?.data) ? d.data.map(m => m.id).filter(Boolean) : [];
+  } catch { return []; }
+}
+
+// Тандоо ТОЛУК Groq кайтарган (ачкычыңызга жеткиликтүү) тизмеден гана жүрөт
+function pickGroqModel(ids, exclude) {
+  const usable = ids.filter(id => !GROQ_SKIP.test(id) && id !== exclude);
+  return GROQ_PREFERRED.find(id => usable.includes(id)) || usable[0] || null;
+}
+
+async function groqComplete(messages, { maxTokens = 700 } = {}) {
+  const call = async model => {
+    const upstream = await fetch(`${GROQ_BASE}/chat/completions`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ model, messages, temperature: 0.5, max_tokens: maxTokens }),
+      signal: AbortSignal.timeout(25000)
+    });
+    const result = await upstream.json().catch(() => ({}));
+    return { upstream, result, model };
+  };
+  const model = groqModelCache || process.env.GROQ_MODEL || GROQ_DEFAULT_MODEL;
+  let out = await call(model);
+  // Модель жок/жеткиликсиз болсо: жеткиликтүү тизмеден тандап, бир жолу кайталайт
+  if ([400, 404].includes(out.upstream.status) && /model/i.test(out.result?.error?.message || "")) {
+    const alt = pickGroqModel(await listGroqModels(), model);
+    if (alt) {
+      const retry = await call(alt);
+      if (retry.upstream.ok) {
+        groqModelCache = alt;
+        console.warn(`GROQ_MODEL "${model}" жеткиликсиз, "${alt}" колдонулууда. Render'де GROQ_MODEL=${alt} коюңуз.`);
+      }
+      out = retry;
+    }
+  }
+  return out;
+}
+
+function buildAiSystemPrompt() {
+  const catalog = Object.values(getPackages())
+    .map(p => `- ${p.label}: ${p.amount} ${p.currency}`)
+    .join("\n");
+  const finik = finikConfigMissing().length === 0
+    ? "Finik онлайн төлөмү азыр жеткиликтүү."
+    : "Finik онлайн төлөмү азырынча жөндөлө элек, ошондуктан төлөм башка жол менен администратор аркылуу чечилет.";
+  return `Сен NURS DANAT KG онлайн дүкөнүнүн ✦ NURS AI жардамчысысың. Негизинен кыргызча жооп бер; колдонуучу орусча жазса, орусча түшүнүп, орусча жооп берсең болот. Жоопторуң достук, кыска жана так болсун. Мурунку билдирүүлөрдү эске ал.
+Темалар: Free Fire оюну, алмаздар, ваучерлер, LVL прокачка, заказ берүү, ID текшерүү, Finik төлөмү.
+Дүкөндүн АКТУАЛДУУ каталогу (баасы сом):
+${catalog}
+${finik}
+Заказ кадамдары: 1) пакет танда; 2) Free Fire оюн ID'ни (5–15 сан) киргиз; 3) «ID текшерүү» бас, MVP Shop API оюнчунун чыныгы никнейми менен регионун көрсөтөт; 4) ID текшерилгенден кийин гана «Заказ түзүү» ачылат; 5) төлөм жеткиликтүү болсо Finik аркылуу төлөйт; 6) төлөм webhook аркылуу ырасталгандан кийин администратор заказды бекитет.
+ID текшерүү көйгөйү болсо: ID'де гана сандар болушун, 5–15 белги экенин текшерүүнү, кайра аракет кылууну, өтпөсө администраторго жазууну айт.
+Эрежелер: каталогдо жок товарды же баасын өзүңдөн чыгарба. Төлөм төлөндү же заказ бекитилди деп өзүң ырастаба, заказдын абалын сайттан/администратордон текшерүүнү айт. Оюнчунун никнейминин чыныгысын ойлоп чыгарба. Сырсөз, SMS код, API ачкыч же банк картасынын толук маалыматын эч качан сураба. Дүкөнгө жана Free Fire'ге байланышпаган суроолорго сылык кыска жооп бер.`;
+}
+
 app.post("/api/ai/chat", limitAi, async (req, res) => {
   try {
-    const apiKey = process.env.GROQ_API_KEY;
-    if (!apiKey) {
+    if (!process.env.GROQ_API_KEY) {
       return res.status(503).json({
         error: "NURS AI is not configured. Add GROQ_API_KEY in Render Environment."
       });
@@ -589,38 +679,10 @@ app.post("/api/ai/chat", limitAi, async (req, res) => {
       history.push({ role: "user", content: message });
     }
 
-    const catalog = Object.values(getPackages())
-      .map(p => `- ${p.label}: ${p.amount} ${p.currency}`)
-      .join("\n");
-
-    const upstream = await fetch(
-      "https://api.groq.com/openai/v1/chat/completions",
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
-          messages: [
-            {
-              role: "system",
-              content:
-                "Сен NURS DANAT KG дүкөнүнүн NURS AI жардамчысың. Кыргыз тилинде сылык, кыска жана так жооп бер. Free Fire, алмаздар, ваучерлер, заказ жана төлөм боюнча жалпы маалымат бер.\nДүкөндүн товарлары жана бааларынын так тизмеси:\n" +
-                catalog +
-                "\nЗаказ кадамдары: пакет тандоо, Free Fire оюн ID'ни киргизип текшерүү, заказ түзүү, төлөм жеткиликтүү болсо төлөө; заказды администратор бекитет. Тизмеде жок баа/товарды же заказдын абалын, төлөмдүн ийгиликтүү болгонун өзүңдөн чыгарба; так билбесең сайттагы маалыматты же администраторду текшерүүнү сунушта. Колдонуучудан сырсөз, SMS код, API ачкыч же банк картасынын толук маалыматын сураба. Заказды өзүң түздүм же төлөмдү текшердим деп айтпа."
-            },
-            ...history
-          ],
-          temperature: 0.5,
-          max_tokens: 700
-        }),
-        signal: AbortSignal.timeout(25000)
-      }
-    );
-
-    const result = await upstream.json().catch(() => ({}));
+    const { upstream, result } = await groqComplete([
+      { role: "system", content: buildAiSystemPrompt() },
+      ...history
+    ]);
     if (!upstream.ok) {
       console.error("Groq API error:", upstream.status, result?.error?.message || "Unknown error");
       return res.status(502).json({
@@ -642,6 +704,30 @@ app.post("/api/ai/chat", limitAi, async (req, res) => {
         ? "NURS AI request timed out"
         : "NURS AI could not process the request"
     });
+  }
+});
+
+/* Админ: Groq диагностикасы (ачкыч көрсөтүлбөйт) */
+app.post("/api/admin/ai-check", limitAdmin, adminOnly, async (_req, res) => {
+  if (!process.env.GROQ_API_KEY) {
+    return res.status(503).json({ error: "NURS AI is not configured. Add GROQ_API_KEY in Render Environment." });
+  }
+  try {
+    const out = await groqComplete([{ role: "user", content: "ping" }], { maxTokens: 5 });
+    const models = await listGroqModels();
+    const message = String(out.result?.error?.message || "")
+      .split(process.env.GROQ_API_KEY).join("[REDACTED]").slice(0, 300);
+    return res.json({
+      ok: out.upstream.ok,
+      status: out.upstream.status,
+      message: message || null,
+      configuredModel: process.env.GROQ_MODEL || `(демейки ${GROQ_DEFAULT_MODEL})`,
+      usedModel: out.model,
+      autoSelectedModel: groqModelCache,
+      availableModels: models.slice(0, 40)
+    });
+  } catch (error) {
+    return res.status(502).json({ error: "Groq request failed", detail: error.name });
   }
 });
 
@@ -1065,6 +1151,7 @@ app.post("/api/admin/mvp-debug", limitAdmin, adminOnly, async (req, res) => {
     text = text.split(process.env.MVP_API_KEY).join("[REDACTED]").slice(0, 1000);
     return res.json({
       request: built.summary,
+      reason: mvpReason(upstream.status),
       response: {
         status: upstream.status,
         contentType: upstream.headers.get("content-type"),
