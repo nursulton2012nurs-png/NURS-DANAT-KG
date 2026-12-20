@@ -206,25 +206,52 @@ function adminOnly(req, res, next) {
 }
 
 function getPackages() {
+  let value;
   try {
-    const value = JSON.parse(process.env.PACKAGES_JSON || "{}");
-    if (!value || typeof value !== "object" || Array.isArray(value)) {
-      throw new Error("PACKAGES_JSON must be a JSON object keyed by package ID");
-    }
-    return Object.fromEntries(Object.entries(value).map(([id, item]) => {
-      if (!item || typeof item !== "object" || !item.label ||
+    value = JSON.parse(process.env.PACKAGES_JSON || "{}");
+  } catch (error) {
+    const configError = new Error(
+      "PACKAGES_JSON must contain valid JSON (an object keyed by package ID or an array of packages)"
+    );
+    console.error(`[config] Invalid PACKAGES_JSON: ${configError.message}`);
+    throw configError;
+  }
+
+  let entries;
+  if (Array.isArray(value)) {
+    entries = value.map((item, index) => [item?.id, item, index]);
+  } else if (value && typeof value === "object") {
+    entries = Object.entries(value).map(([id, item], index) => [item?.id || id, item, index]);
+  } else {
+    const error = new Error(
+      "PACKAGES_JSON must be an object keyed by package ID or an array of packages"
+    );
+    console.error(`[config] Invalid PACKAGES_JSON: ${error.message}`);
+    throw error;
+  }
+
+  try {
+    const packageIds = new Set();
+    return Object.fromEntries(entries.map(([id, item, index]) => {
+      if (typeof id !== "string" || !id.trim() ||
+          !item || typeof item !== "object" || Array.isArray(item) ||
+          typeof item.label !== "string" || !item.label.trim() ||
           !Number.isFinite(Number(item.amount)) || Number(item.amount) <= 0) {
-        throw new Error(`Invalid package configuration for ${id}`);
+        throw new Error(`Invalid package configuration at item ${index + 1}`);
       }
+      if (packageIds.has(id)) {
+        throw new Error(`Duplicate package ID in PACKAGES_JSON: ${id}`);
+      }
+      packageIds.add(id);
       return [id, {
         id,
-        label: String(item.label),
+        label: item.label,
         amount: Number(item.amount),
         currency: String(item.currency || "сом")
       }];
     }));
   } catch (error) {
-    if (error instanceof SyntaxError) throw new Error("PACKAGES_JSON must contain valid JSON");
+    console.error(`[config] Invalid PACKAGES_JSON: ${error.message}`);
     throw error;
   }
 }

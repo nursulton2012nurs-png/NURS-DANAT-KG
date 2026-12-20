@@ -76,6 +76,48 @@ test("health and package config respond successfully", async () => {
   }]);
 });
 
+test("package config accepts an array with all 15 packages", async () => {
+  const originalPackages = process.env.PACKAGES_JSON;
+  const packages = Array.from({ length: 15 }, (_, index) => ({
+    id: `diamonds_${index + 1}`,
+    label: `${index + 1} diamonds`,
+    amount: (index + 1) * 100
+  }));
+  process.env.PACKAGES_JSON = JSON.stringify(packages);
+
+  try {
+    const response = await fetch(`${baseUrl}/api/config`);
+    const result = await response.json();
+    assert.equal(response.status, 200);
+    assert.deepEqual(result.packages, packages.map(item => ({
+      ...item,
+      currency: "сом"
+    })));
+  } finally {
+    process.env.PACKAGES_JSON = originalPackages;
+  }
+});
+
+test("invalid package JSON is logged without stopping the server", async () => {
+  const originalPackages = process.env.PACKAGES_JSON;
+  const originalConsoleError = console.error;
+  const loggedErrors = [];
+  console.error = (...args) => loggedErrors.push(args.join(" "));
+  process.env.PACKAGES_JSON = "{invalid json";
+
+  try {
+    const response = await fetch(`${baseUrl}/api/config`);
+    const result = await response.json();
+    assert.equal(response.status, 500);
+    assert.match(result.error, /PACKAGES_JSON must contain valid JSON/);
+    assert.ok(loggedErrors.some(message => message.includes("Invalid PACKAGES_JSON")));
+    assert.equal((await fetch(`${baseUrl}/health`)).status, 200);
+  } finally {
+    process.env.PACKAGES_JSON = originalPackages;
+    console.error = originalConsoleError;
+  }
+});
+
 test("GitHub Pages CORS allows GET, POST, and preflight", async () => {
   const origin = "https://nursulton2012nurs-png.github.io";
   const response = await fetch(`${baseUrl}/api/config`, {
