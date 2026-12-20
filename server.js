@@ -261,15 +261,25 @@ async function lookupPlayer(playerId) {
     error.status = 503;
     throw error;
   }
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${process.env.MVP_API_KEY}`,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({ playerId }),
-    signal: AbortSignal.timeout(10000)
-  });
+  let response;
+  try {
+    response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.MVP_API_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        product_id: "ff.cis.dia.110",
+        fields: { player_id: playerId }
+      }),
+      signal: AbortSignal.timeout(10000)
+    });
+  } catch {
+    const error = new Error("MVP Shop API is unavailable");
+    error.status = 502;
+    throw error;
+  }
   if (!response.ok) {
     const error = new Error("MVP Shop API returned an unsuccessful response");
     error.status = 502;
@@ -283,7 +293,12 @@ async function lookupPlayer(playerId) {
     error.status = 502;
     throw error;
   }
-  if (result?.valid !== true) return null;
+  if (result?.valid === false) return null;
+  if (result?.valid !== true) {
+    const error = new Error("MVP Shop API returned an invalid response");
+    error.status = 502;
+    throw error;
+  }
   const player = result.player;
   if (!player || String(player.id) !== playerId || typeof player.name !== "string" || !player.name.trim()) {
     const error = new Error("MVP Shop API returned an invalid player record");
