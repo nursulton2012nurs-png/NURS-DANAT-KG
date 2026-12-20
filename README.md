@@ -1,43 +1,39 @@
-# NURS DANAT KG
+# NURS SHOP API
 
-Static GitHub Pages shop with an Express API deployed on Render. The Render blueprint names the service `nurs-danat-kg`, whose expected hostname is `https://nurs-danat-kg.onrender.com`; confirm the assigned URL in the Render dashboard because this repository cannot confirm whether that service is currently deployed.
+Node.js/Express backend for the NURS SHOP GitHub Pages frontend.
 
-## Render deployment
+## Deploy to Render
 
-- Build: `npm install`
-- Start: `npm start`
-- Health check: `/health`
-- Runtime: Node.js 20+
-- PostgreSQL: create or select a persistent PostgreSQL instance and set its connection string as `DATABASE_URL`. Production order endpoints return `503` rather than silently using volatile memory when this variable is missing.
+1. Upload these files to a new or existing backend repository.
+2. Create a Render Web Service from that repository.
+3. Build command: `npm install`
+4. Start command: `npm start`
+5. Health check path: `/health`
+6. Add the environment variables listed in `.env.example` in Render.
+7. Set `PUBLIC_SERVER_URL` to the actual Render service URL.
+8. Keep API keys and private keys in Render Environment only. Never put them in frontend files.
 
-Set the environment variables listed in `.env.example` in Render. Never commit actual API keys, passwords, private keys, or the admin token. `PACKAGES_JSON` must contain the real package IDs, labels, and prices, for example:
+## Important configuration
 
-```json
-{"diamonds_100":{"label":"100 diamonds","amount":100}}
-```
-
-Set `MVP_API_URL` to the complete MVP validation endpoint (the endpoint path supplied for this project is `/v1/players/validate`) and `MVP_API_KEY` in Render. Requests use `Authorization: Bearer ...`; the server revalidates the player ID when creating an order and uses the returned MVP nickname instead of trusting browser input.
-
-Use the matching Finik credentials and public key for `FINIK_ENV` (`beta` for testing, `production` only after Finik enables live credentials). The webhook accepts only a valid Finik signature, a fresh timestamp, a matching payment ID, a successful status, and an exact amount match. Redirects and admin actions cannot mark an order paid.
-
-`ALLOWED_ORIGINS` must include the exact GitHub Pages origin `https://nursulton2012nurs-png.github.io`. It is prefilled in `render.yaml`; comma-separated additional origins may be used if required.
+- `ALLOWED_ORIGINS` must be exactly `https://rozaisaeva17071994-collab.github.io` for this GitHub Pages site (no `/nurs-shop/` suffix).
+- `PACKAGES_JSON` is a JSON object keyed by package ID. Set the real package IDs, labels and prices before enabling orders.
+- `ADMIN_TOKEN` must be a long random secret. Use it as a Bearer token for admin API calls.
+- `DATABASE_URL` should point to a persistent PostgreSQL database. Production order routes are disabled if it is missing.
+- `GROQ_API_KEY` is server-side only. `/api/chat` is rate-limited.
+- MVP player validation currently sends `{ "playerId": "..." }` to `MVP_API_URL`. Confirm the exact reseller API request/response format against the current MVP documentation before live use.
+- Finik request and webhook signing follow the logic supplied in the original project code. Verify request fields, signature canonicalization and webhook payload against Finik's current merchant documentation before accepting real payments.
 
 ## API routes
 
-- `GET /` and `GET /health`
-- `GET /api/config` returns a `packages` array
-- `POST /api/player/validate` with `{ "playerId": "1234567890" }`
-- `POST /api/orders` with `{ "playerId": "...", "packageId": "..." }`
+- `GET /health`
+- `GET /api/config`
+- `POST /api/chat`
+- `POST /api/player/validate`
+- `POST /api/orders`
 - `GET /api/orders/:id`
-- `POST /api/payments/finik/create` with `{ "orderId": "..." }`
-- `POST /api/webhooks/finik` (signed Finik callback)
-- `GET /api/admin/orders` with `Authorization: Bearer <ADMIN_TOKEN>`
-- `POST /api/admin/orders/:id/review` with `{ "decision": "approve" | "reject" }` and the admin bearer token
+- `POST /api/payments/finik/create`
+- `POST /api/webhooks/finik`
+- `GET /api/admin/orders`
+- `POST /api/admin/orders/:id/review`
 
-Only a verified paid order can be approved. The admin token is entered at runtime and is not embedded in `index.html`.
-
-## Existing data and verification boundaries
-
-The previous server kept orders only in process memory, so those records cannot be transferred after that process restarts. Configure PostgreSQL before deploying this version; if the old Render instance still holds active orders, export and reconcile them before its next restart. The app creates its own `shop_orders` table without dropping existing tables or rows.
-
-Automated tests use a local MVP stub and a locally generated signing key. They verify the app's signature-validation flow but do not replace a real signed Finik callback test with the credentials and payload format from the live Finik account.
+This package preserves the provided MVP/Finik order flow and adds a server-side Groq chat endpoint. It has not been connected to a live merchant account or tested against your live credentials.

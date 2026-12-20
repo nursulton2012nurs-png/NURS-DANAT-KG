@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: nurs-danat-kg
+    name: nurs-shop-api
     runtime: node
     plan: free
     buildCommand: npm install
@@ -10,19 +10,15 @@ services:
       - key: NODE_ENV
         value: production
       - key: ALLOWED_ORIGINS
-        value: https://nursulton2012nurs-png.github.io
+        value: https://rozaisaeva17071994-collab.github.io
       - key: DATABASE_URL
         sync: false
       - key: ADMIN_TOKEN
         sync: false
-      - key: PACKAGES_JSON
-        sync: false
-      - key: MVP_API_URL
+      - key: GROQ_API_KEY
         sync: false
       - key: MVP_API_KEY
         sync: false
-      - key: FINIK_ENV
-        value: beta
       - key: FINIK_API_KEY
         sync: false
       - key: FINIK_PRIVATE_PEM
@@ -36,4 +32,8 @@ services:
       - key: PUBLIC_SERVER_URL
         sync: false
       - key: SHOP_SUCCESS_URL
+        value: https://rozaisaeva17071994-collab.github.io/nurs-shop/
+      - key: MVP_API_URL
+        value: https://reseller.mvpshop.kg/v1
+      - key: PACKAGES_JSON
         sync: false
