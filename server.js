@@ -414,18 +414,36 @@ async function lookupPlayer(playerId) {
 
   // ЭСКЕРТҮҮ: сурам/жооп форматы (playerId -> {valid, player:{id,name,region}})
   // MVP Shop документациясына дал келиши керек. README'ни караңыз.
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${process.env.MVP_API_KEY}`,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({ playerId }),
-    signal: AbortSignal.timeout(10000)
-  });
+  // Сурам формасы env аркылуу ылайыкташтырылат (MVP Shop документациясына жараша)
+  const method = (process.env.MVP_API_METHOD || "POST").toUpperCase();
+  const authHeader = process.env.MVP_AUTH_HEADER || "Authorization";
+  const authScheme = process.env.MVP_AUTH_SCHEME ?? "Bearer"; // бош = схемасыз, ачкыч гана
+  const idField = process.env.MVP_ID_FIELD || "playerId";
+  const headers = {
+    Accept: "application/json",
+    [authHeader]: authScheme
+      ? `${authScheme} ${process.env.MVP_API_KEY}`
+      : process.env.MVP_API_KEY
+  };
+  let url = endpoint;
+  const init = { method, headers, signal: AbortSignal.timeout(10000) };
+  if (method === "GET") {
+    url = new URL(endpoint);
+    url.searchParams.set(idField, playerId);
+  } else {
+    headers["Content-Type"] = "application/json";
+    init.body = JSON.stringify({ [idField]: playerId });
+  }
+  const response = await fetch(url, init);
   if (!response.ok) {
+    let snippet = "";
+    try { snippet = (await response.text()).slice(0, 300); } catch { /* ignore */ }
+    // Ачкыч логго жазылбайт: HTTP статус жана жооптун башы гана
+    console.error("MVP Shop API HTTP", response.status, method,
+      endpoint.origin + endpoint.pathname, "->", snippet);
     const error = new Error("MVP Shop API returned an unsuccessful response");
     error.status = 502;
+    error.providerStatus = response.status;
     throw error;
   }
 
@@ -553,7 +571,8 @@ app.post("/api/ai/chat", limitAi, async (req, res) => {
       console.error("Groq API error:", upstream.status, result?.error?.message || "Unknown error");
       return res.status(502).json({
         error: "Groq AI provider returned an error",
-        providerStatus: upstream.status
+        providerStatus: upstream.status,
+        providerMessage: String(result?.error?.message || "").slice(0, 160)
       });
     }
 
@@ -601,6 +620,7 @@ app.post("/api/player/validate", limitPublic, async (req, res) => {
     return res.status(error.status || 502).json({
       error: error.status ? error.message : "MVP Shop API request failed",
       ...(error.missing ? { missing: error.missing } : {})
+      ,...(error.providerStatus ? { providerStatus: error.providerStatus } : {})
     });
   }
 });
@@ -634,6 +654,7 @@ app.post("/api/orders", limitWrite, requireStorage, async (req, res) => {
     return res.status(error.status || 502).json({
       error: error.status ? error.message : "MVP Shop API request failed",
       ...(error.missing ? { missing: error.missing } : {})
+      ,...(error.providerStatus ? { providerStatus: error.providerStatus } : {})
     });
   }
   if (!player) {

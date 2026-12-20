@@ -8,6 +8,7 @@
   <style>
     :root{color-scheme:dark;--bg:#050807;--panel:#0b1511;--panel2:#101e17;--line:#1b3828;--green:#21e879;--green2:#0ca957;--text:#effff4;--muted:#9ab3a3;--red:#ff6b6b;--yellow:#ffd166}
     *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%}body{overflow-x:hidden}
     body{margin:0;background:radial-gradient(ellipse at 50% -20%,#123a25 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
     #matrix{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:.22;pointer-events:none}
     .wrap{position:relative;z-index:1;width:min(1120px,100% - 28px);margin:auto}
@@ -35,7 +36,7 @@
     .btn.secondary{background:#14251b;color:var(--text);border:1px solid var(--line)}
     .btn.danger{background:#3a1717;color:#ffdede;border:1px solid #743030}
     .field{display:grid;gap:6px;margin:11px 0}.field label{font-size:13px;color:var(--muted)}
-    input,select,textarea{width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:#07100b;color:var(--text);outline:none}
+    input,select,textarea{width:100%;font-size:16px;padding:12px;border-radius:11px;border:1px solid var(--line);background:#07100b;color:var(--text);outline:none}
     input:focus,select:focus,textarea:focus{border-color:var(--green)}
     input[readonly]{opacity:.8}
     .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
@@ -183,7 +184,7 @@
         const raw = await response.text();
         let data = {};
         try { data = raw ? JSON.parse(raw) : {}; } catch { data = {}; }
-        if (!response.ok) throw new Error(tr(data.error || data.message) || `HTTP ${response.status}`);
+        if (!response.ok) throw new Error((tr(data.error || data.message) || `HTTP ${response.status}`) + (data.providerStatus ? ` (провайдер HTTP ${data.providerStatus}${data.providerMessage ? ": " + data.providerMessage : ""})` : ""));
         return data;
       } catch (e) {
         const isNet = e instanceof TypeError || e.name === "TimeoutError" || e.name === "AbortError";
