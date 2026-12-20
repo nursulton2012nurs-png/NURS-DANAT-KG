@@ -10,8 +10,8 @@ dotenv.config();
 const app = express();
 app.use(helmet());
 app.use(cors({
-  origin: (process.env.ALLOWED_ORIGINS || "").split(",").map(x => x.trim()).filter(Boolean),
-  methods: ["GET", "POST"],
+  origin: (process.env.ALLOWED_ORIGINS || "https://nursulton2012nurs-png.github.io").split(",").map(x => x.trim()).filter(Boolean),
+  methods: ["GET", "POST", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"]
 }));
 app.use(express.json({ limit: "1mb" }));
