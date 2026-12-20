@@ -1,39 +1,21 @@
-# NURS SHOP API
+# NURS SHOP server (Finik Web SDK starter)
 
-Node.js/Express backend for the NURS SHOP GitHub Pages frontend.
+## Deploy
+1. Upload this folder to a private GitHub repository.
+2. In Render, create a Blueprint from the repository (it reads `render.yaml`).
+3. In Render Environment, set the variables from `.env.example`.
+4. Use `FINIK_ENV=beta` for testing first. Switch to `prod` only after Finik confirms production credentials and setup.
+5. Keep `FINIK_PRIVATE_PEM`, `FINIK_API_KEY`, and `ADMIN_TOKEN` only in Render Environment. Never commit them to GitHub or put them in browser JavaScript.
 
-## Deploy to Render
+## Finik details
+- This uses the official Web SDK endpoint `POST /v1/payment`, not `/payment`.
+- Each request is signed with RSA-SHA256 using the private PEM and `@mancho.devs/authorizer`.
+- A successful request returns a 302 with the payment URL in the `Location` header.
+- The API key alone is not enough: Finik's Web SDK also requires the private key, Finik account ID, QR display name, redirect URL, and webhook URL.
 
-1. Upload these files to a new or existing backend repository.
-2. Create a Render Web Service from that repository.
-3. Build command: `npm install`
-4. Start command: `npm start`
-5. Health check path: `/health`
-6. Add the environment variables listed in `.env.example` in Render.
-7. Set `PUBLIC_SERVER_URL` to the actual Render service URL.
-8. Keep API keys and private keys in Render Environment only. Never put them in frontend files.
-
-## Important configuration
-
-- `ALLOWED_ORIGINS` must be exactly `https://rozaisaeva17071994-collab.github.io` for this GitHub Pages site (no `/nurs-shop/` suffix).
-- `PACKAGES_JSON` is a JSON object keyed by package ID. Set the real package IDs, labels and prices before enabling orders.
-- `ADMIN_TOKEN` must be a long random secret. Use it as a Bearer token for admin API calls.
-- `DATABASE_URL` should point to a persistent PostgreSQL database. Production order routes are disabled if it is missing.
-- `GROQ_API_KEY` is server-side only. `/api/chat` is rate-limited.
-- MVP player validation currently sends `{ "playerId": "..." }` to `MVP_API_URL`. Confirm the exact reseller API request/response format against the current MVP documentation before live use.
-- Finik request and webhook signing follow the logic supplied in the original project code. Verify request fields, signature canonicalization and webhook payload against Finik's current merchant documentation before accepting real payments.
-
-## API routes
-
-- `GET /health`
-- `GET /api/config`
-- `POST /api/chat`
-- `POST /api/player/validate`
-- `POST /api/orders`
-- `GET /api/orders/:id`
-- `POST /api/payments/finik/create`
-- `POST /api/webhooks/finik`
-- `GET /api/admin/orders`
-- `POST /api/admin/orders/:id/review`
-
-This package preserves the provided MVP/Finik order flow and adds a server-side Groq chat endpoint. It has not been connected to a live merchant account or tested against your live credentials.
+## Important before real payments
+- The webhook route is intentionally a placeholder. It does NOT verify Finik webhook signatures and does NOT mark orders paid.
+- Add the official webhook signature verification and payload handling before treating a payment as successful.
+- Orders currently live in memory and disappear after restart. Add persistent database storage before production.
+- The current admin review is manual and should only be used after checking the payment in the Finik merchant account.
+- The browser-supplied amount is not yet validated against a server-side package catalogue. Add a trusted catalogue before production.
