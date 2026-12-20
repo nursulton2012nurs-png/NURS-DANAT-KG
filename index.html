@@ -4,417 +4,253 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#050807">
-  <meta name="description" content="NURS DANAT KG — Free Fire алмаз жана ваучер дүкөнү">
-  <title>NURS DANAT KG — NURS SHOP</title>
+  <title>NURS DANAT KG — Free Fire Shop</title>
   <style>
-    :root{color-scheme:dark;--bg:#050807;--panel:#0c1511;--panel2:#101d16;--line:#1d3829;--green:#20e879;--green2:#9cffc1;--gold:#f4c75e;--text:#f2fff7;--muted:#9bb3a4;--red:#ff6b6b}
-    *{box-sizing:border-box}
-    html{scroll-behavior:smooth}
-    body{margin:0;background:radial-gradient(ellipse at 50% -20%,#153a25 0,#07110b 42%,var(--bg) 78%);color:var(--text);font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
-    a{color:var(--green2)}
-    .wrap{width:min(1080px,calc(100% - 28px));margin:auto}
-    header{position:sticky;top:0;z-index:10;background:#050b08ed;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
-    .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}
-    .brand{font-size:21px;font-weight:950;letter-spacing:.08em}.brand span{color:var(--green)}
-    .nav{display:flex;gap:14px;flex-wrap:wrap}.nav a{text-decoration:none;color:var(--muted);font-size:14px}
-    .hero{margin:24px 0;padding:clamp(24px,5vw,48px);border:1px solid #28543a;border-radius:24px;background:linear-gradient(120deg,#0b1b12ee,#102b1bdb),radial-gradient(circle at 90% 10%,#1b7442,transparent 45%);box-shadow:0 18px 60px #0008}
-    .eyebrow{color:var(--green);font-weight:800;letter-spacing:.16em;font-size:12px}
-    h1{font-size:clamp(34px,7vw,62px);line-height:1.02;margin:12px 0;color:#fff}
-    h1 span{color:var(--green);text-shadow:0 0 25px #20e87955}
-    .hero p{max-width:650px;color:#c4d9cc}
-    .chips{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}
-    .chip{border:1px solid #28543a;background:#07130c;border-radius:99px;padding:7px 12px;color:#d8f6e3;font-size:13px}
-    .section{margin:30px 0}
-    .section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:14px}
-    h2{font-size:22px;margin:0}.sub{color:var(--muted);font-size:13px}
-    .notice{display:none;padding:12px 14px;border:1px solid #80672b;background:#241d0c;border-radius:12px;color:#ffe5a0;margin:14px 0}
-    .notice.show{display:block}.notice.error{border-color:#713333;background:#230e0e;color:#ffb3b3}.notice.good{border-color:#23633d;background:#0b2114;color:#aaffc7}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-    .pack{border:1px solid var(--line);border-radius:17px;background:linear-gradient(155deg,#112219,#09110c);padding:17px;min-height:150px;display:flex;flex-direction:column;gap:8px;cursor:pointer;text-align:left;color:var(--text);font:inherit;transition:.18s}
-    .pack:hover,.pack.selected{border-color:var(--green);box-shadow:0 0 0 2px #20e87922,0 10px 28px #0005;transform:translateY(-2px)}
-    .gem{font-size:25px}.pack strong{font-size:19px}.price{color:var(--green);font-size:20px;font-weight:900;margin-top:auto}.pack small{color:var(--muted)}
-    .card{background:linear-gradient(145deg,#0e1a13,#09110c);border:1px solid var(--line);border-radius:18px;padding:18px}
-    label{display:block;font-size:13px;color:#c8dfd0;font-weight:700;margin:12px 0 6px}
-    input,select{width:100%;background:#050b08;border:1px solid #294735;border-radius:11px;padding:13px;color:#fff;font:inherit;outline:none}
-    input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #20e87920}
-    .row{display:flex;gap:9px}.row>*{min-width:0}.row input{flex:1}
-    .btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:11px;padding:12px 17px;background:linear-gradient(100deg,#16c964,#8affb3);color:#041009;font-weight:900;font-size:14px;cursor:pointer;text-decoration:none}
-    .btn.secondary{background:#17271d;color:#d9f6e4;border:1px solid #31533c}
-    .btn.gold{background:linear-gradient(100deg,#c9952d,#ffe08a);color:#171006}
-    .btn:disabled{opacity:.45;cursor:not-allowed}
-    .msg{font-size:13px;margin-top:8px;color:var(--muted);min-height:19px}.msg.ok{color:#8effb3}.msg.err{color:#ff9696}
-    .summary{display:flex;justify-content:space-between;gap:10px;padding:13px;border:1px dashed #386247;border-radius:12px;margin:12px 0;color:#d7f6e2}
-    .summary b{color:var(--green)}
-    .hidden{display:none!important}
-    .status{display:inline-block;padding:4px 9px;border-radius:99px;background:#1b3022;color:#b8ffd0;font-size:12px}
-    .admin{margin:36px 0 60px}
-    table{width:100%;border-collapse:collapse;min-width:600px}
-    th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px;vertical-align:top}
-    th{color:var(--green2)}
-    .table-wrap{overflow:auto}
-    footer{border-top:1px solid var(--line);padding:24px 0 90px;color:var(--muted);font-size:13px}
-    .bottom{display:none}
-    @media(max-width:620px){.nav{display:none}.row{flex-direction:column}.row .btn{width:100%}.section-head{align-items:start;flex-direction:column}.bottom{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:9;justify-content:space-around;background:#050b08f2;border-top:1px solid var(--line);padding:10px 4px calc(10px + env(safe-area-inset-bottom));backdrop-filter:blur(12px)}.bottom a{font-size:11px;color:#b8d2c2;text-decoration:none;text-align:center}.bottom a span{display:block;font-size:18px}}
+    :root{color-scheme:dark;--bg:#050807;--panel:#0b1511;--panel2:#101e17;--line:#1b3828;--green:#21e879;--green2:#0ca957;--text:#effff4;--muted:#9ab3a3;--red:#ff6b6b;--yellow:#ffd166}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#123a25 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:var(--green)}
+    .wrap{width:min(1120px,100% - 28px);margin:auto}.top{padding:22px 0 12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .brand{font-size:24px;font-weight:900;letter-spacing:1px}.brand span{color:var(--green)}.status{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:6px 10px;border-radius:99px}
+    .hero{padding:28px 22px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(130deg,#10251a,#08100c 65%);box-shadow:0 18px 60px #0008}
+    .hero h1{font-size:clamp(27px,5vw,46px);line-height:1.1;margin:0 0 10px}.hero h1 span{color:var(--green)}.hero p{color:var(--muted);margin:0;max-width:650px}
+    .section{margin:28px 0}.section h2{font-size:21px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}
+    .card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:17px;padding:16px;min-width:0}
+    .package{display:flex;flex-direction:column;gap:9px}.package .name{font-weight:800;font-size:17px}.price{font-size:24px;font-weight:900;color:var(--green)}.small{font-size:12px;color:var(--muted)}
+    .btn{border:0;border-radius:12px;background:linear-gradient(120deg,var(--green),#0fba62);color:#031108;font-weight:850;padding:12px 16px}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.secondary{background:#14251b;color:var(--text);border:1px solid var(--line)}.btn.danger{background:#3a1717;color:#ffdede;border:1px solid #743030}
+    .field{display:grid;gap:6px;margin:11px 0}.field label{font-size:13px;color:var(--muted)}input,select,textarea{width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:#07100b;color:var(--text);outline:none}input:focus,select:focus,textarea:focus{border-color:var(--green)}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.notice{padding:12px;border-radius:12px;background:#0d1b13;border:1px solid var(--line);color:var(--muted);font-size:13px}.msg{margin:10px 0;font-size:13px}.msg.error{color:var(--red)}.msg.ok{color:var(--green)}
+    .hidden{display:none!important}.footer{padding:28px 0 90px;color:var(--muted);font-size:12px;text-align:center}
+    .chat-launch{position:fixed;right:18px;bottom:18px;z-index:20;border:1px solid #56f39b;background:#092315;color:var(--green);padding:13px 17px;border-radius:99px;font-weight:900;box-shadow:0 8px 30px #000a}
+    .chat{position:fixed;right:16px;bottom:78px;width:min(370px,calc(100vw - 32px));height:min(520px,calc(100dvh - 110px));z-index:21;background:#07100b;border:1px solid #27633f;border-radius:18px;display:flex;flex-direction:column;box-shadow:0 20px 70px #000d;overflow:hidden}
+    .chat-head{padding:13px 15px;background:#0d2115;display:flex;justify-content:space-between;align-items:center;font-weight:900}.chat-body{padding:13px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:9px}.bubble{padding:10px 12px;border-radius:13px;max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}.bubble.bot{background:#10251a;border:1px solid #1e4930;align-self:flex-start}.bubble.user{background:#145b34;align-self:flex-end}.chat-form{display:flex;gap:7px;padding:10px;border-top:1px solid var(--line)}.chat-form input{min-width:0}.chat-form button{padding:0 14px}
+    .admin{margin-top:30px}.order{border-top:1px solid var(--line);padding:12px 0}.muted{color:var(--muted)}
+    @media(max-width:560px){.top{align-items:flex-start}.hero{padding:22px 17px}.grid{grid-template-columns:1fr 1fr}.package{padding:13px}.package .name{font-size:15px}.price{font-size:20px}}
+    @media(max-width:380px){.grid{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
-<header>
-  <div class="wrap top">
-    <div class="brand">NURS <span>DANAT</span> KG</div>
-    <nav class="nav"><a href="#packages">Пакеттер</a><a href="#order">Заказ</a><a href="#status">Заказ абалы</a><a href="#admin">Админ</a></nav>
-    <a class="btn" href="#packages">Сатып алуу</a>
-  </div>
-</header>
+  <header class="wrap top">
+    <div class="brand">NURS <span>DANAT KG</span></div>
+    <div class="status" id="serverStatus">Сервер текшерилүүдө…</div>
+  </header>
 
-<main class="wrap">
-  <section class="hero">
-    <div class="eyebrow">FREE FIRE • NURS SHOP</div>
-    <h1>АЛМАЗДАРДЫ<br><span>ТАНДА!</span></h1>
-    <p>Free Fire алмаздары жана ваучерлери. Пакетти танда, оюн ID'син текшер жана жеткиликтүү төлөм ыкмасы аркылуу улант.</p>
-    <div class="chips"><span class="chip">⚡ Онлайн заказ</span><span class="chip">🛡️ ID текшерүү</span><span class="chip">💚 NURS SHOP</span></div>
+  <main class="wrap">
+    <section class="hero">
+      <h1>FREE FIRE <span>SHOP</span></h1>
+      <p>Алмаздар жана ваучерлер. Пакетти тандаңыз, оюн ID'иңизди киргизиңиз жана заказ бериңиз.</p>
+    </section>
+
+    <section class="section">
+      <h2>💎 Алмаздар жана ваучерлер</h2>
+      <div id="packages" class="grid"><div class="notice">Каталог жүктөлүүдө…</div></div>
+      <div id="catalogMessage" class="msg"></div>
+    </section>
+
+    <section class="section card" id="orderSection">
+      <h2>Заказ берүү</h2>
+      <div class="notice" id="selectedPackage">Адегенде каталогдон пакет тандаңыз.</div>
+      <div class="field"><label for="playerId">Free Fire оюн ID</label><input id="playerId" inputmode="numeric" autocomplete="off" placeholder="Оюн ID'иңизди жазыңыз"></div>
+      <button class="btn secondary" id="validateBtn" type="button">ID текшерүү</button>
+      <div id="playerMessage" class="msg"></div>
+      <div class="field"><label for="nickname">Оюндагы никнейм</label><input id="nickname" placeholder="Никнейм (эгер белгилүү болсо)"></div>
+      <button class="btn" id="orderBtn" type="button" disabled>Заказ түзүү</button>
+      <div id="orderMessage" class="msg"></div>
+      <div id="paymentArea" class="hidden">
+        <div class="notice" id="orderInfo"></div>
+        <button class="btn" id="payBtn" type="button">Finik аркылуу төлөө</button>
+        <div id="paymentMessage" class="msg"></div>
+        <button class="btn secondary" id="statusBtn" type="button">Заказ абалын текшерүү</button>
+      </div>
+    </section>
+
+    <section class="section card admin">
+      <h2>Админ панели</h2>
+      <p class="small">Админ токен серверде сакталат. Бул жерге өзүңүздүн токениңизди киргизиңиз.</p>
+      <div class="row">
+        <input id="adminToken" type="password" autocomplete="off" placeholder="ADMIN_TOKEN">
+        <button class="btn secondary" id="adminLoadBtn" type="button">Заказдарды көрүү</button>
+      </div>
+      <div id="adminMessage" class="msg"></div>
+      <div id="adminOrders"></div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">© <span id="year"></span> NURS DANAT KG · Free Fire Shop</footer>
+
+  <button class="chat-launch" id="chatLaunch" type="button">✦ NURS AI</button>
+  <section class="chat hidden" id="chatPanel" aria-label="NURS AI чат">
+    <div class="chat-head"><span>✦ NURS AI жардамчы</span><button class="btn secondary" id="chatClose" type="button" aria-label="Жабуу">×</button></div>
+    <div class="chat-body" id="chatBody"><div class="bubble bot">Салам! Мен NURS AI. Алмаздар, ваучерлер жана заказ боюнча суроолоруңузга жардам берем.</div></div>
+    <form class="chat-form" id="chatForm"><input id="chatInput" maxlength="1200" placeholder="Сурооңузду жазыңыз…" required><button class="btn" type="submit">➤</button></form>
   </section>
-
-  <div id="notice" class="notice"></div>
-
-  <section class="section" id="packages">
-    <div class="section-head"><div><h2>💎 Алмаз жана ваучерлер</h2><div class="sub">Баалар Render серверинен жүктөлөт</div></div><span class="status" id="serverState">Сервер текшерилүүдө…</span></div>
-    <div class="grid" id="packagesGrid"><div class="card">Каталог жүктөлүүдө…</div></div>
-  </section>
-
-  <section class="section" id="order">
-    <div class="section-head"><div><h2>🧾 Заказ берүү</h2><div class="sub">Адегенде пакет тандаңыз</div></div></div>
-    <div class="card">
-      <div class="summary"><span id="selectedName">Пакет тандалган жок</span><b id="selectedPrice">—</b></div>
-      <label for="playerId">Free Fire Player ID</label>
-      <div class="row"><input id="playerId" inputmode="numeric" maxlength="20" placeholder="Оюнчунун ID номерин жазыңыз"><button class="btn secondary" id="validateBtn" type="button">ID текшерүү</button></div>
-      <div class="msg" id="playerMsg"></div>
-      <div class="msg" id="checkoutMsg"></div>
-      <button class="btn gold" id="orderBtn" type="button" style="width:100%;margin-top:12px" disabled>Төлөмгө өтүү</button>
-      <p class="sub">Эскертүү: заказ түзүү жана төлөм шилтемесин алуу сервердин Finik жөндөөлөрү даяр болгондо гана иштейт.</p>
-    </div>
-  </section>
-
-  <section class="section" id="status">
-    <div class="section-head"><div><h2>🔎 Заказдын абалы</h2><div class="sub">Заказ номерин киргизиңиз</div></div></div>
-    <div class="card">
-      <div class="row"><input id="lookupId" placeholder="Заказ ID"><button class="btn secondary" id="lookupBtn" type="button">Текшерүү</button></div>
-      <div class="msg" id="lookupMsg"></div>
-    </div>
-  </section>
-
-  <section class="section admin" id="admin">
-    <div class="section-head"><div><h2>🔐 Админ панель</h2><div class="sub">ADMIN_TOKEN серверде коюлган болушу керек</div></div></div>
-    <div class="card">
-      <label for="adminToken">Админ токени</label>
-      <input id="adminToken" type="password" autocomplete="off" placeholder="Render'деги ADMIN_TOKEN">
-      <div class="row" style="margin-top:10px"><button class="btn secondary" id="adminLoadBtn" type="button">Заказдарды жүктөө</button><button class="btn secondary" id="adminClearBtn" type="button">Тазалоо</button></div>
-      <div class="msg" id="adminMsg"></div>
-      <div class="table-wrap" style="margin-top:12px"><table id="ordersTable" class="hidden"><thead><tr><th>Заказ</th><th>Оюнчу</th><th>Пакет</th><th>Сумма</th><th>Абал</th><th>Аракет</th></tr></thead><tbody id="ordersBody"></tbody></table></div>
-    </div>
-  </section>
-</main>
-
-<footer><div class="wrap"><b style="color:#eafff0">NURS DANAT KG</b><p>Free Fire оюн кызматтары. Төлөмдүн жана заказдын абалын сервер аркылуу текшериңиз.</p>© 2026 NURS SHOP</div></footer>
-<nav class="bottom"><a href="#"><span>⌂</span>Башкы бет</a><a href="#packages"><span>💎</span>Пакеттер</a><a href="#order"><span>🧾</span>Заказ</a><a href="#status"><span>🔎</span>Абал</a></nav>
 
 <script>
 (() => {
-  'use strict';
-
-  // NURS DANAT KG Render backend
-  const API_BASE = 'https://nurs-danat-kg-1.onrender.com';
-
+  "use strict";
+  const API_BASE = "https://nurs-danat-kg-1.onrender.com";
   const $ = id => document.getElementById(id);
-  let config = null;
   let packages = [];
-  let selectedPackage = null;
-  let verifiedPlayer = null;
-  let adminOrders = [];
-
-  const money = value => `${Number(value).toLocaleString('ru-RU')} сом`;
-  const showMessage = (id, message, type = '') => {
-    const el = $(id);
-    el.textContent = message || '';
-    el.className = 'msg' + (type ? ` ${type}` : '');
-  };
-  const showNotice = (message, type = '') => {
-    const el = $('notice');
-    el.textContent = message;
-    el.className = 'notice show' + (type ? ` ${type}` : '');
-  };
-  const clearNotice = () => {
-    $('notice').textContent = '';
-    $('notice').className = 'notice';
-  };
+  let selected = null;
+  let currentOrderId = null;
+  let validatedPlayer = false;
+  let chatHistory = [];
 
   async function api(path, options = {}) {
-    const headers = new Headers(options.headers || {});
-    if (options.body && !(options.body instanceof FormData) && !headers.has('Content-Type')) {
-      headers.set('Content-Type', 'application/json');
-    }
-    const response = await fetch(API_BASE + path, {...options, headers});
+    const headers = { ...(options.body ? {"Content-Type":"application/json"} : {}), ...(options.headers || {}) };
+    const response = await fetch(API_BASE + path, { ...options, headers });
     const raw = await response.text();
     let data = {};
-    try { data = raw ? JSON.parse(raw) : {}; }
-    catch { throw new Error(`Сервер JSON эмес жооп берди (HTTP ${response.status}).`); }
-    if (!response.ok) throw new Error(data.error || `Сервер катасы: HTTP ${response.status}`);
+    try { data = raw ? JSON.parse(raw) : {}; } catch { data = { message: raw || "Серверден түшүнүксүз жооп келди." }; }
+    if (!response.ok) throw new Error(data.error || data.message || `HTTP ${response.status}`);
     return data;
   }
-
+  function message(id, text, type = "") {
+    const el = $(id); el.textContent = text || ""; el.className = "msg" + (type ? " " + type : "");
+  }
+  function money(p) {
+    const amount = Number(p.amount);
+    return Number.isFinite(amount) ? `${amount.toLocaleString("ru-RU")} ${p.currency || "сом"}` : "Баасы көрсөтүлгөн эмес";
+  }
   function renderPackages() {
-    const grid = $('packagesGrid');
-    grid.replaceChildren();
-
+    const root = $("packages"); root.replaceChildren();
     if (!packages.length) {
-      const empty = document.createElement('div');
-      empty.className = 'card';
-      empty.textContent = 'Пакеттер табылган жок. Render ичиндеги PACKAGES_JSON жөндөөсүн текшериңиз.';
-      grid.append(empty);
+      root.innerHTML = '<div class="notice">Азырынча товарлар жок. Сервердин каталогун текшериңиз.</div>';
       return;
     }
-
-    packages.forEach(pkg => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'pack' + (selectedPackage?.id === pkg.id ? ' selected' : '');
-      const icon = document.createElement('span');
-      icon.className = 'gem';
-      icon.textContent = String(pkg.id).includes('voucher') || String(pkg.label).toLowerCase().includes('ваучер') ? '🎟️' : '💎';
-      const title = document.createElement('strong');
-      title.textContent = pkg.label || pkg.id;
-      const hint = document.createElement('small');
-      hint.textContent = 'Free Fire';
-      const price = document.createElement('span');
-      price.className = 'price';
-      price.textContent = money(pkg.amount);
-      button.append(icon, title, hint, price);
-      button.addEventListener('click', () => {
-        selectedPackage = pkg;
-        $('selectedName').textContent = pkg.label || pkg.id;
-        $('selectedPrice').textContent = money(pkg.amount);
-        document.querySelectorAll('.pack').forEach(node => node.classList.remove('selected'));
-        button.classList.add('selected');
-        updateOrderButton();
-        showMessage('checkoutMsg', '');
+    packages.forEach(p => {
+      const card = document.createElement("article"); card.className = "card package";
+      const name = document.createElement("div"); name.className = "name"; name.textContent = p.label || p.name || p.id;
+      const price = document.createElement("div"); price.className = "price"; price.textContent = money(p);
+      const id = document.createElement("div"); id.className = "small"; id.textContent = "NURS SHOP";
+      const btn = document.createElement("button"); btn.className = "btn"; btn.type = "button"; btn.textContent = selected && selected.id === p.id ? "Тандалды ✓" : "Тандоо";
+      btn.addEventListener("click", () => {
+        selected = p; $("selectedPackage").textContent = `${p.label || p.name || p.id} — ${money(p)}`;
+        $("orderBtn").disabled = !validatedPlayer;
+        renderPackages(); $("orderSection").scrollIntoView({behavior:"smooth",block:"start"});
       });
-      grid.append(button);
+      card.append(name, price, id, btn); root.append(card);
     });
   }
-
-  function updateOrderButton() {
-    const finikReady = config?.finikConfigured === true;
-    $('orderBtn').disabled = !(selectedPackage && verifiedPlayer && finikReady);
-    if (config && !finikReady) {
-      showMessage('checkoutMsg', 'Finik төлөмү серверде азырынча толук жөндөлө элек. Төлөмгө өтүү убактылуу өчүрүлдү.', 'err');
-    } else if (selectedPackage && !verifiedPlayer) {
-      showMessage('checkoutMsg', 'Улантуу үчүн алгач Player ID текшериңиз.');
-    } else if (selectedPackage && verifiedPlayer) {
-      showMessage('checkoutMsg', 'Баары даяр. Төлөмгө өтсөңүз болот.', 'ok');
-    }
-  }
-
   async function loadConfig() {
-    $('serverState').textContent = 'Туташууда…';
     try {
-      config = await api('/api/config');
-      packages = Array.isArray(config.packages)
-        ? config.packages.filter(pkg => pkg && pkg.id != null && Number.isFinite(Number(pkg.amount)) && Number(pkg.amount) > 0)
-        : [];
+      const config = await api("/api/config");
+      packages = Array.isArray(config.packages) ? config.packages : [];
+      $("serverStatus").textContent = "● Сервер байланышта";
+      $("serverStatus").style.color = "var(--green)";
+      $("catalogMessage").textContent = config.shopName || "NURS SHOP";
+      $("catalogMessage").className = "msg ok";
       renderPackages();
-      $('serverState').textContent = 'Сервер иштеп жатат';
-      $('serverState').style.color = 'var(--green2)';
-      if (!config.finikConfigured) {
-        showNotice('Серверге туташтык, бирок Finik жөндөөлөрү толук эмес. Render Environment бөлүмүндөгү Finik параметрлери бүткөнгө чейин төлөм баскычы иштебейт.', 'error');
-      } else {
-        clearNotice();
+      if (config.finikConfigured === false) {
+        $("payBtn").disabled = true;
+        $("paymentMessage").textContent = "Finik азыр серверде жөндөлө элек.";
       }
-      if (config.playerLookupConfigured === false) {
-        showMessage('playerMsg', 'MVP Player ID текшерүү үчүн серверде MVP_API_KEY жана MVP_VALIDATE_PRODUCT_ID керек.', 'err');
-      }
-      updateOrderButton();
-    } catch (error) {
-      $('serverState').textContent = 'Серверге туташкан жок';
-      $('serverState').style.color = 'var(--red)';
-      showNotice(`${error.message} CORS же Render серверинин абалын текшериңиз.`, 'error');
-      $('packagesGrid').textContent = 'Каталог жүктөлгөн жок. Сервердин дарегин жана CORS жөндөөлөрүн текшериңиз.';
+    } catch (e) {
+      $("serverStatus").textContent = "● Сервер катасы";
+      $("serverStatus").style.color = "var(--red)";
+      $("catalogMessage").textContent = "Каталог жүктөлгөн жок: " + e.message + ". API дарегин, CORS жана Render Deploy абалын текшериңиз.";
+      $("catalogMessage").className = "msg error";
+      $("packages").innerHTML = '<div class="notice">Серверден каталог алынган жок.</div>';
     }
   }
-
-  $('playerId').addEventListener('input', () => {
-    verifiedPlayer = null;
-    showMessage('playerMsg', 'ID өзгөрдү. Кайра текшерүү керек.');
-    updateOrderButton();
-  });
-
-  $('validateBtn').addEventListener('click', async () => {
-    const playerId = $('playerId').value.trim();
-    verifiedPlayer = null;
-    updateOrderButton();
-
-    if (!/^\d{5,20}$/.test(playerId)) {
-      showMessage('playerMsg', 'Player ID 5–20 сандан турушу керек.', 'err');
-      return;
-    }
-
-    $('validateBtn').disabled = true;
-    showMessage('playerMsg', 'Оюнчунун ID' + 'си текшерилип жатат…');
+  $("validateBtn").addEventListener("click", async () => {
+    const playerId = $("playerId").value.trim();
+    validatedPlayer = false; $("orderBtn").disabled = true;
+    if (!/^[0-9]{5,20}$/.test(playerId)) { message("playerMessage","Оюн ID'ни туура жазыңыз (5–20 сан).","error"); return; }
+    $("validateBtn").disabled = true; message("playerMessage","ID текшерилип жатат…");
     try {
-      const data = await api('/api/player/validate', {
-        method: 'POST',
-        body: JSON.stringify({playerId})
-      });
-      if (data.valid !== true) throw new Error(data.error || 'Player ID текшерилген жок.');
-      verifiedPlayer = {id: playerId, nickname: data.nickname || ''};
-      showMessage('playerMsg', `ID туура. Никнейм: ${verifiedPlayer.nickname || 'сервер никнейм кайтарган жок'}`, 'ok');
-      updateOrderButton();
-    } catch (error) {
-      showMessage('playerMsg', error.message, 'err');
-    } finally {
-      $('validateBtn').disabled = false;
-    }
+      const data = await api("/api/player/validate", {method:"POST",body:JSON.stringify({playerId})});
+      validatedPlayer = true;
+      if (data.nickname || data.name) $("nickname").value = data.nickname || data.name;
+      message("playerMessage", data.nickname || data.name ? `Текшерилди: ${data.nickname || data.name}` : "ID сервер тарабынан кабыл алынды.","ok");
+      $("orderBtn").disabled = !selected;
+    } catch (e) { message("playerMessage","ID текшерилген жок: " + e.message,"error"); }
+    finally { $("validateBtn").disabled = false; }
   });
-
-  $('orderBtn').addEventListener('click', async () => {
-    if (!selectedPackage || !verifiedPlayer) return;
-    if (config?.finikConfigured !== true) {
-      showMessage('checkoutMsg', 'Finik серверде даяр эмес. Заказ түзүлгөн жок.', 'err');
-      return;
-    }
-
-    $('orderBtn').disabled = true;
-    showMessage('checkoutMsg', 'Заказ түзүлүп, Finik төлөмү даярдалып жатат…');
+  $("orderBtn").addEventListener("click", async () => {
+    if (!selected) { message("orderMessage","Адегенде пакет тандаңыз.","error"); return; }
+    if (!validatedPlayer) { message("orderMessage","Адегенде оюн ID'ни текшериңиз.","error"); return; }
+    const playerId = $("playerId").value.trim();
+    $("orderBtn").disabled = true; message("orderMessage","Заказ түзүлүп жатат…");
     try {
-      const created = await api('/api/orders', {
-        method: 'POST',
-        body: JSON.stringify({
-          playerId: verifiedPlayer.id,
-          nickname: verifiedPlayer.nickname,
-          packageId: selectedPackage.id
-        })
-      });
-      const order = created.order;
-      if (!order?.id) throw new Error('Сервер заказ номерин кайтарган жок.');
-
-      const payment = await api('/api/payments/finik/create', {
-        method: 'POST',
-        body: JSON.stringify({orderId: order.id})
-      });
-      if (!payment.paymentUrl || !/^https:\/\//i.test(payment.paymentUrl)) {
-        throw new Error('Finik төлөм шилтемеси алынган жок. Заказ номери: ' + order.id);
-      }
-
-      $('lookupId').value = order.id;
-      showMessage('checkoutMsg', `Заказ #${order.id} түзүлдү. Finik төлөм барагы ачылат.`, 'ok');
-      window.location.assign(payment.paymentUrl);
-    } catch (error) {
-      showMessage('checkoutMsg', error.message, 'err');
-      $('orderBtn').disabled = false;
-    }
+      const data = await api("/api/orders", {method:"POST",body:JSON.stringify({
+        playerId, nickname:$("nickname").value.trim(), packageId:selected.id
+      })});
+      currentOrderId = data.order?.id || data.orderId || data.id;
+      if (!currentOrderId) throw new Error("Сервер заказ номерин кайтарган жок.");
+      $("paymentArea").classList.remove("hidden");
+      $("orderInfo").textContent = `Заказ № ${currentOrderId} · ${selected.label || selected.id} · ${money(selected)}`;
+      message("orderMessage","Заказ түзүлдү.","ok");
+    } catch (e) { message("orderMessage","Заказ түзүлгөн жок: " + e.message,"error"); }
+    finally { $("orderBtn").disabled = !selected || !validatedPlayer; }
   });
-
-  $('lookupBtn').addEventListener('click', async () => {
-    const id = $('lookupId').value.trim();
-    if (!id) return showMessage('lookupMsg', 'Заказ номерин киргизиңиз.', 'err');
-    $('lookupBtn').disabled = true;
+  $("payBtn").addEventListener("click", async () => {
+    if (!currentOrderId) return;
+    $("payBtn").disabled = true; message("paymentMessage","Төлөм шилтемеси даярдалып жатат…");
     try {
-      const data = await api('/api/orders/' + encodeURIComponent(id));
-      const order = data.order;
-      if (!order) throw new Error('Заказ маалыматы табылган жок.');
-      const statuses = {
-        pending: 'Төлөм күтүлүүдө',
-        payment_created: 'Finik төлөм шилтемеси түзүлдү',
-        paid: 'Төлөм тастыкталды — админ текшерүүсүндө',
-        approved: 'Админ тарабынан бекитилди',
-        rejected: 'Заказ четке кагылды',
-        processing: 'Иштетилүүдө',
-        delivered: 'Аткарылды',
-        failed: 'Аткарууда ката чыкты'
-      };
-      showMessage('lookupMsg', `Заказ: ${order.id} · ${statuses[order.status] || order.status} · ${order.packageLabel || order.packageId || ''} · ${money(order.amount)}`, order.status === 'delivered' || order.status === 'approved' ? 'ok' : '');
-    } catch (error) {
-      showMessage('lookupMsg', error.message, 'err');
-    } finally {
-      $('lookupBtn').disabled = false;
-    }
+      const data = await api("/api/payments/finik/create", {method:"POST",body:JSON.stringify({orderId:currentOrderId})});
+      const url = data.paymentUrl || data.url || data.redirectUrl;
+      if (url) window.location.href = url;
+      else message("paymentMessage","Төлөм түзүлдү, бирок сервер шилтемени кайтарган жок. Заказ абалын текшериңиз.","ok");
+    } catch (e) { message("paymentMessage","Төлөм ишке ашкан жок: " + e.message,"error"); }
+    finally { $("payBtn").disabled = false; }
+  });
+  $("statusBtn").addEventListener("click", async () => {
+    if (!currentOrderId) return;
+    try {
+      const data = await api("/api/orders/" + encodeURIComponent(currentOrderId));
+      $("paymentMessage").textContent = "Заказ абалы: " + (data.status || data.order?.status || "сервер жооп берди");
+      $("paymentMessage").className = "msg ok";
+    } catch (e) { message("paymentMessage","Абал алынган жок: " + e.message,"error"); }
+  });
+  $("adminLoadBtn").addEventListener("click", async () => {
+    const token = $("adminToken").value.trim();
+    if (!token) { message("adminMessage","Админ токенди киргизиңиз.","error"); return; }
+    $("adminLoadBtn").disabled = true; $("adminOrders").replaceChildren(); message("adminMessage","Заказдар жүктөлүүдө…");
+    try {
+      const data = await api("/api/admin/orders",{headers:{Authorization:"Bearer " + token}});
+      const list = Array.isArray(data.orders) ? data.orders : [];
+      message("adminMessage",`${list.length} заказ табылды.`,"ok");
+      list.forEach(order => {
+        const box = document.createElement("div"); box.className = "order";
+        const title = document.createElement("strong"); title.textContent = `№ ${order.id || "—"} · ${order.status || "абалы белгисиз"}`;
+        const detail = document.createElement("p"); detail.className = "small"; detail.textContent = `ID: ${order.playerId || "—"} · ${order.nickname || "—"} · ${order.packageId || "—"}`;
+        const actions = document.createElement("div"); actions.className = "row";
+        ["approve","reject"].forEach(decision => {
+          const b = document.createElement("button"); b.type = "button"; b.className = "btn " + (decision === "reject" ? "danger" : "secondary"); b.textContent = decision === "approve" ? "Бекитүү" : "Четке кагуу";
+          b.addEventListener("click", async () => {
+            b.disabled = true;
+            try {
+              await api(`/api/admin/orders/${encodeURIComponent(order.id)}/review`,{method:"POST",headers:{Authorization:"Bearer " + token},body:JSON.stringify({decision})});
+              message("adminMessage",`№ ${order.id} заказ ${decision === "approve" ? "бекитилди" : "четке кагылды"}.`,"ok");
+            } catch(e) { message("adminMessage",e.message,"error"); b.disabled = false; }
+          }); actions.append(b);
+        });
+        box.append(title,detail,actions); $("adminOrders").append(box);
+      });
+    } catch (e) { message("adminMessage","Админ маалымат алынган жок: " + e.message,"error"); }
+    finally { $("adminLoadBtn").disabled = false; }
   });
 
-  function renderAdminOrders() {
-    const table = $('ordersTable');
-    const body = $('ordersBody');
-    body.replaceChildren();
-    adminOrders.forEach(order => {
-      const tr = document.createElement('tr');
-      const values = [
-        order.id,
-        `${order.playerId || ''}${order.nickname ? ' · ' + order.nickname : ''}`,
-        order.packageLabel || order.packageId || '',
-        money(order.amount),
-        order.status
-      ];
-      values.forEach(value => {
-        const td = document.createElement('td');
-        td.textContent = String(value ?? '');
-        tr.append(td);
-      });
-      const actions = document.createElement('td');
-      if (order.status === 'paid') {
-        const approve = document.createElement('button');
-        approve.type = 'button';
-        approve.className = 'btn';
-        approve.textContent = 'Бекитүү';
-        approve.addEventListener('click', () => reviewOrder(order.id, 'approve'));
-        actions.append(approve);
-      } else if (order.status === 'pending' || order.status === 'payment_created') {
-        actions.textContent = 'Төлөм тастыктала элек';
-      } else {
-        actions.textContent = '—';
-      }
-      tr.append(actions);
-      body.append(tr);
-    });
-    table.classList.toggle('hidden', adminOrders.length === 0);
+  $("chatLaunch").addEventListener("click",()=>$("chatPanel").classList.toggle("hidden"));
+  $("chatClose").addEventListener("click",()=>$("chatPanel").classList.add("hidden"));
+  function addBubble(text, who) {
+    const div = document.createElement("div"); div.className = "bubble " + who; div.textContent = text;
+    $("chatBody").append(div); $("chatBody").scrollTop = $("chatBody").scrollHeight; return div;
   }
-
-  async function reviewOrder(id, decision) {
-    const token = $('adminToken').value.trim();
-    if (!token) return showMessage('adminMsg', 'Админ токенин киргизиңиз.', 'err');
+  $("chatForm").addEventListener("submit",async e=>{
+    e.preventDefault(); const input=$("chatInput"); const text=input.value.trim(); if(!text)return;
+    input.value=""; addBubble(text,"user"); chatHistory.push({role:"user",content:text});
+    const waiting=addBubble("NURS AI ойлонуп жатат…","bot");
+    const submit=$("chatForm").querySelector("button"); submit.disabled=true;
     try {
-      await api('/api/admin/orders/' + encodeURIComponent(id) + '/review', {
-        method: 'POST',
-        headers: {Authorization: 'Bearer ' + token},
-        body: JSON.stringify({decision})
-      });
-      showMessage('adminMsg', 'Заказдын абалы жаңыртылды.', 'ok');
-      await loadAdminOrders();
-    } catch (error) {
-      showMessage('adminMsg', error.message, 'err');
-    }
-  }
-
-  async function loadAdminOrders() {
-    const token = $('adminToken').value.trim();
-    if (!token) return showMessage('adminMsg', 'Админ токенин киргизиңиз.', 'err');
-    $('adminLoadBtn').disabled = true;
-    try {
-      const data = await api('/api/admin/orders', {headers: {Authorization: 'Bearer ' + token}});
-      adminOrders = Array.isArray(data.orders) ? data.orders : [];
-      renderAdminOrders();
-      showMessage('adminMsg', `${adminOrders.length} заказ жүктөлдү.`, 'ok');
-    } catch (error) {
-      showMessage('adminMsg', error.message, 'err');
-    } finally {
-      $('adminLoadBtn').disabled = false;
-    }
-  }
-
-  $('adminLoadBtn').addEventListener('click', loadAdminOrders);
-  $('adminClearBtn').addEventListener('click', () => {
-    $('adminToken').value = '';
-    adminOrders = [];
-    renderAdminOrders();
-    showMessage('adminMsg', 'Админ токени бул барактан тазаланды.');
+      const data=await api("/api/ai/chat",{method:"POST",body:JSON.stringify({message:text,messages:chatHistory.slice(-10)})});
+      const answer=data.reply || data.answer || data.message || "AI жооп кайтарган жок.";
+      waiting.textContent=answer; chatHistory.push({role:"assistant",content:answer});
+    } catch(err) {
+      waiting.textContent="NURS AI азыр жооп бере алган жок: "+err.message+". Серверде POST /api/ai/chat маршруту жана Groq API жөндөлгөнүн текшериңиз.";
+    } finally {submit.disabled=false;$("chatBody").scrollTop=$("chatBody").scrollHeight;}
   });
-
+  $("year").textContent=new Date().getFullYear();
   loadConfig();
 })();
 </script>
