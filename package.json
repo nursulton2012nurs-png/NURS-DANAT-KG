@@ -1,7 +1,7 @@
 {
   "name": "nurs-danat-kg",
   "version": "1.1.0",
-  "description": "NURS DANAT KG: Free Fire shop API (Express, PostgreSQL, Finik, MVP Shop, Groq)",
+  "description": "NURS DANAT KG: Free Fire shop API (Express, PostgreSQL, Finik, Volsever, Groq)",
   "type": "module",
   "main": "server.js",
   "scripts": {

@@ -109,13 +109,13 @@
       </div>
       <div id="adminMessage" class="msg"></div>
       <details style="margin:10px 0">
-        <summary class="small">Диагностика: MVP Shop жана NURS AI</summary>
+        <summary class="small">Диагностика: Volsever жана NURS AI</summary>
         <div class="row" style="margin-top:8px">
-          <input id="mvpDebugId" inputmode="numeric" maxlength="15" placeholder="Текшерүү үчүн оюн ID">
-          <button class="btn secondary" id="mvpDebugBtn" type="button">MVP жообун көрүү</button>
+          <input id="volseverDebugId" inputmode="numeric" maxlength="15" placeholder="Текшерүү үчүн оюн ID">
+          <button class="btn secondary" id="volseverDebugBtn" type="button">Volsever текшерүү</button>
           <button class="btn secondary" id="aiCheckBtn" type="button">NURS AI текшерүү</button>
         </div>
-        <pre id="mvpDebugOut" class="small" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+        <pre id="diagnosticOut" class="small" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
       </details>
       <div id="adminOrders"></div>
     </section>
@@ -155,10 +155,18 @@
   const statusLabel = s => (STATUS[s] || [s || "белгисиз"])[0];
 
   const ERRORS = {
-    "MVP Shop API settings are incomplete": "ID текшерүү кызматы серверде азырынча жөндөлө элек.",
-    "MVP Shop API did not find this player ID": "Мындай оюн ID табылган жок. ID'ни кайра текшериңиз.",
-    "MVP Shop API request failed": "ID текшерүү кызматы жооп берген жок. Кийинчерээк аракет кылыңыз.",
-    "MVP Shop API returned an unsuccessful response": "ID текшерүү кызматы ката кайтарды.",
+    "Volsever API is not configured": "ID текшерүү кызматы серверде азырынча жөндөлө элек.",
+    "Volsever API did not find this player ID": "Мындай оюн ID табылган жок. ID'ни кайра текшериңиз.",
+    "Volsever API request failed": "ID текшерүү кызматы жооп берген жок. Кийинчерээк аракет кылыңыз.",
+    "Volsever API returned an unsuccessful response": "ID текшерүү кызматы ката кайтарды.",
+    "Volsever API returned an invalid response": "ID текшерүү кызматы туура эмес жооп кайтарды.",
+    "Volsever API returned an invalid player record": "Оюнчу тууралуу маалымат жараксыз. Кийинчерээк аракет кылыңыз.",
+    "Volsever API request timed out": "ID текшерүү кызматынын убактысы бүттү. Кайра аракет кылыңыз.",
+    "Volsever API is unavailable": "ID текшерүү кызматы убактылуу жеткиликсиз.",
+    "Volsever API authentication failed": "ID текшерүү ачкычы серверде туура эмес жөндөлгөн.",
+    "Volsever API account requires payment": "ID текшерүү кызматынын эсебин толуктоо керек.",
+    "Volsever API rate limit exceeded": "ID текшерүүдө сурам чеги ашты. Бир аздан кийин аракет кылыңыз.",
+    "Volsever API is temporarily unavailable": "ID текшерүү кызматы убактылуу иштебей жатат.",
     "Finik settings are incomplete": "Онлайн төлөм азырынча жөндөлө элек.",
     "Could not create Finik payment": "Төлөм түзүлгөн жок. Кийинчерээк аракет кылыңыз.",
     "Order is not pending": "Бул заказ үчүн төлөм мурунтан түзүлгөн.",
@@ -183,11 +191,11 @@
   function idErrorText(e) {
     const ps = e.providerStatus;
     if (!ps) return e.message;
-    if (ps === 400) return `MVP Shop сурамды кабыл албады [MVP ${ps}]. Администратор сервер жөндөөлөрүн текшериши керек.`;
-    if (ps === 401 || ps === 403) return `MVP Shop API уруксаты жок [MVP ${ps}]. Администраторго кайрылыңыз.`;
-    if (ps === 404) return `MVP Shop бул ID'ни же эндпоинтти тапкан жок [MVP ${ps}].`;
-    if (ps >= 500) return `MVP Shop кызматы убактылуу иштебей жатат [MVP ${ps}]. Кийинчерээк аракет кылыңыз.`;
-    return `${e.message} [MVP ${ps}]`;
+    if (ps === 401) return `Volsever API ачкычы туура эмес [${ps}]. Администраторго кайрылыңыз.`;
+    if (ps === 402) return `Volsever API эсебин толуктоо керек [${ps}].`;
+    if (ps === 429) return `Volsever API сурам чеги ашты [${ps}]. Кийинчерээк аракет кылыңыз.`;
+    if (ps >= 500) return `Volsever API убактылуу иштебей жатат [${ps}]. Кийинчерээк аракет кылыңыз.`;
+    return `${e.message} [Volsever ${ps}]`;
   }
 
   class NetworkError extends Error {}
@@ -319,7 +327,7 @@
     try {
       const data = await api("/api/player/validate", { method: "POST", body: JSON.stringify({ playerId }) });
       const nick = data.nickname || data.player?.name || "";
-      if (!nick) throw new Error("MVP Shop никнейм кайтарган жок. ID текшерилген жок.");
+      if (!nick) throw new Error("Volsever никнейм кайтарган жок. ID текшерилген жок.");
       const region = data.player?.region || "";
       validatedPlayerId = playerId; $("nickname").value = nick;
       message("playerMessage", `Статус: Текшерилди ✓ · Никнейм: ${nick}` + (region ? ` · Регион: ${region}` : ""), "ok");
@@ -427,25 +435,25 @@
   }
   $("adminLoadBtn").addEventListener("click", loadAdmin);
 
-  $("mvpDebugBtn").addEventListener("click", async () => {
-    const token = $("adminToken").value.trim(), playerId = $("mvpDebugId").value.trim();
+  $("volseverDebugBtn").addEventListener("click", async () => {
+    const token = $("adminToken").value.trim(), playerId = $("volseverDebugId").value.trim();
     if (!token) { message("adminMessage", "Админ токенди киргизиңиз.", "error"); return; }
     if (!/^\d{5,15}$/.test(playerId)) { message("adminMessage", "Оюн ID 5–15 сан болушу керек.", "error"); return; }
-    $("mvpDebugOut").textContent = "Жүктөлүүдө…";
+    $("diagnosticOut").textContent = "Жүктөлүүдө…";
     try {
-      const data = await api("/api/admin/mvp-debug", { method: "POST", headers: { Authorization: "Bearer " + token }, body: JSON.stringify({ playerId }) });
-      $("mvpDebugOut").textContent = JSON.stringify(data, null, 2);
-    } catch (e) { $("mvpDebugOut").textContent = ""; message("adminMessage", e.message, "error"); }
+      const data = await api("/api/admin/volsever-debug", { method: "POST", headers: { Authorization: "Bearer " + token }, body: JSON.stringify({ playerId }) });
+      $("diagnosticOut").textContent = JSON.stringify(data, null, 2);
+    } catch (e) { $("diagnosticOut").textContent = JSON.stringify({ ok: false, error: e.message, providerStatus: e.providerStatus || null }, null, 2); }
   });
 
   $("aiCheckBtn").addEventListener("click", async () => {
     const token = $("adminToken").value.trim();
     if (!token) { message("adminMessage", "Админ токенди киргизиңиз.", "error"); return; }
-    $("mvpDebugOut").textContent = "Жүктөлүүдө…";
+    $("diagnosticOut").textContent = "Жүктөлүүдө…";
     try {
       const data = await api("/api/admin/ai-check", { method: "POST", headers: { Authorization: "Bearer " + token } }, { timeout: 40000 });
-      $("mvpDebugOut").textContent = JSON.stringify(data, null, 2);
-    } catch (e) { $("mvpDebugOut").textContent = ""; message("adminMessage", e.message, "error"); }
+      $("diagnosticOut").textContent = JSON.stringify(data, null, 2);
+    } catch (e) { $("diagnosticOut").textContent = ""; message("adminMessage", e.message, "error"); }
   });
 
   /* NURS AI */

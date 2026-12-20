@@ -11,6 +11,8 @@ services:
         value: 20
       - key: ADMIN_TOKEN
         generateValue: true
+      - key: VOLSEVER_API_KEY
+        sync: false
       - key: FINIK_API_KEY
         sync: false
       - key: FINIK_PRIVATE_PEM
