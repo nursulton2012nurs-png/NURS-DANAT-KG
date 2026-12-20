@@ -10,10 +10,16 @@ services:
       - key: NODE_ENV
         value: production
       - key: ALLOWED_ORIGINS
+        value: https://nursulton2012nurs-png.github.io
+      - key: DATABASE_URL
         sync: false
       - key: ADMIN_TOKEN
         sync: false
       - key: PACKAGES_JSON
+        sync: false
+      - key: MVP_API_URL
+        sync: false
+      - key: MVP_API_KEY
         sync: false
       - key: FINIK_ENV
         value: beta

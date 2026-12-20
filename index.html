@@ -86,6 +86,7 @@ input[type=file]{padding:10px}
 .shop{display:grid;gap:0 18px}
 @media(min-width:860px){.shop{grid-template-columns:minmax(0,1fr) 370px;align-items:start}#c-pk{grid-column:1;grid-row:1/3}#c-pl{grid-column:2;grid-row:1}#c-pay{grid-column:2;grid-row:2;position:sticky;top:76px}}
 @media(max-width:700px){.hero-in{grid-template-columns:1fr;padding:24px 18px 8px}.art{min-height:210px;order:-1}.hero p{max-width:none}.crosshair{display:none}}
+@media(max-width:380px){header .wrap{gap:4px;padding-inline:8px}.brand{gap:4px}.brand b{font-size:15px;letter-spacing:0}.brand b em{margin-left:2px}nav{gap:3px}nav button{padding:7px 6px;font-size:10px;border-radius:8px}}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 @media(min-width:520px){.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
 /* packs */
@@ -275,8 +276,8 @@ footer{text-align:center;color:#4c6d5a;font-size:12px;margin-top:30px;padding:0 
   </div>
   <div id="a-panel" class="hide" style="margin-top:18px">
     <div class="tabs">
-      <button class="btn sm ghost" id="f-all" onclick="setFilter('all')">Баары</button>
-      <button class="btn sm" id="f-paid" onclick="setFilter('paid')">Төлөнгөндөр</button>
+      <button class="btn sm" id="f-all" onclick="setFilter('all')">Баары</button>
+      <button class="btn sm ghost" id="f-paid" onclick="setFilter('paid')">Төлөнгөндөр</button>
       <button class="btn sm ghost" onclick="loadAdmin()">⟳ Жаңыртуу</button>
       <button class="btn sm ghost" onclick="adminLogout()">Чыгуу</button>
     </div>
@@ -289,15 +290,14 @@ footer{text-align:center;color:#4c6d5a;font-size:12px;margin-top:30px;padding:0 
 </main>
 
 <script>
-const API_BASE = "https://nurs-danat-kg-1.onrender.com";
-const API = API_BASE;
+const API_BASE = "https://nurs-danat-kg.onrender.com";
 function netErr(e){
   const net = e instanceof TypeError || /load failed|failed to fetch|networkerror/i.test((e&&e.message)||"");
   return net ? "Серверге туташуу мүмкүн болбоду: сервер уктап жатат, дарек туура эмес же CORS бөгөттөп жатат. Бул сайттын origin'и: "+location.origin+" (Render'де ALLOWED_ORIGINS ичине так ушул маани жазылышы керек)." : "Ката: "+e.message;
 }
 const $ = id => document.getElementById(id);
 let CONFIG = null, PACKS = [], SEL = null, ADMIN_TOKEN = sessionStorage.getItem("nurs_admin") || "";
-let ORDERS = [], FILTER = "paid", POLL = null;
+let ORDERS = [], FILTER = "all", POLL = null;
 
 function msg(id, text, type){ const e=$(id); e.className="msg on "+(type||"info"); e.textContent=text; }
 function clr(id){ $(id).className="msg"; }
@@ -397,29 +397,23 @@ function findOrderId(o){
   if(o.order) return findOrderId(o.order);
   return null;
 }
-/* ---------- Player ID текшерүү (POST /api/player/validate) ---------- */
-// Backend тайёр болгондон кийин false кылыңыз: ошондо маршрут жок болсо заказ берүүгө болбойт.
-const ALLOW_MANUAL_IF_NO_VALIDATE_ROUTE = true;
-let VALID=null, MANUAL=false;
+/* ---------- Player ID текшерүү (MVP Shop API аркылуу) ---------- */
+let VALID=null;
 async function validatePlayer(){
   const pid=$("pid").value.trim();
   if(!/^\d{5,15}$/.test(pid)) return msg("m-id","Player ID туура эмес (5–15 сан).","err");
   const b=$("vbtn"); b.disabled=true; b.innerHTML='<span class="spin"></span>'; clr("m-id");
   try{
     const r=await api("/api/player/validate",{method:"POST",body:JSON.stringify({playerId:pid})});
-    const nick=r&&(r.nickname||r.nick||r.name||(r.player&&r.player.nickname)||(r.data&&r.data.nickname));
+    const nick=r&&(r.nickname||r.nick||r.name||(r.player&&(r.player.nickname||r.player.name))||(r.data&&r.data.nickname));
     const ok=r&&(r.valid!==undefined?!!r.valid:!!nick);
     if(!ok||!nick){ const x=new Error("Мындай Player ID табылган жок."); x.soft=true; throw x; }
-    VALID={id:pid,nick:String(nick)}; MANUAL=false;
+    VALID={id:pid,nick:String(nick)};
     $("nick").value=VALID.nick; $("nick").readOnly=true;
     msg("m-id","✓ Табылды. Никнейм: "+VALID.nick,"ok");
   }catch(e){
     VALID=null;
-    if(e.routeMissing && ALLOW_MANUAL_IF_NO_VALIDATE_ROUTE){
-      MANUAL=true; $("nick").readOnly=false; $("nick").placeholder="Никнеймди өзүңүз жазыңыз";
-      msg("m-id","Сервер ID текшерүүнү азырынча колдобойт (/api/player/validate жок). Никнеймди өзүңүз жазыңыз.","info");
-    }else if(e.routeMissing) msg("m-id","Сервер ID текшерүүнү колдобойт. Кийинчерээк аракет кылыңыз.","err");
-    else msg("m-id",e.message||"Текшерүү катасы","err");
+    msg("m-id",e.message||"Текшерүү катасы","err");
   }
   b.disabled=false; b.textContent="ID текшерүү";
 }
@@ -430,13 +424,13 @@ $("pid").addEventListener("input",()=>{
 async function createOrder(){
   const pid=$("pid").value.trim(), nick=$("nick").value.trim();
   if(!/^\d{5,15}$/.test(pid)) return msg("m-shop","Player ID туура эмес (5–15 сан).","err");
-  if(!MANUAL && !(VALID&&VALID.id===pid)) return msg("m-shop","Адегенде «ID текшерүү» баскычын басыңыз.","err");
+  if(!(VALID&&VALID.id===pid)) return msg("m-shop","Адегенде «ID текшерүү» баскычын басыңыз.","err");
   if(nick.length<2) return msg("m-shop","Никнейм киргизиңиз.","err");
   if(!SEL) return msg("m-shop","Пакет тандаңыз.","err");
   const b=$("buy"); b.disabled=true; b.innerHTML='<span class="spin"></span>Заказ түзүлүүдө…'; clr("m-shop");
   try{
     const o = await api("/api/orders",{method:"POST",body:JSON.stringify({
-      playerId:pid, gameId:pid, nickname:nick, productId:pId(SEL), packageId:pId(SEL)
+      playerId:pid, packageId:pId(SEL)
     })});
     const oid=findOrderId(o);
     if(oid==null) throw new Error("Сервер заказдын ID'син кайтарган жок.");
@@ -511,26 +505,20 @@ function renderOrders(){
   const paidAll=ORDERS.filter(isPaid), sum=paidAll.reduce((a,o)=>a+(Number(o.amount)||Number(o.price)||0),0);
   const stats='<div class="stats"><div><b>'+paidAll.length+'</b><span>Төлөнгөн</span></div><div><b>'+esc(money(sum))+'</b><span>Жалпы сумма</span></div><div><b>'+(ORDERS.length-paidAll.length)+'</b><span>Башкалар</span></div></div>';
   $("olist").innerHTML=stats+list.map(o=>{
-    const id=esc(o.id||o.orderId), done=/complet|reject|deliver/i.test(String(o.status||""));
+    const status=String(o.status||"").toLowerCase();
+    const id=esc(o.id||o.orderId), done=/approv|complet|reject|deliver/i.test(status);
+    const activePayment=/payment_creating|payment_created|paid|approv|deliver/i.test(status);
     return '<div class="ord">'+orderHtml(o)+'<div class="acts">'+
-      '<button class="btn sm" '+((isPaid(o)&&!done)?'':'disabled')+' data-id="'+id+'" onclick="deliver(this.dataset.id)">Алмаз салынды</button>'+
-      '<button class="btn sm red" '+(done?'disabled':'')+' data-id="'+id+'" onclick="review(this.dataset.id,\'reject\')">Четке кагуу</button></div></div>';
+      '<button class="btn sm" '+((isPaid(o)&&!done)?'':'disabled')+' data-id="'+id+'" onclick="review(this.dataset.id,\'approve\')">Ырастоо</button>'+
+      '<button class="btn sm red" '+((done||activePayment)?'disabled':'')+' data-id="'+id+'" onclick="review(this.dataset.id,\'reject\')">Четке кагуу</button></div></div>';
   }).join("");
 }
-async function deliver(id){
-  const o=ORDERS.find(x=>String(x.id||x.orderId)===String(id));
-  if(!(o&&isPaid(o))) return msg("m-admin","Finik төлөмү текшерилмейинче болбойт.","err");
-  if(!confirm("Заказ №"+id+": алмаз кол менен салындыбы?")) return;
-  try{
-    await api("/api/admin/orders/"+encodeURIComponent(id)+"/delivered",{method:"POST",body:"{}"},true);
-    msg("m-admin","Заказ №"+id+": алмаз салынды деп белгиленди.","ok"); loadAdmin();
-  }catch(e){ msg("m-admin","Ката: "+e.message,"err"); }
-}
 async function review(id,action){
-  if(!confirm("Заказ №"+id+" четке кагылсынбы?")) return;
+  const prompt=action==="approve"?"Заказ №"+id+" ырасталсынбы?":"Заказ №"+id+" четке кагылсынбы?";
+  if(!confirm(prompt)) return;
   try{
-    await api("/api/admin/orders/"+encodeURIComponent(id)+"/review",{method:"POST",body:JSON.stringify({action:action,decision:action,approved:false})},true);
-    msg("m-admin","Заказ №"+id+" четке кагылды.","ok"); loadAdmin();
+    await api("/api/admin/orders/"+encodeURIComponent(id)+"/review",{method:"POST",body:JSON.stringify({decision:action})},true);
+    msg("m-admin",action==="approve"?"Заказ №"+id+" ырасталды.":"Заказ №"+id+" четке кагылды.","ok"); loadAdmin();
   }catch(e){ msg("m-admin","Ката: "+e.message,"err"); }
 }
 
