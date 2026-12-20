@@ -246,7 +246,7 @@ footer{text-align:center;color:#4c6d5a;font-size:12px;margin-top:30px;padding:0 
     <div class="card"><b>01</b><span>Player ID жана никнейм</span></div>
     <div class="card"><b>02</b><span>Алмаз пакетин тандаңыз</span></div>
     <div class="card"><b>03</b><span>Finik аркылуу төлөңүз</span></div>
-    <div class="card"><b>04</b><span>Алмаз аккаунтуңузга салынат</span></div>
+    <div class="card"><b>04</b><span>Finik төлөмдү текшерет, админ алмазды кол менен салат</span></div>
   </div>
 </section>
 
@@ -260,7 +260,6 @@ footer{text-align:center;color:#4c6d5a;font-size:12px;margin-top:30px;padding:0 
     <button class="btn" onclick="track()">Текшерүү</button>
     <div id="m-track" class="msg"></div>
     <div id="trackbox" style="margin-top:14px"></div>
-    <div id="rcbox"></div>
   </div>
 </section>
 
@@ -445,7 +444,7 @@ async function createOrder(){
     b.innerHTML='<span class="spin"></span>Finik барагы ачылууда…';
     let p;
     try{ p = await api("/api/payments/finik/create",{method:"POST",body:JSON.stringify({orderId:oid})}); }
-    catch(pe){ qrFallback(oid,pe.message); b.disabled=false; b.textContent="Заказ берүү жана төлөө"; return; }
+    catch(pe){ throw new Error("Finik төлөмү түзүлгөн жок: "+pe.message); }
     const url=findUrl(p)||findUrl(o);
     if(!url) throw new Error("Finik төлөм шилтемеси келген жок.");
     msg("m-shop","Заказ №"+oid+" түзүлдү. Төлөм барагына өтүп жатасыз…","ok");
@@ -475,7 +474,7 @@ async function track(auto){
   clr("m-track");
   try{
     const r=await api("/api/orders/"+encodeURIComponent(id));
-    const o=r.order||r; $("trackbox").innerHTML='<div class="ord">'+orderHtml(o)+'</div>'; showReceipt(o);
+    const o=r.order||r; $("trackbox").innerHTML='<div class="ord">'+orderHtml(o)+'</div>'; 
     const s=String(o.status||"").toLowerCase();
     clearInterval(POLL);
     if(auto && !/paid|complet|deliver|approv|reject|fail|cancel/.test(s)){
@@ -485,29 +484,6 @@ async function track(auto){
     else if(/complet|deliver/.test(s)) msg("m-track","Алмаз салынды ✅","ok");
     else if(/reject|fail|cancel/.test(s)) msg("m-track","Заказ четке кагылды же төлөм ишке ашкан жок.","err");
   }catch(e){ clearInterval(POLL); msg("m-track","Ката: "+e.message,"err"); }
-}
-
-/* ---------- Чек жүктөө ---------- */
-function showReceipt(o){
-  const id=o.id||o.orderId, box=$("rcbox"), s=String(o.status||"").toLowerCase();
-  if(/reject|fail|cancel/.test(s)){ box.innerHTML=""; box.dataset.oid=""; return; }
-  if(box.dataset.oid===String(id)) return;
-  box.dataset.oid=String(id);
-  box.innerHTML='<div class="card" style="margin-top:14px"><h2>🧾 Чек сүрөтү</h2><div style="color:var(--mu);font-size:13px;margin-bottom:8px">PNG же JPG, 5 МБ чейин. Чек төлөмдү ырастабайт: төлөмдү Finik автоматтык текшерет.</div><input type="file" id="rfile" accept="image/png,image/jpeg"><div style="height:12px"></div><button class="btn" id="rbtn" onclick="uploadReceipt()">Чекти жүктөө</button><div id="m-rc" class="msg"></div></div>';
-}
-async function uploadReceipt(){
-  const id=$("rcbox").dataset.oid, f=$("rfile").files[0];
-  if(!f) return msg("m-rc","Файл тандаңыз.","err");
-  if(!/^image\/(png|jpeg)$/.test(f.type)) return msg("m-rc","Болгону PNG же JPG кабыл алынат.","err");
-  if(f.size>5*1024*1024) return msg("m-rc","Файл 5 МБ ашпашы керек.","err");
-  const b=$("rbtn"); b.disabled=true; clr("m-rc");
-  try{
-    const r=await fetch(API_BASE+"/api/orders/"+encodeURIComponent(id)+"/receipt",{method:"POST",headers:{"Content-Type":f.type},body:f});
-    const t=await r.json().catch(()=>({}));
-    if(!r.ok) throw new Error(t.error||t.message||(r.status===404?"Серверде чек жүктөө маршруту жок":"Ката "+r.status));
-    msg("m-rc","Чек жүктөлдү ✅","ok");
-  }catch(e){ msg("m-rc",netErr(e),"err"); }
-  b.disabled=false;
 }
 
 /* ---------- Админ ---------- */
@@ -535,31 +511,19 @@ function renderOrders(){
   const paidAll=ORDERS.filter(isPaid), sum=paidAll.reduce((a,o)=>a+(Number(o.amount)||Number(o.price)||0),0);
   const stats='<div class="stats"><div><b>'+paidAll.length+'</b><span>Төлөнгөн</span></div><div><b>'+esc(money(sum))+'</b><span>Жалпы сумма</span></div><div><b>'+(ORDERS.length-paidAll.length)+'</b><span>Башкалар</span></div></div>';
   $("olist").innerHTML=stats+list.map(o=>{
-    const id=esc(o.id||o.orderId), done=/complet|reject|deliver|approv/i.test(String(o.status||""));
-    return '<div class="ord">'+orderHtml(o)+'<div class="rc" id="rc-'+id+'"></div>'+
-      '<div class="acts"><button class="btn sm ghost" data-id="'+id+'" onclick="viewReceipt(this.dataset.id)">🧾 Чекти көрүү'+(o.hasReceipt?' ✓':'')+'</button>'+
+    const id=esc(o.id||o.orderId), done=/complet|reject|deliver/i.test(String(o.status||""));
+    return '<div class="ord">'+orderHtml(o)+'<div class="acts">'+
       '<button class="btn sm" '+((isPaid(o)&&!done)?'':'disabled')+' data-id="'+id+'" onclick="deliver(this.dataset.id)">Алмаз салынды</button>'+
       '<button class="btn sm red" '+(done?'disabled':'')+' data-id="'+id+'" onclick="review(this.dataset.id,\'reject\')">Четке кагуу</button></div></div>';
   }).join("");
 }
-async function viewReceipt(id){
-  const box=$("rc-"+id); box.textContent="Жүктөлүүдө…";
-  try{
-    const r=await fetch(API+"/api/admin/orders/"+encodeURIComponent(id)+"/receipt",{headers:{"Authorization":"Bearer "+ADMIN_TOKEN}});
-    if(r.status===404){ box.textContent="Чек жүктөлгөн жок."; return; }
-    if(!r.ok) throw new Error("Ката "+r.status);
-    const url=URL.createObjectURL(await r.blob());
-    box.innerHTML='<a href="'+url+'" target="_blank" rel="noopener"><img src="'+url+'" alt="Чек"></a>';
-  }catch(e){ box.textContent=netErr(e); }
-}
 async function deliver(id){
   const o=ORDERS.find(x=>String(x.id||x.orderId)===String(id));
   if(!(o&&isPaid(o))) return msg("m-admin","Finik төлөмү текшерилмейинче болбойт.","err");
-  if(!confirm("Заказ №"+id+": алмаз кол менен салындыбы? Андан кийин заказ ырасталат.")) return;
+  if(!confirm("Заказ №"+id+": алмаз кол менен салындыбы?")) return;
   try{
-    // Бул серверде /delivered маршруту жок; бар /review маршруту аркылуу approve жасайбыз.
-    await api("/api/admin/orders/"+encodeURIComponent(id)+"/review",{method:"POST",body:JSON.stringify({decision:"approve"})},true);
-    msg("m-admin","Заказ №"+id+": ырасталды. Алмаз салынганын кол менен текшерип коюңуз.","ok"); loadAdmin();
+    await api("/api/admin/orders/"+encodeURIComponent(id)+"/delivered",{method:"POST",body:"{}"},true);
+    msg("m-admin","Заказ №"+id+": алмаз салынды деп белгиленди.","ok"); loadAdmin();
   }catch(e){ msg("m-admin","Ката: "+e.message,"err"); }
 }
 async function review(id,action){
@@ -581,13 +545,6 @@ function toShop(){ go("shop"); document.getElementById("c-pl").scrollIntoView({b
   els.forEach(e=>io.observe(e)); setTimeout(()=>els.forEach(e=>e.classList.add("in")),2500);
 })();
 
-/* Туруктуу Finik QR: суммасы жана заказ ID'си жок, webhook текшербейт. Резерв катары гана. */
-const FINIK_QR="https://qr.finik.kg/0fd208b5-4287-450f-b549-5631367dcf77?type=t";
-function qrFallback(oid,reason){
-  const e=$("m-shop"); e.className="msg info on";
-  e.innerHTML='Finik автоматтык төлөмү азыр иштебей жатат ('+esc(reason)+').<br>Заказ №<b>'+esc(oid)+'</b> сакталды. Туруктуу QR аркылуу так <b>'+esc(money(pPrice(SEL),SEL.currency))+'</b> төлөсөңүз болот, бирок мындай төлөм автоматтык ырасталбайт: чекти жүктөп, админдин кол менен текшерүүсүн күтүңүз.<div style="height:10px"></div><a class="btn sm" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="'+FINIK_QR+'">QR аркылуу төлөө</a> <button class="btn sm ghost" onclick="go(\'track\');track()">Чек жүктөө</button>';
-  $("tid").value=oid;
-}
 /* ---------- Баштоо ---------- */
 $("apass").addEventListener("keydown",e=>{ if(e.key==="Enter") adminLogin(); });
 (function init(){
