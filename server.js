@@ -8,6 +8,7 @@ import { pathToFileURL } from "node:url";
 import rateLimit from "express-rate-limit";
 import { Signer } from "@mancho.devs/authorizer";
 import pg from "pg";
+import { Server } from "socket.io";
 
 dotenv.config();
 
@@ -571,9 +572,47 @@ app.use((err, _req, res, _next) => {
 
 export { app };
 
+// ===== Сүйлөшүү (Socket.IO сигнал сервери) =====
+const MAX = 6;
+
+function attachCalls(server, { origins }) {
+  const io = new Server(server, { maxHttpBufferSize: 65536, cors: { origin: [...origins] } });
+  const room = new Map(); // socket.id -> аты
+  const list = () => [...room].map(([id, name]) => ({ id, name }));
+  const ice = () => {
+    const a = [{ urls: "stun:stun.l.google.com:19302" }];
+    if (process.env.TURN_URLS) a.push({ urls: process.env.TURN_URLS.split(","), username: process.env.TURN_USERNAME, credential: process.env.TURN_CREDENTIAL });
+    return a;
+  };
+  io.on("connection", s => {
+    let last = 0;
+    const leave = () => { if (room.delete(s.id)) { io.emit("left", s.id); io.emit("room", list()); } };
+    s.emit("room", list());
+    s.on("join", (name, ack) => {
+      if (typeof ack !== "function") return;
+      name = String(name || "").trim().slice(0, 20);
+      if (name.length < 2) return ack({ error: "Атыңызды жазыңыз" });
+      if (room.has(s.id) || Date.now() - last < 2000) return ack({ error: "Бир аз күтүңүз" });
+      if (room.size >= MAX) return ack({ error: `Орун жок (эң көп ${MAX} адам)` });
+      last = Date.now();
+      const peers = list();
+      room.set(s.id, name);
+      ack({ peers, ice: ice() });
+      io.emit("room", list());
+    });
+    s.on("signal", m => {
+      if (m && room.has(s.id) && room.has(m.to)) io.to(m.to).emit("signal", { from: s.id, data: m.data });
+    });
+    s.on("leave", leave);
+    s.on("disconnect", leave);
+  });
+}
+
 export async function start() {
   await initializeDatabase();
-  return app.listen(PORT, () => console.log(`NURS SHOP API listening on ${PORT}`));
+  const server = app.listen(PORT, () => console.log(`NURS SHOP API listening on ${PORT}`));
+  attachCalls(server, { origins: [...allowedOrigins, "https://nursulton2012nurs-png.github.io"] });
+  return server;
 }
 
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
