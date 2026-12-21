@@ -578,6 +578,7 @@ const MAX = 6;
 function attachCalls(server, { origins }) {
   const io = new Server(server, { maxHttpBufferSize: 65536, cors: { origin: [...origins] } });
   const room = new Map(); // socket.id -> аты
+  const history = []; // акыркы 50 билдирүү
   const list = () => [...room].map(([id, name]) => ({ id, name }));
   const ice = () => {
     const a = [{ urls: "stun:stun.l.google.com:19302" }];
@@ -588,6 +589,21 @@ function attachCalls(server, { origins }) {
     let last = 0;
     const leave = () => { if (room.delete(s.id)) { io.emit("left", s.id); io.emit("room", list()); } };
     s.emit("room", list());
+    s.emit("history", history);
+    let lastMsg = 0;
+    s.on("msg", (m, ack) => {
+      if (typeof ack !== "function") return;
+      const name = String(room.get(s.id) || m?.name || "").trim().slice(0, 20);
+      const text = String(m?.text || "").trim().slice(0, 300);
+      if (name.length < 2) return ack({ error: "Атыңызды жазыңыз" });
+      if (!text) return ack({});
+      if (Date.now() - lastMsg < 1000) return ack({ error: "Жайыраак жазыңыз" });
+      lastMsg = Date.now();
+      history.push({ name, text });
+      if (history.length > 50) history.shift();
+      io.emit("msg", { name, text });
+      ack({ ok: true });
+    });
     s.on("join", (name, ack) => {
       if (typeof ack !== "function") return;
       name = String(name || "").trim().slice(0, 20);

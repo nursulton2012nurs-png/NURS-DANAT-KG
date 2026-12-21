@@ -111,6 +111,7 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 #cGrid figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 #cGrid video{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#000}
 #cGrid figcaption{padding:4px 8px}
+#cChat{height:220px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;overflow-wrap:anywhere}
 #cBox button.cRed{background:#ff6b6b;border-color:#ff6b6b;color:#000}
 </style>`);
 document.body.insertAdjacentHTML("beforeend", `<button id="cOpen">🎙 Сүйлөшүү</button>
@@ -119,7 +120,8 @@ document.body.insertAdjacentHTML("beforeend", `<button id="cOpen">🎙 Сүйл�
 <div id="cMsg" role="status"></div>
 <div id="cWho"></div>
 <div id="cAuth"><input id="cName" maxlength="20" placeholder="Атыңыз"><button id="cIn">Кошулуу</button></div>
-<div id="cLive" hidden><div id="cGrid"></div><p class="cRow"><button id="cMic">Микрофонду өчүрүү</button><button id="cCam">Камераны күйгүзүү</button><button id="cEnd" class="cRed">Чыгуу</button></p></div></div>`);
+<div id="cLive" hidden><div id="cGrid"></div><p class="cRow"><button id="cMic">Микрофонду өчүрүү</button><button id="cCam">Камераны күйгүзүү</button><button id="cEnd" class="cRed">Чыгуу</button></p></div>
+<div><b>Жалпы чат</b><div id="cChat"></div><input id="cText" maxlength="300" placeholder="Билдирүү жазыңыз"><button id="cSend">Жөнөтүү</button></div></div>`);
 const $ = id => document.getElementById(id), peers = new Map();
 let socket, local, ice, names = [], busy = false;
 const say = t => $("cMsg").textContent = t || "";
@@ -144,7 +146,20 @@ function connect() {
     } catch (e) { console.error(e); say("Байланыш катасы"); }
   });
   socket.on("left", drop);
+  socket.on("history", list => { $("cChat").replaceChildren(); list.forEach(addMsg); });
+  socket.on("msg", addMsg);
   socket.on("disconnect", () => { stop(); say("Байланыш үзүлдү, кайра кошулуңуз"); });
+}
+function addMsg({ name, text }) {
+  const d = document.createElement("div"); d.textContent = name + ": " + text;
+  $("cChat").append(d); $("cChat").scrollTop = $("cChat").scrollHeight;
+}
+function sendMsg() {
+  const name = $("cName").value.trim(), text = $("cText").value.trim();
+  if (!text) return;
+  if (name.length < 2) return say("Адегенде жогору жакка атыңызды жазыңыз");
+  if (!socket?.connected) return say("Сервер туташканда кайра басыңыз");
+  socket.emit("msg", { name, text }, r => { say(r.error); if (r.ok) $("cText").value = ""; });
 }
 const send = (to, data) => socket.emit("signal", { to, data });
 function tile(name, stream, muted) {
@@ -195,6 +210,8 @@ const toggle = (btn, kind, label) => $(btn).onclick = () => {
   for (const t of local[kind]()) { t.enabled = !t.enabled; $(btn).textContent = label + (t.enabled ? " өчүрүү" : " күйгүзүү"); }
 };
 toggle("cMic", "getAudioTracks", "Микрофонду"); toggle("cCam", "getVideoTracks", "Камераны");
+$("cSend").onclick = sendMsg;
+$("cText").onkeydown = e => { if (e.key === "Enter") sendMsg(); };
 $("cOpen").onclick = () => { $("cBox").hidden = false; connect(); };
 $("cClose").onclick = () => { if (local) return say("Адегенде «Чыгуу» басыңыз"); $("cBox").hidden = true; };
 })();
