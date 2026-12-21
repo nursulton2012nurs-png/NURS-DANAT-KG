@@ -150,7 +150,7 @@ document.body.insertAdjacentHTML("beforeend", `<button id="cOpen">🎙 Сүйл�
 <div id="cWho"></div>
 <div id="cAuth"><input id="cName" maxlength="20" placeholder="Атыңыз"><button id="cIn">Кошулуу</button></div>
 <div id="cLive" hidden><div id="cGrid"></div><p class="cRow"><button id="cMic">Микрофонду өчүрүү</button><button id="cCam">Камераны күйгүзүү</button><button id="cEnd" class="cRed">Чыгуу</button></p></div>
-<div><b>Жалпы чат</b><div id="cChat"></div><input id="cText" maxlength="300" placeholder="Билдирүү жазыңыз"><button id="cSend">Жөнөтүү</button></div></div>`);
+<div><b>Жалпы чат</b><div id="cChat"></div><div id="cNote" role="alert"></div><input id="cNick" maxlength="20" placeholder="Атыңыз"><input id="cText" maxlength="300" placeholder="Билдирүү жазыңыз"><button id="cSend">Жөнөтүү</button></div></div>`);
 const $ = id => document.getElementById(id), peers = new Map();
 let socket, local, ice, names = [], busy = false;
 const say = t => $("cMsg").textContent = t || "";
@@ -184,11 +184,12 @@ function addMsg({ name, text }) {
   $("cChat").append(d); $("cChat").scrollTop = $("cChat").scrollHeight;
 }
 function sendMsg() {
-  const name = $("cName").value.trim(), text = $("cText").value.trim();
+  const name = $("cNick").value.trim() || $("cName").value.trim(), text = $("cText").value.trim();
+  const note = t => $("cNote").textContent = t || "";
   if (!text) return;
-  if (name.length < 2) return say("Адегенде жогору жакка атыңызды жазыңыз");
-  if (!socket?.connected) return say("Сервер туташканда кайра басыңыз");
-  socket.emit("msg", { name, text }, r => { say(r.error); if (r.ok) $("cText").value = ""; });
+  if (name.length < 2) return note("Адегенде атыңызды жазыңыз");
+  if (!socket?.connected) return note("Серверге туташа элек, бир аздан кийин кайра басыңыз");
+  socket.timeout(8000).emit("msg", { name, text }, (err, r) => { note(err ? "Сервер жооп берген жок" : r.error); if (r?.ok) $("cText").value = ""; });
 }
 const send = (to, data) => socket.emit("signal", { to, data });
 function tile(name, stream, muted) {

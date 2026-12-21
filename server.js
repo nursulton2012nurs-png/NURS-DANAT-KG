@@ -582,6 +582,9 @@ function attachCalls(server, { origins }) {
   const io = new Server(server, { maxHttpBufferSize: 65536, cors: { origin: [...origins] } });
   const room = new Map(); // socket.id -> аты
   const history = []; // акыркы 50 билдирүү
+  const blocked = new Map(); // IP -> блок бүткөн убакыт
+  const clean = t => t.toLowerCase().replace(/ө/g, "о").replace(/ү/g, "у").replace(/ң/g, "н").replace(/ё/g, "е").replace(/[^\p{L}]/gu, "").replace(/(.)\1+/g, "$1");
+  const BAD = ["апандынам", "апанамы", "энендинам", "котог", "коток"];
   const list = () => [...room].map(([id, name]) => ({ id, name }));
   const ice = () => {
     const a = [{ urls: "stun:stun.l.google.com:19302" }];
@@ -602,6 +605,13 @@ function attachCalls(server, { origins }) {
       if (!text) return ack({});
       if (Date.now() - lastMsg < 1000) return ack({ error: "Жайыраак жазыңыз" });
       lastMsg = Date.now();
+      const ip = String(s.handshake.headers["x-forwarded-for"] || s.handshake.address).split(",")[0].trim();
+      const wait = Math.ceil(((blocked.get(ip) || 0) - Date.now()) / 1000);
+      if (wait > 0) return ack({ error: `Сиз блоктосуз: ${wait} секунд күтүңүз` });
+      if ([name, text].some(v => BAD.some(w => clean(v).includes(w)))) {
+        blocked.set(ip, Date.now() + 60000);
+        return ack({ error: "Сөгүнгөнүңүз үчүн 1 мүнөткө блоктолдуңуз" });
+      }
       history.push({ name, text });
       if (history.length > 50) history.shift();
       io.emit("msg", { name, text });
