@@ -7,7 +7,6 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { Signer } from "@mancho.devs/authorizer";
 import pg from "pg";
-import { attachCalls } from "./calls-server.js";
 
 dotenv.config();
 
@@ -1183,11 +1182,9 @@ export { app };
 
 export async function start() {
   await initializeDatabase();
-  const server = app.listen(PORT, () => {
+  return app.listen(PORT, () => {
     console.log(`NURS DANAT KG API listening on ${PORT}`);
   });
-  await attachCalls(server, { pool: pool, origins: allowedOrigins }).catch(e => console.error("Чалуу иштебей калды:", e.message));
-  return server;
 }
 
 if (
