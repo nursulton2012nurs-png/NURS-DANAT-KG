@@ -369,6 +369,29 @@ app.post("/api/admin/manual/:id", adminOnly, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+// ===== Отзывдар: ырасталган заказы барлар гана =====
+let revReady; const revMem = new Map();
+const revDb = () => pool && (revReady ||= pool.query("CREATE TABLE IF NOT EXISTS reviews (id text PRIMARY KEY, data jsonb NOT NULL, created timestamptz NOT NULL DEFAULT now())"));
+app.get("/api/reviews", async (_req, res, next) => {
+  try {
+    await revDb();
+    res.json({ items: pool ? (await pool.query("SELECT data FROM reviews ORDER BY created DESC LIMIT 30")).rows.map(r => r.data) : [...revMem.values()].reverse().slice(0, 30) });
+  } catch (e) { next(e); }
+});
+app.post("/api/reviews", rateLimit({ windowMs: 600000, limit: 5 }), async (req, res, next) => {
+  try {
+    const id = String(req.body?.orderId || ""), text = String(req.body?.text || "").trim().slice(0, 300), stars = Math.min(5, Math.max(1, Math.round(Number(req.body?.stars) || 5)));
+    await manDb(); await revDb();
+    const o = pool ? (await pool.query("SELECT data, status FROM manual_orders WHERE id = $1", [id])).rows[0] : manMem.get(id);
+    if (o?.status !== "approved") return res.status(403).json({ error: "Отзывды ырасталган донаттан кийин гана жазса болот" });
+    if (text.length < 3) return res.status(400).json({ error: "Отзыв жазыңыз" });
+    const data = { name: o.data.nickname, text, stars };
+    if (pool) await pool.query("INSERT INTO reviews (id, data) VALUES ($1, $2) ON CONFLICT (id) DO UPDATE SET data = $2", [id, data]); else revMem.set(id, data);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+app.get("/api/battle", (_req, res) => res.json(app.locals.battle?.() || {}));
+
 app.post(["/api/chat", "/api/ai/chat"], chatLimiter, async (req, res) => {
   const message = typeof req.body?.message === "string" ? req.body.message.trim() : "";
   const language = req.body?.language === "ru" ? "ru" : "ky";
@@ -634,6 +657,7 @@ function attachBattle(io, ice) {
   const users = new Map(); // id -> {name, open}
   let b = null, timer;
   const state = () => ({ open: [...users].filter(([, u]) => u.open).map(([id, u]) => ({ id, name: u.name })), battle: b && { ids: b.ids, names: b.names, likes: b.likes, left: b.end - Date.now() } });
+  app.locals.battle = state;
   const publish = () => io.emit("state", state());
   function finish(winner) {
     if (!b) return;
