@@ -318,6 +318,47 @@ app.get("/api/config", (_req, res) => {
   }
 });
 
+// ===== Акаунт жарыялары =====
+let accReady; const accMem = new Map();
+const accDb = () => pool && (accReady ||= pool.query("CREATE TABLE IF NOT EXISTS accounts (id text PRIMARY KEY, data jsonb NOT NULL, approved boolean NOT NULL DEFAULT false, created timestamptz NOT NULL DEFAULT now())"));
+const accLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 5, message: { error: "10 мүнөттөн кийин кайра жибериңиз" } });
+app.get("/api/accounts", async (req, res, next) => {
+  try {
+    await accDb();
+    const rows = pool
+      ? (await pool.query("SELECT id, data FROM accounts ORDER BY created DESC LIMIT 30")).rows
+      : [...accMem.values()].reverse().slice(0, 30);
+    res.json({ items: rows.map(x => ({ id: x.id, ...x.data })) });
+  } catch (e) { next(e); }
+});
+app.post("/api/accounts", accLimiter, async (req, res, next) => {
+  try {
+    const { image, price, phone, text } = req.body || {};
+    const data = { image, price: Number(price), phone: String(phone || "").trim(), text: String(text || "").trim() };
+    if (typeof image !== "string" || image.length > 400000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(image)) return res.status(400).json({ error: "Сүрөт тандаңыз" });
+    if (!(data.price > 0 && data.price < 1e7) || !/^\+?[0-9 ]{9,16}$/.test(data.phone) || data.text.length < 5 || data.text.length > 600) return res.status(400).json({ error: "Баасын, номерди жана сүрөттөмөнү туура жазыңыз" });
+    const id = crypto.randomUUID();
+    await accDb();
+    if (pool) await pool.query("INSERT INTO accounts (id, data, approved) VALUES ($1, $2, true)", [id, data]);
+    else if (accMem.size < 100) accMem.set(id, { id, data });
+    else return res.status(503).json({ error: "Орун жок" });
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+// Өчүрүү коду: Render'деги DELETE_CODE, болбосо демейки коддун SHA-256 изи
+const codeHash = v => crypto.createHash("sha256").update(String(v)).digest();
+const deleteHash = process.env.DELETE_CODE ? codeHash(process.env.DELETE_CODE) : Buffer.from("24a0ef7c8b8d88348f3a022beae2ee140e0e26b4b9411c0a4bc7c9ef452e93e6", "hex");
+const deleteLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, skipSuccessfulRequests: true, message: { error: "Өтө көп аракет, 15 мүнөт күтүңүз" } });
+app.post("/api/accounts/:id/delete", deleteLimiter, async (req, res, next) => {
+  try {
+    if (!crypto.timingSafeEqual(codeHash(req.body?.code || ""), deleteHash)) return res.status(403).json({ error: "Код туура эмес" });
+    await accDb();
+    if (pool) await pool.query("DELETE FROM accounts WHERE id = $1", [req.params.id]);
+    else accMem.delete(req.params.id);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
 app.post(["/api/chat", "/api/ai/chat"], chatLimiter, async (req, res) => {
   const message = typeof req.body?.message === "string" ? req.body.message.trim() : "";
   const language = req.body?.language === "ru" ? "ru" : "ky";

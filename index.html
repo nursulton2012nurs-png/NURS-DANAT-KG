@@ -246,5 +246,71 @@ $("cOpen").onclick = () => { $("cBox").hidden = false; connect(); };
 $("cClose").onclick = () => { if (local) return say("Адегенде «Чыгуу» басыңыз"); $("cBox").hidden = true; };
 })();
 </script>
+<script>
+(() => {
+const API = "https://nurs-danat-kg-1.onrender.com";
+document.head.insertAdjacentHTML("beforeend", `<style>
+#aOpen{position:fixed;left:18px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:40}
+#aBox{position:fixed;inset:0;z-index:100;overflow:auto;background:var(--bg);color:var(--ink);padding:14px}
+#aBox[hidden]{display:none}#aBox>*{max-width:640px;margin:0 auto 12px}
+#aBox button,#aOpen{min-height:44px;padding:8px 14px;border-radius:14px;border:1px solid #9d86ff;background:#5b3fd6;color:#fff;font:inherit}
+#aBox input,#aBox textarea{display:block;width:100%;margin-bottom:8px;padding:12px;font:inherit;font-size:16px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px}
+#aList article{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:12px;overflow-wrap:anywhere}
+#aList img{width:100%;border-radius:10px}#aList a{color:var(--green);font-weight:700}
+</style>`);
+document.body.insertAdjacentHTML("beforeend", `<button id="aOpen">🛒 Акаунттар</button><div id="aBox" hidden>
+<div><button id="aClose">Жабуу</button></div>
+<div><b>Акаунтуңузду сатыңыз</b><input id="aImg" type="file" accept="image/*"><input id="aPrice" type="number" inputmode="numeric" placeholder="Баасы (сом)"><input id="aPhone" type="tel" placeholder="Телефон номериңиз"><textarea id="aText" rows="3" maxlength="600" placeholder="Сүрөттөмө: деңгээли, скиндери…"></textarea><div>Номериңиз баарына көрүнөт. Акаунттун паролун жазбаңыз.</div><button id="aSend">Жарыялоо</button><div id="aMsg" role="alert"></div></div>
+<div id="aList"></div></div>`);
+const $ = id => document.getElementById(id);
+async function api(path, body) {
+  const r = await fetch(API + path, { method: body ? "POST" : "GET", body: body && JSON.stringify(body), headers: { ...(body && { "Content-Type": "application/json" }) } });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || "Сервер жооп берген жок");
+  return d;
+}
+const el = (tag, text) => { const e = document.createElement(tag); if (text) e.textContent = text; return e; };
+async function load() {
+  $("aList").textContent = "Жүктөлүүдө…";
+  try {
+    const d = await api("/api/accounts");
+    $("aList").replaceChildren(...d.items.map(x => {
+      const card = el("article"), img = el("img"), call = el("a", "📞 " + x.phone);
+      img.src = x.image; img.alt = "Акаунт"; call.href = "tel:" + x.phone.replace(/ /g, "");
+      card.append(img, el("h3", x.price + " сом"), el("p", x.text), call);
+      const del = el("button", "🗑 Өчүрүү");
+      del.onclick = () => {
+        const code = prompt("Өчүрүү коду");
+        if (code) api("/api/accounts/" + x.id + "/delete", { code: code.trim() }).then(load, e => alert(e.message));
+      };
+      card.append(el("br"), del);
+      return card;
+    }));
+    if (!d.items.length) $("aList").textContent = "Азырынча жарыя жок.";
+  } catch (e) { $("aList").textContent = e.message; }
+}
+const shrink = async file => {
+  const url = URL.createObjectURL(file), img = new Image();
+  img.src = url; await img.decode();
+  const k = Math.min(1, 900 / Math.max(img.width, img.height)), c = el("canvas");
+  c.width = img.width * k; c.height = img.height * k; c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  URL.revokeObjectURL(url); return c.toDataURL("image/jpeg", 0.75);
+};
+$("aSend").onclick = async () => {
+  const file = $("aImg").files[0];
+  if (!file) return $("aMsg").textContent = "Сүрөт тандаңыз";
+  $("aSend").disabled = true; $("aMsg").textContent = "Жиберилүүдө…";
+  try {
+    await api("/api/accounts", { image: await shrink(file), price: $("aPrice").value, phone: $("aPhone").value, text: $("aText").value });
+    $("aMsg").textContent = "Жарыяланды!";
+    for (const id of ["aImg", "aPrice", "aPhone", "aText"]) $(id).value = "";
+    load();
+  } catch (e) { $("aMsg").textContent = e.message; }
+  $("aSend").disabled = false;
+};
+$("aOpen").onclick = () => { $("aBox").hidden = false; load(); };
+$("aClose").onclick = () => { $("aBox").hidden = true; };
+})();
+</script>
 </body>
 </html>
