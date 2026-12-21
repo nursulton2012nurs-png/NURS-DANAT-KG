@@ -413,5 +413,83 @@ $("bOpen").onclick = () => {
 $("bClose").onclick = () => { $("bBox").hidden = true; clearInterval(ticker); socket.disconnect(); reset(); battle = null; $("bAsk").replaceChildren(); };
 })();
 </script>
+<script>
+(() => {
+const API = "https://nurs-danat-kg-1.onrender.com", QR = "https://qr.finik.kg/0fd208b5-4287-450f-b549-5631367dcf77?type=t", KEY = "nursManual";
+document.head.insertAdjacentHTML("beforeend", `<style>
+#pBox{position:fixed;inset:0;z-index:110;overflow:auto;background:var(--bg);color:var(--ink);padding:14px}
+#pBox[hidden],#pBox [hidden]{display:none}#pBox>*{max-width:560px;margin:0 auto 12px}
+#pBox button,#pBox a,#pAdmin{display:inline-block;min-height:44px;padding:10px 14px;margin:4px;border-radius:14px;border:1px solid #9d86ff;background:#5b3fd6;color:#fff;font:inherit;text-decoration:none}
+#pList article{background:var(--surface);border-radius:14px;padding:10px;margin-bottom:10px;overflow-wrap:anywhere}#pList img{width:100%}
+#pAdmin{display:block;margin:12px auto}
+</style>`);
+document.body.insertAdjacentHTML("beforeend", `<button id="pAdmin">Чектер (админ)</button><div id="pBox" hidden>
+<div><button id="pClose">Жабуу</button></div>
+<div id="pPay"><b id="pInfo"></b><p>1. Баасын так жазып төлөңүз.<br><a href="${QR}" target="_blank" rel="noopener">Finik менен төлөө</a></p><p>2. Чектин сүрөтүн тандаңыз.<br><input id="pFile" type="file" accept="image/*"></p><button id="pSend">Чекти жиберүү</button></div>
+<h2 id="pStatus" role="status"></h2><div id="pWa" hidden><a target="_blank" rel="noopener">WhatsApp'ка жазуу</a></div><div id="pList"></div></div>`);
+const $ = id => document.getElementById(id);
+let token = "", order, timer;
+const store = v => { try { if (v === undefined) return JSON.parse(localStorage.getItem(KEY)); localStorage.setItem(KEY, JSON.stringify(v)); } catch { return null; } };
+async function api(path, body) {
+  const r = await fetch(API + path, { method: body ? "POST" : "GET", body: body && JSON.stringify(body), headers: { ...(body && { "Content-Type": "application/json" }), ...(token && { Authorization: "Bearer " + token }) } });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || "Сервер жооп берген жок");
+  return d;
+}
+function show(mode) {
+  clearInterval(timer); $("pBox").hidden = false; $("pList").replaceChildren(); $("pStatus").textContent = "";
+  $("pPay").hidden = mode !== "pay"; $("pWa").hidden = mode !== "wait";
+}
+function wait(o) {
+  show("wait");
+  $("pWa").firstChild.href = "https://wa.me/996227040830?text=" + encodeURIComponent(`Заказ ${o.id}\nID: ${o.playerId} (${o.nickname})\n${o.pack}\nЧекти тиркеп жатам.`);
+  const check = async () => {
+    try {
+      const { status } = await api("/api/manual/" + o.id);
+      $("pStatus").textContent = status === "approved" ? "✅ Төлөм ырасталды" : status === "rejected" ? "❌ Төлөм ырасталган жок" : status === "waiting" ? "⏳ Күтүңүз, админ чекти текшерип жатат" : "Заказ табылган жок";
+      if (status !== "waiting") { clearInterval(timer); store(null); }
+    } catch (e) { $("pStatus").textContent = e.message; }
+  };
+  $("pStatus").textContent = "⏳ Күтүңүз"; timer = setInterval(check, 5000); check();
+}
+document.addEventListener("click", e => {
+  if (!e.target.closest("#orderBtn")) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const saved = store(); if (saved) return wait(saved);
+  order = { playerId: $("playerId").value.trim(), nickname: $("nickname").value, pack: $("selectedPackage").innerText.trim() };
+  show("pay"); $("pInfo").textContent = `${order.pack} · ID ${order.playerId} · ${order.nickname}`;
+}, true);
+$("pSend").onclick = async () => {
+  const file = $("pFile").files[0];
+  if (!file) return $("pStatus").textContent = "Чектин сүрөтүн тандаңыз";
+  $("pSend").disabled = true; $("pStatus").textContent = "Жиберилүүдө…";
+  try {
+    const url = URL.createObjectURL(file), img = new Image(); img.src = url; await img.decode();
+    const k = Math.min(1, 1200 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+    c.width = img.width * k; c.height = img.height * k; c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    const { id } = await api("/api/manual", { ...order, receipt: c.toDataURL("image/jpeg", 0.75) });
+    const saved = { ...order, id }; store(saved); $("pFile").value = ""; wait(saved);
+  } catch (e) { $("pStatus").textContent = e.message; }
+  $("pSend").disabled = false;
+};
+async function admin() {
+  show("admin");
+  try {
+    const { items } = await api("/api/admin/manual");
+    $("pList").replaceChildren(...items.map(o => {
+      const a = document.createElement("article"), t = document.createElement("p"), img = new Image();
+      t.textContent = `${o.status} · ID ${o.playerId} · ${o.nickname} · ${o.pack}`; img.src = o.receipt; a.append(t, img);
+      if (o.status === "waiting") for (const [label, status] of [["Ырастоо", "approved"], ["Жок", "rejected"]]) {
+        const b = document.createElement("button"); b.textContent = label; b.onclick = () => api("/api/admin/manual/" + o.id, { status }).then(admin, x => alert(x.message)); a.append(b);
+      }
+      return a;
+    }));
+    if (!items.length) $("pStatus").textContent = "Чек жок";
+  } catch (e) { token = ""; $("pStatus").textContent = e.message; }
+}
+$("pAdmin").onclick = () => { token = token || (prompt("Админ токен") || "").trim(); if (token) admin(); };
+$("pClose").onclick = () => { clearInterval(timer); $("pBox").hidden = true; };
+})();
+</script>
 </body>
 </html>

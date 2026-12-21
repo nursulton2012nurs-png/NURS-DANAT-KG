@@ -252,54 +252,25 @@ function finikConfigMissing() {
 }
 
 async function lookupPlayer(playerId) {
-  const missing = missingSettings(["MVP_API_URL", "MVP_API_KEY"]);
-  if (missing.length) {
-    const error = new Error("MVP Shop API settings are incomplete");
-    error.status = 503;
-    error.missing = missing;
-    throw error;
+  const fail = (message, status = 502) => Object.assign(new Error(message), { status });
+  const key = (process.env.VOLSEVER_API_KEY || process.env.VOLSEVER_KEY || "").trim();
+  if (!key) throw fail("Render'де VOLSEVER_API_KEY жок", 503);
+  const get = url => fetch(url, { headers: { "X-API-KEY": key }, signal: AbortSignal.timeout(10000) });
+  let url = process.env.VOLSEVER_URL;
+  if (!url) {
+    // RU аймагынын так дарегин Volsever'дин тизмесинен издейбиз
+    const list = await get("https://gate.volsever.com/proxy/list-game").then(r => r.text()).catch(() => "");
+    const slug = list.match(/free-fire-(?:ru|russia)(?:-region)?(?![a-z])/i)?.[0] || "free-fire-ru";
+    url = "https://gate.volsever.com/proxy/api/game/" + slug;
   }
-  let endpoint;
-  try { endpoint = new URL(process.env.MVP_API_URL); }
-  catch {
-    const error = new Error("MVP_API_URL must be an absolute URL");
-    error.status = 503;
-    throw error;
+  const response = await get(`${url}?id=${encodeURIComponent(playerId)}`);
+  const result = await response.json().catch(() => null);
+  if (!response.ok || !result?.data?.username) {
+    console.error("Volsever:", response.status, result?.message);
+    if (/not found/i.test(result?.message || "")) return null;
+    throw fail(`Volsever катасы (${response.status})`);
   }
-  if (process.env.NODE_ENV === "production" && endpoint.protocol !== "https:") {
-    const error = new Error("MVP_API_URL must use HTTPS in production");
-    error.status = 503;
-    throw error;
-  }
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${process.env.MVP_API_KEY}`,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({ playerId }),
-    signal: AbortSignal.timeout(10000)
-  });
-  if (!response.ok) {
-    const error = new Error("MVP Shop API returned an unsuccessful response");
-    error.status = 502;
-    throw error;
-  }
-  let result;
-  try { result = await response.json(); }
-  catch {
-    const error = new Error("MVP Shop API returned invalid JSON");
-    error.status = 502;
-    throw error;
-  }
-  if (result?.valid !== true) return null;
-  const player = result.player;
-  if (!player || String(player.id) !== playerId || typeof player.name !== "string" || !player.name.trim()) {
-    const error = new Error("MVP Shop API returned an invalid player record");
-    error.status = 502;
-    throw error;
-  }
-  return { id: playerId, nickname: player.name.trim(), region: player.region || null };
+  return { id: playerId, nickname: String(result.data.username), region: result.data.region || null };
 }
 
 app.get("/", (_req, res) => res.json({ service: "NURS SHOP API", status: "running" }));
@@ -355,6 +326,45 @@ app.post("/api/accounts/:id/delete", deleteLimiter, async (req, res, next) => {
     await accDb();
     if (pool) await pool.query("DELETE FROM accounts WHERE id = $1", [req.params.id]);
     else accMem.delete(req.params.id);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
+// ===== Finik QR менен кол менен төлөм: чек → админ ырастайт =====
+let manReady; const manMem = new Map();
+const manDb = () => pool && (manReady ||= pool.query("CREATE TABLE IF NOT EXISTS manual_orders (id text PRIMARY KEY, data jsonb NOT NULL, status text NOT NULL DEFAULT 'waiting', created timestamptz NOT NULL DEFAULT now())"));
+const manLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 6, message: { error: "Бир аздан кийин жибериңиз" } });
+app.post("/api/manual", manLimiter, async (req, res, next) => {
+  try {
+    const b = req.body || {}, data = { playerId: String(b.playerId || ""), nickname: String(b.nickname || "").slice(0, 60), pack: String(b.pack || "").slice(0, 200), receipt: b.receipt };
+    if (!/^\d{5,15}$/.test(data.playerId) || !data.pack || typeof data.receipt !== "string" || data.receipt.length > 700000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(data.receipt)) return res.status(400).json({ error: "Чектин сүрөтүн тандаңыз" });
+    const id = crypto.randomUUID();
+    await manDb();
+    if (pool) await pool.query("INSERT INTO manual_orders (id, data) VALUES ($1, $2)", [id, data]);
+    else manMem.set(id, { id, data, status: "waiting" });
+    res.json({ id });
+  } catch (e) { next(e); }
+});
+app.get("/api/manual/:id", async (req, res, next) => {
+  try {
+    await manDb();
+    const o = pool ? (await pool.query("SELECT status FROM manual_orders WHERE id = $1", [req.params.id])).rows[0] : manMem.get(req.params.id);
+    res.json({ status: o?.status || "missing" });
+  } catch (e) { next(e); }
+});
+app.get("/api/admin/manual", adminOnly, async (_req, res, next) => {
+  try {
+    await manDb();
+    const rows = pool ? (await pool.query("SELECT id, data, status FROM manual_orders ORDER BY (status = 'waiting') DESC, created DESC LIMIT 20")).rows : [...manMem.values()].reverse().slice(0, 20);
+    res.json({ items: rows.map(x => ({ id: x.id, status: x.status, ...x.data })) });
+  } catch (e) { next(e); }
+});
+app.post("/api/admin/manual/:id", adminOnly, async (req, res, next) => {
+  try {
+    const status = req.body?.status === "approved" ? "approved" : "rejected";
+    await manDb();
+    if (pool) await pool.query("UPDATE manual_orders SET status = $2 WHERE id = $1", [req.params.id, status]);
+    else if (manMem.has(req.params.id)) manMem.get(req.params.id).status = status;
     res.json({ ok: true });
   } catch (e) { next(e); }
 });
