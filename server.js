@@ -7,6 +7,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { Signer } from "@mancho.devs/authorizer";
 import pg from "pg";
+import { attachCalls } from "./calls-server.js";
 
 dotenv.config();
 
@@ -386,104 +387,162 @@ function finikConfigMissing() {
   ]);
 }
 
-/* ---------- Volsever API ---------- */
-const VOLSEVER_API_URL = "https://gate.volsever.com/proxy/api/game/free-fire-global";
-
-function volseverError(message, status = 502, extra = {}) {
+/* ---------- MVP Shop API ----------
+   Бул жерде МВП документациясынан божомолдолгон эч нерсе жок: сурамдын бардык
+   параметрлери environment аркылуу берилет (README ' MVP Shop' бөлүмүн караңыз). */
+function mvpError(message, status = 503, extra = {}) {
   return Object.assign(new Error(message), { status }, extra);
 }
 
-async function lookupPlayer(playerId) {
-  if (!process.env.VOLSEVER_API_KEY) {
-    throw volseverError("Volsever API is not configured", 503, {
-      missing: ["VOLSEVER_API_KEY"]
-    });
-  }
-
-  const url = new URL(VOLSEVER_API_URL);
-  url.searchParams.set("id", playerId);
-  let response;
+function mvpEnvJson(name) {
+  const raw = process.env[name];
+  if (!raw) return {};
   try {
-    response = await fetch(url, {
-      method: "GET",
-      headers: {
-        Accept: "application/json",
-        "X-API-Key": process.env.VOLSEVER_API_KEY
-      },
-      signal: AbortSignal.timeout(10000)
-    });
-  } catch (error) {
-    if (error.name === "TimeoutError" || error.name === "AbortError") {
-      throw volseverError("Volsever API request timed out", 504);
-    }
-    throw volseverError("Volsever API is unavailable", 503, {
-      causeName: error.name
-    });
+    const value = JSON.parse(raw);
+    if (value && typeof value === "object" && !Array.isArray(value)) return value;
+  } catch { /* төмөндө ката ыргытылат */ }
+  throw mvpError(`${name} must be a JSON object`);
+}
+
+function getByPath(object, dotPath) {
+  return String(dotPath).split(".").reduce(
+    (value, key) => (value == null ? undefined : value[key]), object
+  );
+}
+
+// Жалпы HTTP маанилери боюнча түшүндүрмө (MVP Shop'ко мүнөздүү божомол эмес)
+function mvpReason(status) {
+  if (status >= 200 && status < 300) return "OK: жооп алынды. Никнейм жолун (MVP_NICKNAME_PATH) жана жооп түзүмүн текшериңиз.";
+  if (status === 400) return "400: сурам форматы туура эмес. Текшериңиз: MVP_ID_FIELD, MVP_API_METHOD, JSON/query формасы, MVP_EXTRA_PARAMS_JSON (game/region). Так себеби response.body ичинде.";
+  if (status === 401) return "401: ачкыч жок же туура эмес. MVP_API_KEY, MVP_AUTH_HEADER, MVP_AUTH_SCHEME текшериңиз.";
+  if (status === 403) return "403: ачкычтын уруксаты жок же аккаунт/IP чектелген. MVP Shop колдоосуна кайрылыңыз.";
+  if (status === 404) return "404: MVP_API_URL туура эмес, же бул ID табылган жок.";
+  if (status === 429) return "429: сурам лимити ашты. Бир аз күтүңүз.";
+  if (status >= 500) return `${status}: MVP Shop серверинин өзүндөгү ката. Кийинчерээк аракет кылыңыз.`;
+  return `${status}: күтүлбөгөн статус.`;
+}
+
+function buildMvpRequest(playerId) {
+  const missing = missingSettings(["MVP_API_URL", "MVP_API_KEY"]);
+  if (missing.length) {
+    throw mvpError("MVP Shop API settings are incomplete", 503, { missing });
+  }
+  const rawUrl = process.env.MVP_API_URL;
+  let endpoint;
+  try {
+    endpoint = new URL(rawUrl);
+  } catch {
+    throw mvpError("MVP_API_URL must be an absolute URL");
+  }
+  if (process.env.NODE_ENV === "production" && endpoint.protocol !== "https:") {
+    throw mvpError("MVP_API_URL must use HTTPS in production");
   }
 
-  if (response.status === 404) return null;
-  if (response.status === 401) {
-    throw volseverError("Volsever API authentication failed", 502, {
-      providerStatus: 401
-    });
+  const method = (process.env.MVP_API_METHOD || "POST").toUpperCase();
+  if (!["GET", "POST"].includes(method)) {
+    throw mvpError("MVP_API_METHOD must be GET or POST");
   }
-  if (response.status === 402) {
-    throw volseverError("Volsever API account requires payment", 503, {
-      providerStatus: 402
-    });
+  const authHeader = process.env.MVP_AUTH_HEADER || "Authorization";
+  const authScheme = process.env.MVP_AUTH_SCHEME ?? "Bearer"; // бош = схемасыз
+  const idField = process.env.MVP_ID_FIELD || "playerId";
+  const extra = mvpEnvJson("MVP_EXTRA_PARAMS_JSON"); // мис. game же region (документация боюнча)
+
+  const headers = {
+    Accept: "application/json",
+    [authHeader]: authScheme
+      ? `${authScheme} ${process.env.MVP_API_KEY}`
+      : process.env.MVP_API_KEY
+  };
+
+  // MVP_API_URL ичинде {id} болсо, ID жолго коюлат (мис. https://host/check/{id})
+  const idInPath = rawUrl.includes("{id}");
+  let url = idInPath
+    ? new URL(rawUrl.replace("{id}", encodeURIComponent(playerId)))
+    : new URL(endpoint);
+  const init = { method, headers, signal: AbortSignal.timeout(10000) };
+  let bodyKeys = [];
+
+  if (method === "GET") {
+    if (!idInPath) url.searchParams.set(idField, playerId);
+    for (const [key, value] of Object.entries(extra)) {
+      url.searchParams.set(key, String(value));
+    }
+  } else {
+    const body = { ...(idInPath ? {} : { [idField]: playerId }), ...extra };
+    headers["Content-Type"] = "application/json";
+    init.body = JSON.stringify(body);
+    bodyKeys = Object.keys(body);
   }
-  if (response.status === 429) {
-    throw volseverError("Volsever API rate limit exceeded", 503, {
-      providerStatus: 429
-    });
-  }
-  if (response.status >= 500) {
-    throw volseverError("Volsever API is temporarily unavailable", 502, {
-      providerStatus: response.status
-    });
-  }
+
+  return {
+    url,
+    init,
+    summary: {
+      method,
+      url: url.origin + url.pathname,
+      queryKeys: [...url.searchParams.keys()],
+      bodyKeys,
+      authHeader,
+      authScheme: authScheme || "(схемасыз)",
+      idField: idInPath ? "(URL жолунда {id})" : idField
+    }
+  };
+}
+
+async function lookupPlayer(playerId) {
+  const { url, init, summary } = buildMvpRequest(playerId);
+  const response = await fetch(url, init);
+  // MVP_NOT_FOUND_STATUS (мис. "404") берилсе, ошол статус "оюнчу табылган жок" дегенди түшүндүрөт
+  const notFoundStatuses = (process.env.MVP_NOT_FOUND_STATUS || "")
+    .split(",").map(v => Number(v.trim())).filter(Boolean);
+  if (!response.ok && notFoundStatuses.includes(response.status)) return null;
   if (!response.ok) {
-    throw volseverError("Volsever API returned an unsuccessful response", 502, {
-      providerStatus: response.status
-    });
+    let snippet = "";
+    try { snippet = (await response.text()).slice(0, 300); } catch { /* ignore */ }
+    snippet = snippet.split(process.env.MVP_API_KEY).join("[REDACTED]");
+    console.error("MVP Shop API HTTP", response.status, summary.method,
+      summary.url, "query:", summary.queryKeys.join(","),
+      "body:", summary.bodyKeys.join(","), "->", snippet);
+    throw mvpError("MVP Shop API returned an unsuccessful response", 502,
+      { providerStatus: response.status });
   }
 
   let result;
   try {
     result = await response.json();
-  } catch (error) {
-    if (error.name === "TimeoutError" || error.name === "AbortError") {
-      throw volseverError("Volsever API request timed out", 504);
-    }
-    if (error instanceof SyntaxError) {
-      throw volseverError("Volsever API returned invalid JSON", 502);
-    }
-    throw volseverError("Volsever API is unavailable", 503, {
-      causeName: error.name
-    });
+  } catch {
+    throw mvpError("MVP Shop API returned invalid JSON", 502);
   }
 
-  if (result?.status === false) return null;
-  if (result?.status !== true) {
-    throw volseverError("Volsever API returned an invalid response", 502);
+  // 1) Жооптун формасы env аркылуу көрсөтүлсө (документация боюнча)
+  const nicknamePath = process.env.MVP_NICKNAME_PATH;
+  if (nicknamePath) {
+    const nickname = getByPath(result, nicknamePath);
+    if (typeof nickname !== "string" || !nickname.trim()) {
+      console.warn("MVP жообунда никнейм табылган жок. Жогорку деңгээл ачкычтары:",
+        result && typeof result === "object" ? Object.keys(result).join(",") : typeof result);
+      return null;
+    }
+    const regionPath = process.env.MVP_REGION_PATH;
+    const region = regionPath ? getByPath(result, regionPath) : null;
+    return { id: playerId, nickname: nickname.trim(), region: region ? String(region) : null };
   }
 
-  const player = result.data;
-  const nickname = player?.username;
+  // 2) Мурунку код колдонгон формат: {valid:true, player:{id,name,region}}
+  if (result?.valid !== true) return null;
+  const player = result.player;
   if (
     !player ||
-    String(player.user_id) !== playerId ||
-    typeof nickname !== "string" ||
-    !nickname.trim()
+    String(player.id) !== playerId ||
+    typeof player.name !== "string" ||
+    !player.name.trim()
   ) {
-    throw volseverError("Volsever API returned an invalid player record", 502);
+    throw mvpError("MVP Shop API returned an invalid player record", 502);
   }
-
   return {
     id: playerId,
-    nickname: nickname.trim(),
-    region: player.region == null ? null : String(player.region),
-    level: player.level ?? null
+    nickname: player.name.trim(),
+    region: player.region || null
   };
 }
 
@@ -498,7 +557,7 @@ app.get("/api/config", (_req, res) => {
       ok: true,
       shopName: "NURS DANAT KG",
       finikConfigured: finikConfigMissing().length === 0,
-      volseverConfigured: missingSettings(["VOLSEVER_API_KEY"]).length === 0,
+      mvpConfigured: missingSettings(["MVP_API_URL", "MVP_API_KEY"]).length === 0,
       aiConfigured: Boolean(process.env.GROQ_API_KEY),
       storageReady: Boolean(pool) || memoryStorageAllowed,
       packages: Object.values(getPackages())
@@ -579,7 +638,7 @@ function buildAiSystemPrompt() {
 Дүкөндүн АКТУАЛДУУ каталогу (баасы сом):
 ${catalog}
 ${finik}
-Заказ кадамдары: 1) пакет танда; 2) Free Fire оюн ID'ни (5–15 сан) киргиз; 3) «ID текшерүү» бас, Volsever API оюнчунун чыныгы никнейми менен регионун көрсөтөт; 4) ID текшерилгенден кийин гана «Заказ түзүү» ачылат; 5) төлөм жеткиликтүү болсо Finik аркылуу төлөйт; 6) төлөм webhook аркылуу ырасталгандан кийин администратор заказды бекитет.
+Заказ кадамдары: 1) пакет танда; 2) Free Fire оюн ID'ни (5–15 сан) киргиз; 3) «ID текшерүү» бас, MVP Shop API оюнчунун чыныгы никнейми менен регионун көрсөтөт; 4) ID текшерилгенден кийин гана «Заказ түзүү» ачылат; 5) төлөм жеткиликтүү болсо Finik аркылуу төлөйт; 6) төлөм webhook аркылуу ырасталгандан кийин администратор заказды бекитет.
 ID текшерүү көйгөйү болсо: ID'де гана сандар болушун, 5–15 белги экенин текшерүүнү, кайра аракет кылууну, өтпөсө администраторго жазууну айт.
 Эрежелер: каталогдо жок товарды же баасын өзүңдөн чыгарба. Төлөм төлөндү же заказ бекитилди деп өзүң ырастаба, заказдын абалын сайттан/администратордон текшерүүнү айт. Оюнчунун никнейминин чыныгысын ойлоп чыгарба. Сырсөз, SMS код, API ачкыч же банк картасынын толук маалыматын эч качан сураба. Дүкөнгө жана Free Fire'ге байланышпаган суроолорго сылык кыска жооп бер.`;
 }
@@ -685,7 +744,7 @@ app.post("/api/player/validate", limitPublic, async (req, res) => {
     if (!player) {
       return res.status(404).json({
         valid: false,
-        error: "Volsever API did not find this player ID"
+        error: "MVP Shop API did not find this player ID"
       });
     }
     return res.json({
@@ -694,14 +753,13 @@ app.post("/api/player/validate", limitPublic, async (req, res) => {
       player: {
         id: player.id,
         name: player.nickname,
-        region: player.region,
-        level: player.level
+        region: player.region
       }
     });
   } catch (error) {
     if (!error.status) console.error("Player lookup failed:", error);
     return res.status(error.status || 502).json({
-      error: error.status ? error.message : "Volsever API request failed",
+      error: error.status ? error.message : "MVP Shop API request failed",
       ...(error.missing ? { missing: error.missing } : {})
       ,...(error.providerStatus ? { providerStatus: error.providerStatus } : {})
     });
@@ -735,14 +793,14 @@ app.post("/api/orders", limitWrite, requireStorage, async (req, res) => {
   } catch (error) {
     if (!error.status) console.error("Player lookup failed:", error);
     return res.status(error.status || 502).json({
-      error: error.status ? error.message : "Volsever API request failed",
+      error: error.status ? error.message : "MVP Shop API request failed",
       ...(error.missing ? { missing: error.missing } : {})
       ,...(error.providerStatus ? { providerStatus: error.providerStatus } : {})
     });
   }
   if (!player) {
-    return res.status(404).json({
-      error: "Volsever API did not find this player ID"
+    return res.status(400).json({
+      error: "MVP Shop API did not find this player ID"
     });
   }
 
@@ -752,7 +810,6 @@ app.post("/api/orders", limitWrite, requireStorage, async (req, res) => {
     playerId,
     nickname: player.nickname,
     playerRegion: player.region,
-    playerLevel: player.level,
     packageId,
     packageLabel: pkg.label,
     amount: pkg.amount,
@@ -1074,45 +1131,36 @@ app.post(
   }
 );
 
-/* Админ: Volsever жеткиликтүүлүгүн текшерүү. API ачкычы же сырдуу жооп кайтарылбайт. */
-app.post("/api/admin/volsever-debug", limitAdmin, adminOnly, async (req, res) => {
+/* Админ: MVP Shop жообун көрүү (400 себебин табуу үчүн). Ачкыч жашырылат. */
+app.post("/api/admin/mvp-debug", limitAdmin, adminOnly, async (req, res) => {
   const playerId = String(req.body?.playerId || "").trim();
   if (!/^\d{5,15}$/.test(playerId)) {
     return res.status(400).json({ error: "playerId must contain 5 to 15 digits" });
   }
-  const startedAt = Date.now();
+  let built;
   try {
-    const player = await lookupPlayer(playerId);
-    if (!player) {
-      return res.status(404).json({
-        ok: false,
-        configured: true,
-        playerFound: false,
-        durationMs: Date.now() - startedAt,
-        error: "Volsever API did not find this player ID"
-      });
-    }
+    built = buildMvpRequest(playerId);
+  } catch (error) {
+    return res.status(error.status || 500).json({
+      error: error.message,
+      ...(error.missing ? { missing: error.missing } : {})
+    });
+  }
+  try {
+    const upstream = await fetch(built.url, built.init);
+    let text = await upstream.text();
+    text = text.split(process.env.MVP_API_KEY).join("[REDACTED]").slice(0, 1000);
     return res.json({
-      ok: true,
-      configured: true,
-      playerFound: true,
-      durationMs: Date.now() - startedAt,
-      player: {
-        id: player.id,
-        nickname: player.nickname,
-        region: player.region,
-        level: player.level
+      request: built.summary,
+      reason: mvpReason(upstream.status),
+      response: {
+        status: upstream.status,
+        contentType: upstream.headers.get("content-type"),
+        body: text
       }
     });
   } catch (error) {
-    return res.status(error.status || 500).json({
-      ok: false,
-      configured: !error.missing,
-      durationMs: Date.now() - startedAt,
-      error: error.message,
-      ...(error.missing ? { missing: error.missing } : {}),
-      ...(error.providerStatus ? { providerStatus: error.providerStatus } : {})
-    });
+    return res.status(502).json({ error: "MVP Shop API request failed", detail: error.name });
   }
 });
 
@@ -1135,9 +1183,11 @@ export { app };
 
 export async function start() {
   await initializeDatabase();
-  return app.listen(PORT, () => {
+  const server = app.listen(PORT, () => {
     console.log(`NURS DANAT KG API listening on ${PORT}`);
   });
+  await attachCalls(server, { pool: pool, origins: allowedOrigins }).catch(e => console.error("Чалуу иштебей калды:", e.message));
+  return server;
 }
 
 if (

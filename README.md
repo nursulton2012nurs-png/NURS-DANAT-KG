@@ -30,7 +30,7 @@ Frontend: `index.html` (GitHub Pages). Backend: `server.js` (Render, Node.js + E
 1. GitHub репозиторийге бардык файлдарды салыңыз (`.env` эмес!).
 2. Render: **Build Command** `npm install`, **Start Command** `npm start`.
 3. **Render PostgreSQL** түзүп, `DATABASE_URL` (Internal) жазыңыз. Production'до ансыз заказ API'лери 503 кайтарат.
-4. `.env.example` боюнча Environment Variables'ти толтуруңуз. Милдеттүү: `NODE_ENV`, `ADMIN_TOKEN`, `DATABASE_URL`; оюн ID текшерүү үчүн Render Environment'ке `VOLSEVER_API_KEY` кошуңуз.
+4. `.env.example` боюнча Environment Variables'ти толтуруңуз. Милдеттүү: `NODE_ENV`, `ADMIN_TOKEN`, `DATABASE_URL`.
 5. Deploy кылыңыз. Логто `NURS DANAT KG API listening` чыгышы керек.
 
 ### GitHub Pages
@@ -40,7 +40,7 @@ Frontend: `index.html` (GitHub Pages). Backend: `server.js` (Render, Node.js + E
 
 `GET /health` · `GET /api/config` · `POST /api/player/validate` · `POST /api/orders` · `GET /api/orders/:id` ·
 `POST /api/payments/finik/create` · `POST /api/webhooks/finik` · `GET /api/admin/orders` ·
-`POST /api/admin/orders/:id/review` (`{"decision":"approve"|"reject"}`) · `POST /api/admin/volsever-debug` · `POST /api/ai/chat`
+`POST /api/admin/orders/:id/review` (`{"decision":"approve"|"reject"}`) · `POST /api/ai/chat`
 
 Admin маршруттары `Authorization: Bearer <ADMIN_TOKEN>` талап кылат.
 
@@ -51,7 +51,7 @@ Admin маршруттары `Authorization: Bearer <ADMIN_TOKEN>` талап к
 
 ## Белгилүү тобокелдиктер жана текшерүү керек жерлер
 
-1. **Volsever API.** ID текшерүү `GET https://gate.volsever.com/proxy/api/game/free-fire-global?id=PLAYER_ID` дарегине сервер тараптан жөнөтүлөт. Ачкыч `X-API-Key` башына коюлуп, Render'дин `VOLSEVER_API_KEY` environment өзгөрмөсүндө гана сакталат. Frontend же логдорго чыгарылбайт.
+1. **MVP Shop API формат.** `lookupPlayer()` сурам `POST {playerId}` + `Bearer` ачкыч, жооп `{valid:true, player:{id,name,region}}` деп күтөт. Бул сиздин мурунку кодуңуздагы форматты сактайт, бирок MVP Shop документациясы менен дал келерин мен текшере алган жокмун. Дал келбесе, ошол функцияны гана өзгөртүңүз. Ачкыч табылмайынча заказ түзүүгө болбойт.
 2. **Finik.** Кол тамга `@mancho.devs/authorizer` `Signer` аркылуу, webhook проверкасы ошол эле. Чыныгы төлөм менен (алгач `FINIK_ENV=beta`) сынап көрүңүз. Мен чыныгы ачкычсыз муну иштетип көргөн жокмун. Webhook URL: `PUBLIC_SERVER_URL/api/webhooks/finik`.
 3. **`@mancho.devs/authorizer`** `package.json`'до `latest` деп турат (версиясын билбегендиктен). Иштеп жаткан версияңызды `npm ls @mancho.devs/authorizer` менен көрүп, бекитип коюңуз.
 4. **Токтоп калган заказ.** Төлөм түзүү учурунда сервер өчүп калса, заказ `payment_creating` абалында калышы мүмкүн (кол менен базада оңдоого болот).
@@ -59,9 +59,21 @@ Admin маршруттары `Authorization: Bearer <ADMIN_TOKEN>` талап к
 6. **Rate limit** эстутумда (бир инстанс үчүн). Бир нече инстанс болсо, Redis керек.
 7. **Render бекер планы** уктайт. Бир аз туруктуу болушу үчүн акы төлөнгөн план же тышкы ping (мис. UptimeRobot `/health`) колдонсоңуз болот.
 
-## Volsever диагностикасы
+## MVP Shop: HTTP 400 диагностикасы
 
-Админ панели → «Диагностика: Volsever жана NURS AI» бөлүмүндө оюн ID киргизип, «Volsever текшерүү» басыңыз. Диагностика коопсуз статусун, оюнчунун маалыматтарын жана убакытты гана көрсөтөт; API ачкычы же чийки жооп кайтарылбайт жана логго жазылбайт.
+Документация болмоюнча форматты божомолдобойбуз. Сурам бүт Render Environment аркылуу тууралланат:
+
+| Өзгөрмө | Мааниси |
+|---|---|
+| `MVP_API_URL` | Эндпоинт. ID жолдо болсо `{id}` коюңуз |
+| `MVP_API_METHOD` | `POST` (демейки) же `GET` |
+| `MVP_AUTH_HEADER` / `MVP_AUTH_SCHEME` | Ачкыч берилүүчү баш жана схема (`Bearer` же бош) |
+| `MVP_ID_FIELD` | ID талаасынын аты (демейки `playerId`) |
+| `MVP_EXTRA_PARAMS_JSON` | Кошумча талаалар, мис. `{"game":"freefire"}` |
+| `MVP_NICKNAME_PATH` / `MVP_REGION_PATH` | Жооптогу никнейм/регион жолу, мис. `data.nickname` |
+
+**Себепти табуу:** Админ панели → «MVP Shop диагностикасы» → оюн ID жазып «MVP жообун көрүү». Ал MVP'ге чыныгы сурам жөнөтүп, анын HTTP статусун жана жооп текстин көрсөтөт (ачкыч `[REDACTED]` болот), ошондой эле кандай талаалар жөнөтүлгөнүн (`request`) көрсөтөт. 400 жоопундагы текст жетишпеген/туура эмес талааны айтат.
+Ошол эле маалымат Render Logs'то `MVP Shop API HTTP ...` сабында.
 
 ## NURS AI (Groq)
 
@@ -81,7 +93,10 @@ Admin маршруттары `Authorization: Bearer <ADMIN_TOKEN>` талап к
 | `DATABASE_SSL` | – | `false` болсо SSL өчөт |
 | `ALLOWED_ORIGINS` | – | Кошумча CORS домендер |
 | `PACKAGES_JSON` | – | Каталог (бош болсо демейки 14 товар) |
-| `VOLSEVER_API_KEY` | ✅ (ID текшерүү үчүн) | Volsever ачкычы; серверде гана сакталат |
+| `MVP_API_URL`, `MVP_API_KEY` | ✅ (ID текшерүү үчүн) | MVP Shop эндпоинт жана ачкыч |
+| `MVP_API_METHOD`, `MVP_AUTH_HEADER`, `MVP_AUTH_SCHEME`, `MVP_ID_FIELD` | – | Сурам формасы |
+| `MVP_EXTRA_PARAMS_JSON` | – | `game`/`region` ж.б. (документация боюнча) |
+| `MVP_NICKNAME_PATH`, `MVP_REGION_PATH`, `MVP_NOT_FOUND_STATUS` | – | Жоопту окуу |
 | `GROQ_API_KEY` | ✅ (AI үчүн) | Groq ачкычы |
 | `GROQ_MODEL` | – | Бош = автоматтык |
 | `FINIK_API_KEY`, `FINIK_PRIVATE_PEM`, `FINIK_PUBLIC_KEY`, `FINIK_ACCOUNT_ID`, `FINIK_QR_NAME` | Finik үчүн | Төлөм |
@@ -90,7 +105,7 @@ Admin маршруттары `Authorization: Bearer <ADMIN_TOKEN>` талап к
 
 ## Эмне чыныгы тестте текшерилген эмес
 
-Volsever, Groq, Finik жана PostgreSQL менен чыныгы сурамдар репозиторийдин тесттеринде иштетилбейт. Аларды Render'ге Deploy кылгандан кийин текшериңиз (Админ → Диагностика).
+Синтаксис гана текшерилген (`node --check`). MVP Shop, Groq, Finik жана PostgreSQL менен чыныгы сурамдар иштетилген эмес. Аларды Render'ге Deploy кылгандан кийин сиз текшересиз (Админ → Диагностика).
 
 ## Жергиликтүү иштетүү
 
