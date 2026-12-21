@@ -31,6 +31,35 @@ header{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.9);backdrop
 @media(min-width:700px){.games-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
 
 </style>
+<style id="premium">
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&display=swap');
+:root{color-scheme:dark;--bg:#0c0e2a;--surface:#171a40;--ink:#f2f3ff;--muted:#a7abd0;--line:#30346a;--green:#b6f52b;--green-dark:#d2ff6e;--shadow:0 14px 34px #0006}
+html body{background:radial-gradient(circle at 80% 0,#3b2378 0,transparent 42%),radial-gradient(circle at 0 30%,#0f3f66 0,transparent 36%),var(--bg);color:var(--ink)}
+body header{background:#0c0e2ae6;border-color:var(--line)}
+body h1,body h2,body .brand,body .price{font-family:Unbounded,system-ui,sans-serif}
+body h1{font-size:clamp(28px,7vw,54px)}
+body .hero{background:linear-gradient(135deg,#2a1b66,#10204d 60%,#12483f);border:1px solid #6d55d9;box-shadow:0 20px 60px #6d3df033}
+body .brand span,body .price{color:var(--green)}
+body .card,body .package,body .game-card,body .chat,body .notice,body .tab,body .server,body .balance{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+body .tab.active{background:var(--green);color:#15200a;border-color:var(--green)}
+body .package{transition:transform .2s,border-color .2s}
+body .package:hover,body .package:focus-within{transform:translateY(-3px);border-color:var(--green)}
+body .product-art{background:radial-gradient(circle at 50% 40%,#3d46a8,#1b1f50 72%)}
+body .product-art:before{background:#ffffff14}
+body .product-art .art-label,body .field label,body .footer{color:var(--muted)}
+body .product-art[data-c=voucher] .emoji{display:block;width:88%;margin:auto;line-height:0}
+body .product-art svg{width:100%;height:auto;filter:drop-shadow(0 8px 14px #0008)}
+body .field input,body .admin-input,body .chat-form input,body .selected,body .bubble.bot,body .btn.light,body .badge{background:#0f1233;color:var(--ink);border:1px solid var(--line)}
+body .btn.dark,body .menu{background:#5b3fd6;color:#fff}
+body .bubble.user{background:#31551c;color:#fff}
+body .chat-head{background:linear-gradient(100deg,#5b3fd6,#1769aa);color:#fff}
+body .chat-launch,html body #cOpen{background:linear-gradient(100deg,#7048e8,#1c7ed6);color:#fff;border:1px solid #9d86ff;border-radius:50px;box-shadow:0 8px 26px #7048e880}
+html body #cBox{background:radial-gradient(circle at 50% 0,#3b2378,transparent 55%),#0c0e2a;color:var(--ink)}
+html body #cBox input,html body #cChat,html body #cGrid figure{background:var(--surface);color:var(--ink);border-color:var(--line);border-radius:14px}
+html body #cBox button:not(.cRed){background:#5b3fd6;border-color:#9d86ff;color:#fff;border-radius:14px}
+html body #cWho{padding:12px;background:var(--surface);border-radius:14px}
+@media (prefers-reduced-motion:reduce){body .package{transition:none}}
+</style>
 </head>
 <body>
 <header><div class="wrap top">
@@ -71,7 +100,7 @@ function renderGames(){const root=$("gamesGrid");root.replaceChildren();GAMES.fo
 function renderTabs(){const root=$("tabs");root.replaceChildren();TABS.forEach(([k,t])=>{const b=document.createElement("button");b.type="button";b.className="tab"+(k===activeTab?" active":"");b.textContent=t;b.onclick=()=>{activeTab=k;renderTabs();renderPackages()};root.append(b)})}
 function updateOrderBtn(){const id=$("playerId").value.trim();$("orderBtn").disabled=!(selected&&validatedPlayerId===id&&!$("serverStatus").dataset.down)}
 function renderPackages(){const root=$("packages");root.replaceChildren();const list=packages.filter(p=>activeTab==="all"||categoryOf(p)===activeTab);if(!list.length){const n=document.createElement("div");n.className="notice";n.textContent=packages.length?"Бул бөлүмдө товар жок.":"Азырынча товарлар жок.";root.append(n);return}
-list.forEach(p=>{const card=document.createElement("article");card.className="package"+(selected?.id===p.id?" sel":"");const art=document.createElement("div");art.className="product-art";const emoji=document.createElement("span");emoji.className="emoji";emoji.textContent=artFor(p);const label=document.createElement("span");label.className="art-label";label.textContent=categoryOf(p)==="diamond"?"FREE FIRE DIAMONDS":categoryOf(p)==="voucher"?"FREE FIRE VOUCHER":"LEVEL UP";art.append(emoji,label);const name=document.createElement("div");name.className="package-name";name.textContent=p.label||p.id;const bottom=document.createElement("div");bottom.className="package-bottom";const price=document.createElement("div");price.className="price";price.textContent=Number(p.amount).toLocaleString("ru-RU");const small=document.createElement("small");small.textContent=" сом";price.append(small);const btn=document.createElement("button");btn.className="add";btn.type="button";btn.textContent=selected?.id===p.id?"✓":"+";btn.setAttribute("aria-label","Пакетти тандоо");btn.onclick=()=>{selected=p;$("selectedPackage").textContent=`${p.label||p.id} — ${money(p)}`;updateOrderBtn();renderPackages();$("orderSection").scrollIntoView({behavior:"smooth",block:"start"})};bottom.append(price,btn);card.append(art,name,bottom);root.append(card)})}
+list.forEach(p=>{const card=document.createElement("article");card.className="package"+(selected?.id===p.id?" sel":"");const art=document.createElement("div");art.className="product-art";const emoji=document.createElement("span");emoji.className="emoji";emoji.textContent=artFor(p);const label=document.createElement("span");label.className="art-label";label.textContent=categoryOf(p)==="diamond"?"FREE FIRE DIAMONDS":categoryOf(p)==="voucher"?"FREE FIRE VOUCHER":"LEVEL UP";art.dataset.c=categoryOf(p);if(art.dataset.c==="voucher"){const n=String(p.label||"").toLowerCase(),[t,a,b]=n.includes("lite")?["LITE","#8ce99a","#099268"]:n.includes("месяц")?["MONTHLY","#ffe066","#e8590c"]:["WEEKLY","#b197fc","#5f3dc4"];emoji.innerHTML=`<svg viewBox="0 0 200 100" role="img" aria-label="${t} ваучер"><defs><linearGradient id="v${t}" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path fill="url(#v${t})" d="M12 4H188Q196 4 196 12V38A12 12 0 0 0 196 62V88Q196 96 188 96H12Q4 96 4 88V62A12 12 0 0 0 4 38V12Q4 4 12 4Z"/><path stroke="#fff" stroke-dasharray="4 5" d="M58 12V88"/><path fill="#fff" d="M22 38H42L48 47L32 66L16 47Z"/><g fill="#fff" font-family="system-ui" font-weight="900" text-anchor="middle"><text x="126" y="52" font-size="23">${t}</text><text x="126" y="73" font-size="12">VOUCHER</text></g></svg>`}art.append(emoji,label);const name=document.createElement("div");name.className="package-name";name.textContent=p.label||p.id;const bottom=document.createElement("div");bottom.className="package-bottom";const price=document.createElement("div");price.className="price";price.textContent=Number(p.amount).toLocaleString("ru-RU");const small=document.createElement("small");small.textContent=" сом";price.append(small);const btn=document.createElement("button");btn.className="add";btn.type="button";btn.textContent=selected?.id===p.id?"✓":"+";btn.setAttribute("aria-label","Пакетти тандоо");btn.onclick=()=>{selected=p;$("selectedPackage").textContent=`${p.label||p.id} — ${money(p)}`;updateOrderBtn();renderPackages();$("orderSection").scrollIntoView({behavior:"smooth",block:"start"})};bottom.append(price,btn);card.append(art,name,bottom);root.append(card)})}
 function setServerStatus(t,color,down){const e=$("serverStatus");e.textContent=t;e.style.color=color;if(down)e.dataset.down="1";else delete e.dataset.down}
 async function loadConfig(){$("retryBtn").classList.add("hidden");setServerStatus("● Сервер ойгонуп жатат…","#a87900",true);message("catalogMessage","Серверге туташып жатат…");try{const c=await api("/api/config",{}, {timeout:25000,retries:4});packages=Array.isArray(c.packages)?c.packages:[];finikReady=c.finikConfigured===true;setServerStatus("● Сервер байланышта","#639400",false);message("catalogMessage","");renderPackages();updateOrderBtn();$("payBtn").disabled=!finikReady;if(!finikReady)message("paymentMessage","Онлайн төлөм азырынча жөндөлө элек.");restoreLastOrder()}catch(e){setServerStatus("● Сервер катасы","#d33b4c",true);message("catalogMessage","Каталог жүктөлгөн жок: "+e.message,"error");$("packages").innerHTML='<div class="notice">Серверден каталог алынган жок. Кайра жүктөп көрүңүз.</div>';$("retryBtn").classList.remove("hidden")}}
 $("retryBtn").onclick=loadConfig;
