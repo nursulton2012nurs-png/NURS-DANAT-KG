@@ -312,5 +312,106 @@ $("aOpen").onclick = () => { $("aBox").hidden = false; load(); };
 $("aClose").onclick = () => { $("aBox").hidden = true; };
 })();
 </script>
+<script>
+(() => {
+const API = "https://nurs-danat-kg-1.onrender.com";
+document.head.insertAdjacentHTML("beforeend", `<style>
+#bOpen{position:fixed;left:18px;bottom:calc(130px + env(safe-area-inset-bottom));z-index:40}
+#bBox{position:fixed;inset:0;z-index:100;overflow:auto;background:var(--bg);color:var(--ink);padding:14px}
+#bBox[hidden]{display:none}#bBox>*{max-width:640px;margin:0 auto 12px}
+#bBox button,#bOpen{min-height:44px;padding:8px 14px;border-radius:14px;border:1px solid #9d86ff;background:#5b3fd6;color:#fff;font:inherit}
+#bName{display:block;width:100%;padding:12px;font-size:16px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px}
+#bStage{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:center}
+#bStage video{width:100%;aspect-ratio:3/4;object-fit:cover;background:#000;border-radius:12px}
+#bTime{text-align:center;font-size:22px;font-weight:800}
+</style>`);
+document.body.insertAdjacentHTML("beforeend", `<button id="bOpen">⚔️ Батл</button><div id="bBox" hidden>
+<div><button id="bClose">Чыгуу</button></div><input id="bName" maxlength="20" placeholder="Атыңыз"><div id="bMsg" role="status"></div><div id="bTime"></div>
+<div id="bStage">${[0, 1].map(i => `<div><video id="bV${i}" autoplay playsinline></video><div id="bN${i}"></div><button id="bL${i}"></button></div>`).join("")}</div>
+<div><button id="bMake">Батл ачуу</button></div><div id="bAsk"></div><div id="bList"></div></div>`);
+const $ = id => document.getElementById(id), out = new Map(), inn = new Map();
+let socket, ice, local, battle, end = 0, ticker;
+const say = t => $("bMsg").textContent = t || "";
+const button = (text, fn) => { const b = document.createElement("button"); b.textContent = text; b.onclick = fn; return b; };
+const name = () => { const n = $("bName").value.trim(); if (n.length < 2) say("Адегенде атыңызды жазыңыз"); return n.length >= 2 && n; };
+function reset() {
+  for (const m of [out, inn]) { m.forEach(p => p.pc.close()); m.clear(); }
+  local?.getTracks().forEach(t => t.stop()); local = null;
+  for (const i of [0, 1]) $("bV" + i).srcObject = null;
+}
+function link(map, id, isOut) {
+  if (map.has(id)) return map.get(id);
+  const pc = new RTCPeerConnection({ iceServers: ice }), p = { pc, queue: [] };
+  map.set(id, p);
+  pc.onicecandidate = e => e.candidate && socket.emit("signal", { to: id, out: isOut, data: { ice: e.candidate } });
+  if (!isOut) pc.ontrack = e => {
+    const v = $("bV" + battle?.ids.indexOf(id));
+    if (v) { v.srcObject = e.streams[0]; v.play().catch(() => say("Үн үчүн видеону басыңыз")); v.onclick = () => v.play(); }
+  };
+  return p;
+}
+async function fight() {
+  try { local = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true }, video: { facingMode: "user", width: { ideal: 360 } } }); }
+  catch { return say("Камерага уруксат бериңиз"); }
+  const v = $("bV" + battle.ids.indexOf(socket.id)); v.muted = true; v.srcObject = local;
+  socket.emit("ready");
+}
+function connect() {
+  say("Серверге туташууда…");
+  socket = io(API + "/battle", { forceNew: true });
+  socket.on("connect", () => say(""));
+  socket.on("ice", i => ice = i);
+  socket.on("state", st => {
+    const prev = battle; battle = st.battle;
+    $("bStage").style.display = battle ? "" : "none";
+    $("bMake").hidden = !!battle;
+    if (battle) {
+      end = Date.now() + battle.left;
+      const mine = battle.ids.includes(socket.id);
+      for (const i of [0, 1]) { $("bN" + i).textContent = battle.names[i]; $("bL" + i).textContent = "❤️ " + battle.likes[i]; $("bL" + i).disabled = mine; }
+      if (!prev) { say(""); $("bAsk").replaceChildren(); $("bV0").muted = $("bV1").muted = false; if (mine) fight(); }
+    }
+    $("bList").replaceChildren(...(battle ? [] : st.open.filter(u => u.id !== socket.id).map(u => {
+      const row = document.createElement("p"); row.textContent = u.name + " ";
+      row.append(button("Запрос жөнөтүү", () => { const n = name(); if (n) { socket.emit("ask", { to: u.id, name: n }); say("Запрос жөнөтүлдү"); } }));
+      return row;
+    })));
+  });
+  socket.on("asked", a => {
+    const row = document.createElement("p"); row.textContent = a.name + " батлга чакырды ";
+    row.append(button("Кабыл алуу", () => socket.emit("accept", a.id)), button("Четке кагуу", () => row.remove()));
+    $("bAsk").append(row);
+  });
+  socket.on("peer", async id => {
+    if (!local) return;
+    const { pc } = link(out, id, true);
+    local.getTracks().forEach(t => pc.addTrack(t, local));
+    await pc.setLocalDescription(await pc.createOffer());
+    socket.emit("signal", { to: id, out: true, data: { sdp: pc.localDescription } });
+  });
+  socket.on("signal", async ({ from, out: fromSender, data }) => {
+    const p = link(fromSender ? inn : out, from, !fromSender);
+    try {
+      if (!data.sdp) return p.pc.remoteDescription ? await p.pc.addIceCandidate(data.ice) : p.queue.push(data.ice);
+      await p.pc.setRemoteDescription(data.sdp);
+      for (const c of p.queue.splice(0)) await p.pc.addIceCandidate(c);
+      if (data.sdp.type === "offer") {
+        await p.pc.setLocalDescription(await p.pc.createAnswer());
+        socket.emit("signal", { to: from, out: false, data: { sdp: p.pc.localDescription } });
+      }
+    } catch (e) { console.error(e); }
+  });
+  socket.on("gone", id => { for (const m of [out, inn]) { m.get(id)?.pc.close(); m.delete(id); } });
+  socket.on("result", text => { battle = null; reset(); say(text); });
+}
+for (const i of [0, 1]) $("bL" + i).onclick = () => socket.emit("like", i);
+$("bMake").onclick = () => { const n = name(); if (n) { socket.emit("open", n); say("Батл ачылды, запрос күтүңүз"); } };
+$("bOpen").onclick = () => {
+  $("bBox").hidden = false; $("bStage").style.display = "none"; connect();
+  ticker = setInterval(() => { const s = Math.max(0, Math.ceil((end - Date.now()) / 1000)); $("bTime").textContent = battle ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : ""; }, 500);
+};
+$("bClose").onclick = () => { $("bBox").hidden = true; clearInterval(ticker); socket.disconnect(); reset(); battle = null; $("bAsk").replaceChildren(); };
+})();
+</script>
 </body>
 </html>

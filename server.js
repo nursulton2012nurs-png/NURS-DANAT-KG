@@ -619,6 +619,61 @@ export { app };
 // ===== Сүйлөшүү (Socket.IO сигнал сервери) =====
 const MAX = 6;
 
+// ===== Батл: бир учурда бир батл, 5 мүнөт =====
+function attachBattle(io, ice) {
+  const users = new Map(); // id -> {name, open}
+  let b = null, timer;
+  const state = () => ({ open: [...users].filter(([, u]) => u.open).map(([id, u]) => ({ id, name: u.name })), battle: b && { ids: b.ids, names: b.names, likes: b.likes, left: b.end - Date.now() } });
+  const publish = () => io.emit("state", state());
+  function finish(winner) {
+    if (!b) return;
+    clearTimeout(timer);
+    const [x, y] = b.likes, w = winner ?? (x === y ? -1 : x > y ? 0 : 1);
+    io.emit("result", w < 0 ? `Тең чыгышты ${x}:${y}` : `🏆 ${b.names[w]} жеңди! ${x}:${y}`);
+    b = null; publish();
+  }
+  io.on("connection", s => {
+    if (users.size >= 14) return s.disconnect(true);
+    const u = { name: "", open: false, asks: new Set(), last: 0 };
+    users.set(s.id, u);
+    s.emit("ice", ice()); s.emit("state", state());
+    if (b) for (const f of b.ready) io.to(f).emit("peer", s.id);
+    const named = n => (u.name = String(n || "").trim().slice(0, 20)).length >= 2;
+    s.on("open", n => { if (!b?.ids.includes(s.id) && named(n)) { u.open = true; publish(); } });
+    s.on("ask", m => {
+      const t = users.get(m?.to);
+      if (b || !t?.open || m.to === s.id || !named(m.name) || Date.now() - u.last < 3000) return;
+      u.last = Date.now(); t.asks.add(s.id);
+      io.to(m.to).emit("asked", { id: s.id, name: u.name });
+    });
+    s.on("accept", id => {
+      const o = users.get(id);
+      if (b || !o || !u.asks.delete(id)) return;
+      u.open = o.open = false;
+      b = { ids: [s.id, id], names: [u.name, o.name], likes: [0, 0], end: Date.now() + 300000, ready: new Set() };
+      timer = setTimeout(finish, 300000);
+      publish();
+    });
+    s.on("ready", () => {
+      if (!b?.ids.includes(s.id)) return;
+      b.ready.add(s.id);
+      for (const id of users.keys()) if (id !== s.id) s.emit("peer", id);
+    });
+    s.on("signal", m => {
+      if (b && users.has(m?.to) && (b.ids.includes(s.id) || b.ids.includes(m.to))) io.to(m.to).emit("signal", { from: s.id, out: !!m.out, data: m.data });
+    });
+    s.on("like", i => {
+      if (!b || (i !== 0 && i !== 1) || b.ids.includes(s.id) || Date.now() - u.last < 200) return;
+      u.last = Date.now(); b.likes[i]++; publish();
+    });
+    s.on("disconnect", () => {
+      users.delete(s.id); io.emit("gone", s.id);
+      const i = b ? b.ids.indexOf(s.id) : -1;
+      if (i >= 0) finish(1 - i); else publish();
+    });
+  });
+}
+
 function attachCalls(server, { origins }) {
   const io = new Server(server, { maxHttpBufferSize: 65536, cors: { origin: [...origins] } });
   const room = new Map(); // socket.id -> аты
@@ -632,6 +687,7 @@ function attachCalls(server, { origins }) {
     if (process.env.TURN_URLS) a.push({ urls: process.env.TURN_URLS.split(","), username: process.env.TURN_USERNAME, credential: process.env.TURN_CREDENTIAL });
     return a;
   };
+  attachBattle(io.of("/battle"), ice);
   io.on("connection", s => {
     let last = 0;
     const leave = () => { if (room.delete(s.id)) { io.emit("left", s.id); io.emit("room", list()); } };
