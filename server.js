@@ -318,15 +318,17 @@ app.get("/api/config", (_req, res) => {
   }
 });
 
-app.post("/api/chat", chatLimiter, async (req, res) => {
+app.post(["/api/chat", "/api/ai/chat"], chatLimiter, async (req, res) => {
   const message = typeof req.body?.message === "string" ? req.body.message.trim() : "";
   const language = req.body?.language === "ru" ? "ru" : "ky";
   if (!message) return res.status(400).json({ error: "Message is required" });
   if (message.length > 1200) return res.status(400).json({ error: "Message is too long" });
   if (!process.env.GROQ_API_KEY) return res.status(503).json({ error: "NURS AI is not configured" });
 
-  const history = Array.isArray(req.body?.history)
-    ? req.body.history
+  // Сайт тарыхты "messages" деп жиберет, акыркысы — азыркы суроо
+  const past = req.body?.history ?? (Array.isArray(req.body?.messages) ? req.body.messages.slice(0, -1) : []);
+  const history = Array.isArray(past)
+    ? past
         .filter(x => x && ["user", "assistant"].includes(x.role) && typeof x.content === "string")
         .slice(-8)
         .map(x => ({ role: x.role, content: x.content.slice(0, 1200) }))
@@ -346,7 +348,8 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
+        // Эски Llama моделдери 2026-08-16 өчүрүлгөн
+        model: (!/^llama-3\.(3-70b-versatile|1-8b-instant)$/.test(process.env.GROQ_MODEL || "") && process.env.GROQ_MODEL) || "openai/gpt-oss-120b",
         temperature: 0.3,
         messages: [{ role: "system", content: system }, ...history, { role: "user", content: message }]
       }),
@@ -354,7 +357,7 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
     });
     const result = await upstream.json().catch(() => null);
     if (!upstream.ok) {
-      console.error("Groq error status:", upstream.status);
+      console.error("Groq error:", upstream.status, result?.error?.message);
       return res.status(502).json({ error: "AI service is temporarily unavailable" });
     }
     const reply = result?.choices?.[0]?.message?.content;
