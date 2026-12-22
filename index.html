@@ -415,6 +415,20 @@ $("bClose").onclick = () => { $("bBox").hidden = true; clearInterval(ticker); so
 <script>
 (() => {
 const API = "https://nurs-danat-kg-1.onrender.com", QR = "https://qr.finik.kg/0fd208b5-4287-450f-b549-5631367dcf77?type=t", KEY = "nursManual";
+// Пакеттин баасы -> ошол суммага бекитилген Finik шилтемеси. Шилтемени ушул жерге кошуңуз, мисалы: 73: "https://qr.finik.kg/...".
+const PACK_LINKS = {
+  49: "https://qr.finik.kg/0fd208b5-4287-450f-b549-5631367dcf77?type=t",
+  28: "https://qr.finik.kg/0fd208b5-4287-450f-b549-5631367dcf77?type=t",
+  525: "https://qr.finik.kg/0fd208b5-4287-450f-b549-5631367dcf77?type=t",
+  35: "https://qr.finik.kg/0fd208b5-4287-450f-b549-5631367dcf77?type=t",
+  146: "https://qr.finik.kg/0fd208b5-4287-450f-b549-5631367dcf77?type=t",
+  1458: "https://qr.finik.kg/0fd208b5-4287-450f-b549-5631367dcf77?type=t",
+  3693: "https://qr.finik.kg/0fd208b5-4287-450f-b549-5631367dcf77?type=t",
+  364: "https://qr.finik.kg/0fd208b5-4287-450f-b549-5631367dcf77?type=t",
+  729: "https://qr.finik.kg/0fd208b5-4287-450f-b549-5631367dcf77?type=t",
+  73: "https://qr.finik.kg/0fd208b5-4287-450f-b549-5631367dcf77?type=t",
+  224: "https://qr.finik.kg/0fd208b5-4287-450f-b549-5631367dcf77?type=t"
+};
 document.head.insertAdjacentHTML("beforeend", `<style>
 #pBox{position:fixed;inset:0;z-index:110;overflow:auto;background:var(--bg);color:var(--ink);padding:14px}
 #pBox[hidden],#pBox [hidden]{display:none}#pBox>*{max-width:560px;margin:0 auto 12px}
@@ -424,7 +438,7 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 </style>`);
 document.body.insertAdjacentHTML("beforeend", `<button id="pAdmin">Чектер (админ)</button><div id="pBox" hidden>
 <div><button id="pClose">Жабуу</button></div>
-<div id="pPay"><b id="pInfo"></b><p>1. Баасын так жазып төлөңүз.<br><a href="${QR}" target="_blank" rel="noopener">Finik менен төлөө</a></p><p>2. Чектин сүрөтүн тандаңыз.<br><input id="pFile" type="file" accept="image/*"></p><button id="pSend">Чекти жиберүү</button></div>
+<div id="pPay"><b id="pInfo"></b><p id="pHint">1. Баасын так жазып төлөңүз.</p><p><a id="pPayLink" href="${QR}" target="_blank" rel="noopener">Finik менен төлөө</a></p><p>2. Чектин сүрөтүн тандаңыз.<br><input id="pFile" type="file" accept="image/*"></p><button id="pSend">Чекти жиберүү</button></div>
 <h2 id="pStatus" role="status"></h2><div id="pWa" hidden><a target="_blank" rel="noopener">WhatsApp'ка жазуу</a></div><div id="pList"></div></div>`);
 const $ = id => document.getElementById(id);
 let token = "", order, timer;
@@ -457,6 +471,9 @@ document.addEventListener("click", e => {
   e.preventDefault(); e.stopImmediatePropagation();
   const saved = store(); if (saved) return wait(saved);
   order = { playerId: $("playerId").value.trim(), nickname: $("nickname").value, pack: $("selectedPackage").innerText.trim() };
+  const prices = [...order.pack.matchAll(/([\d][\d\s\u00a0]*)\s*сом/gi)], amount = prices.length ? Number(prices[prices.length - 1][1].replace(/\D/g, "")) : 0;
+  const link = PACK_LINKS[amount]; $("pPayLink").hidden = !link; if (link) $("pPayLink").href = link;
+  $("pHint").textContent = link ? `1. Так ${amount} сом төлөңүз:` : "1. Бул пакетке төлөм шилтемеси азырынча жок. WhatsApp'ка жазыңыз (+996 227 040 830), төлөмдүн жолун айтабыз, андан кийин чекти жиберүү.";
   show("pay"); $("pInfo").textContent = `${order.pack} · ID ${order.playerId} · ${order.nickname}`;
 }, true);
 $("pSend").onclick = async () => {
@@ -595,6 +612,16 @@ new MutationObserver(swap).observe(document.body, { childList: true, subtree: tr
 <script>
 (() => {
 const API = "https://nurs-danat-kg-1.onrender.com", QR = "https://qr.finik.kg/0fd208b5-4287-450f-b549-5631367dcf77?type=t", KEY = "nursWallet", $ = id => document.getElementById(id);
+// Сумма -> Finik шилтемеси. Башка суммалардын шилтемесин ушул жерге кошуңуз, мисалы: 1000: "https://qr.finik.kg/...".
+// ЭСКЕРТҮҮ: Finik шилтемеси бир суммага бекитилген. Ар бир сумма үчүн өзүнчө шилтеме кошуңуз.
+const LINKS = {
+  100: "https://qr.finik.kg/0fd208b5-4287-450f-b549-5631367dcf77?type=t",
+  200: "https://qr.finik.kg/0fd208b5-4287-450f-b549-5631367dcf77?type=t",
+  500: "https://qr.finik.kg/0fd208b5-4287-450f-b549-5631367dcf77?type=t",
+  1000: "https://qr.finik.kg/0fd208b5-4287-450f-b549-5631367dcf77?type=t",
+  2000: "https://qr.finik.kg/0fd208b5-4287-450f-b549-5631367dcf77?type=t",
+  5000: "https://qr.finik.kg/0fd208b5-4287-450f-b549-5631367dcf77?type=t"
+};
 document.head.insertAdjacentHTML("beforeend", `<style>
 #wPill{position:fixed;top:12px;right:70px;z-index:45;min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid #b6f52b;background:#10204d;color:#fff;font:700 15px system-ui}
 #wBox{position:fixed;inset:0;z-index:120;overflow:auto;background:var(--bg);color:var(--ink);padding:16px}
@@ -605,7 +632,7 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 document.body.insertAdjacentHTML("beforeend", `<button id="wPill">💰 0 сом</button><div id="wBox" hidden>
 <div><button id="wClose">✕ Жабуу</button></div><h2 id="wTitle">Эмиян</h2>
 <div id="wAuth"><input id="wLogin" placeholder="Логин" autocomplete="username"><input id="wPass" type="password" placeholder="Пароль (кеминде 6)" autocomplete="current-password"><button id="wIn">Кирүү</button><button id="wReg">Регистрация</button></div>
-<div id="wTop" hidden><b id="wBal"></b><div id="wPre"></div><input id="wAmount" type="number" inputmode="numeric" min="10" placeholder="Канча сомго толуктайсыз?"><p>1. Так ушул сумманы төлөңүз:<br><a href="${QR}" target="_blank" rel="noopener">Finik менен төлөө</a></p><p>2. Чектин сүрөтү:<input id="wFile" type="file" accept="image/*"></p><button id="wSend">Чекти жиберүү</button><button id="wOut">Чыгуу</button><input id="wPromo" placeholder="Промокод"><button id="wPromoBtn">Промокодду колдонуу</button></div>
+<div id="wTop" hidden><b id="wBal"></b><div id="wPre"></div><input id="wAmount" readonly placeholder="Сумманы жогорудан тандаңыз"><p id="wHint">1. Так ушул сумманы төлөңүз:</p><p><a id="wPayLink" href="${QR}" target="_blank" rel="noopener">Finik менен төлөө</a></p><p>2. Чектин сүрөтү:<input id="wFile" type="file" accept="image/*"></p><button id="wSend">Чекти жиберүү</button><button id="wOut">Чыгуу</button><input id="wPromo" placeholder="Промокод"><button id="wPromoBtn">Промокодду колдонуу</button></div>
 <p id="wMsg" role="status"></p></div>`);
 let token = "", me = null, timer;
 try { token = localStorage.getItem(KEY) || ""; } catch {}
@@ -630,7 +657,9 @@ const auth = mode => api("/api/auth/" + mode, { login: $("wLogin").value, passwo
   token = d.token; me = { name: d.name, balance: d.balance }; try { localStorage.setItem(KEY, token); } catch {}
   $("wPass").value = ""; $("wMsg").textContent = ""; view();
 }, e => $("wMsg").textContent = e.message);
-$("wPre").append(...[100, 200, 500, 1000, 2000, 5000].map(n => { const b = document.createElement("button"); b.textContent = n + " сом"; b.onclick = () => { $("wAmount").value = n; }; return b; }));
+const upd = () => { const n = Math.round(Number($("wAmount").value)); $("wPayLink").hidden = !LINKS[n]; if (LINKS[n]) $("wPayLink").href = LINKS[n]; $("wHint").textContent = LINKS[n] ? `1. Так ${n} сом төлөңүз:` : "1. Адегенде сумманы баскычтан тандаңыз:"; };
+$("wAmount").addEventListener("input", upd);
+$("wPre").append(...Object.keys(LINKS).map(Number).map(n => { const b = document.createElement("button"); b.textContent = n + " сом"; b.onclick = () => { $("wAmount").value = n; upd(); window.open(LINKS[n], "_blank", "noopener"); }; return b; }));
 $("wPromoBtn").onclick = () => api("/api/promo", { code: $("wPromo").value }).then(() => { $("wPromo").value = ""; $("wMsg").textContent = "✅ Промокод кабыл алынды"; return refresh(); }, e => $("wMsg").textContent = e.message);
 $("wIn").onclick = () => auth("login"); $("wReg").onclick = () => auth("register");
 $("wOut").onclick = () => { token = ""; me = null; try { localStorage.removeItem(KEY); } catch {} view(); };
