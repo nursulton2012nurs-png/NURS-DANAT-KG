@@ -413,8 +413,8 @@ app.post("/api/topup", wAuth, rateLimit({ windowMs: 600000, limit: 6 }), async (
 app.get("/api/manual/:id", async (req, res, next) => {
   try {
     await manDb();
-    const o = pool ? (await pool.query("SELECT status FROM manual_orders WHERE id = $1", [req.params.id])).rows[0] : manMem.get(req.params.id);
-    res.json({ status: o?.status || "missing" });
+    const o = pool ? (await pool.query("SELECT status, data, created FROM manual_orders WHERE id = $1", [req.params.id])).rows[0] : manMem.get(req.params.id);
+    res.json({ status: o?.status || "missing", playerId: o?.data?.playerId, nickname: o?.data?.nickname, pack: o?.data?.pack, created: o?.created });
   } catch (e) { next(e); }
 });
 app.get("/api/admin/manual", adminOnly, async (_req, res, next) => {

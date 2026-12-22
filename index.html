@@ -468,7 +468,7 @@ $("pSend").onclick = async () => {
     const k = Math.min(1, 1200 / Math.max(img.width, img.height)), c = document.createElement("canvas");
     c.width = img.width * k; c.height = img.height * k; c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
     const { id } = await api("/api/manual", { ...order, receipt: c.toDataURL("image/jpeg", 0.75) });
-    const saved = { ...order, id }; store(saved); $("pFile").value = ""; wait(saved);
+    const saved = { ...order, id }; store(saved); window.nursAddOrder(id); $("pFile").value = ""; wait(saved);
   } catch (e) { $("pStatus").textContent = e.message; }
   $("pSend").disabled = false;
 };
@@ -485,11 +485,13 @@ async function admin() {
       return a;
     }));
     if (!items.length) $("pStatus").textContent = "Чек жок";
-  } catch (e) { token = ""; $("pStatus").textContent = e.message; }
+  } catch (e) { $("pStatus").textContent = /Unauthorized/.test(e.message) ? "❌ Админ токен туура эмес (Render → ADMIN_TOKEN менен бирдей болушу керек)" : e.message; token = ""; }
 }
 const credit = document.createElement("button"); credit.textContent = "💰 Баланс берүү"; credit.hidden = true; $("pBox").append(credit);
 credit.onclick = () => api("/api/admin/credit", { login: prompt("Колдонуучунун логини/почтасы"), amount: prompt("Канча сом?") }).then(() => alert("Даяр"), e => alert(e.message));
-$("pAdmin").onclick = () => { credit.hidden = false; token = token || (prompt("Админ токен") || "").trim(); if (token) admin(); };
+const refresh = document.createElement("button"); refresh.textContent = "🔄 Жаңыртуу"; refresh.hidden = true; $("pBox").append(refresh); refresh.onclick = () => admin();
+window.nursAddOrder = id => { try { const l = JSON.parse(localStorage.getItem("nursOrders") || "[]"); localStorage.setItem("nursOrders", JSON.stringify([id, ...l.filter(x => x !== id)].slice(0, 20))); } catch {} };
+$("pAdmin").onclick = () => { credit.hidden = false; refresh.hidden = false; token = token || (prompt("Админ токен") || "").trim(); if (token) admin(); };
 $("pClose").onclick = () => { clearInterval(timer); $("pBox").hidden = true; };
 })();
 </script>
@@ -514,7 +516,7 @@ html body #pBox.hack button,html body #pBox.hack article{background:#000;color:#
 </style>`);
 document.body.insertAdjacentHTML("afterbegin", `<button id="bLive" hidden></button>`);
 document.body.insertAdjacentHTML("beforeend", `<div id="snow" aria-hidden="true">${Array.from({ length: 35 }, () => `<i style="left:${Math.random() * 100}%;font-size:${8 + Math.random() * 14}px;animation-duration:${6 + Math.random() * 9}s;animation-delay:-${Math.random() * 12}s">❄</i>`).join("")}</div>
-<div id="mBox" hidden><button data-go="">✕ Жабуу</button><button data-go="order">💎 Донат</button><button data-go="aOpen">🛒 Акаунт сатуу</button><button data-go="bOpen">⚔️ Батл</button><button data-go="cOpen">🎙 Сүйлөшүү жана чат</button><button data-go="rev">⭐ Отзывдар</button><button data-go="pAdmin">🖥 Админ панел</button></div>
+<div id="mBox" hidden><button data-go="">✕ Жабуу</button><button data-go="order">💎 Донат</button><button data-go="oOpen">📦 Менин буйрутмаларым</button><button data-go="aOpen">🛒 Акаунт сатуу</button><button data-go="bOpen">⚔️ Батл</button><button data-go="cOpen">🎙 Сүйлөшүү жана чат</button><button data-go="rev">⭐ Отзывдар</button><button data-go="pAdmin">🖥 Админ панел</button></div>
 <div id="rBox" hidden><button id="rClose">✕ Жабуу</button><select id="rStars">${[5, 4, 3, 2, 1].map(n => `<option value="${n}">${"⭐".repeat(n)}</option>`).join("")}</select><textarea id="rText" maxlength="300" placeholder="Отзывыңыз"></textarea><button id="rSend">Жиберүү</button><p id="rMsg" role="alert"></p><div id="rList"></div></div>`);
 async function reviews() {
   $("rBox").hidden = false;
@@ -643,7 +645,7 @@ $("wSend").onclick = async () => {
     const k = Math.min(1, 1200 / Math.max(img.width, img.height)), c = document.createElement("canvas");
     c.width = img.width * k; c.height = img.height * k; c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
     const { id } = await api("/api/topup", { amount: $("wAmount").value, receipt: c.toDataURL("image/jpeg", 0.75) });
-    $("wFile").value = ""; $("wMsg").textContent = "⏳ Күтүңүз, админ чекти текшерип жатат"; clearInterval(timer);
+    window.nursAddOrder?.(id); $("wFile").value = ""; $("wMsg").textContent = "⏳ Күтүңүз, админ чекти текшерип жатат"; clearInterval(timer);
     timer = setInterval(async () => {
       try {
         const { status } = await api("/api/manual/" + id);
@@ -719,5 +721,76 @@ html body #bL0,html body #bL1{width:calc(100% - 12px);min-height:72px;margin:4px
 html body #bL1{background:linear-gradient(135deg,#1c7ed6,#4dabf7);box-shadow:0 0 28px #1c7ed699}
 html body #wPre{display:flex;flex-wrap:wrap;gap:4px}
 </style>
+<script>
+(() => {
+const API = "https://nurs-danat-kg-1.onrender.com", $ = id => document.getElementById(id);
+document.head.insertAdjacentHTML("beforeend", `<style>
+#oBox{position:fixed;inset:0;z-index:110;overflow:auto;background:var(--bg);color:var(--ink);padding:14px}
+#oBox[hidden]{display:none}#oBox>*{max-width:520px;margin:0 auto 12px}
+#oBox button{min-height:52px;padding:10px 18px;border-radius:18px;border:1px solid #ffffff55;background:linear-gradient(135deg,#8a5cff,#2f7bff);color:#fff;font:800 16px system-ui}
+.oCard{background:#fff;color:#111;border-radius:26px;overflow:hidden;box-shadow:0 14px 40px #0008}
+.oCard header{display:flex;justify-content:space-between;gap:10px;padding:18px;color:#fff;font:800 22px system-ui}
+.oCard header small{font:600 14px system-ui;display:block;opacity:.85}.oCard header span{background:#0003;border-radius:20px;padding:6px 12px;font:800 14px system-ui;align-self:flex-start}
+.oCard.ok header{background:linear-gradient(135deg,#4aa35a,#2f7143)}.oCard.no header{background:linear-gradient(135deg,#6b7280,#4b5160)}.oCard.wait header{background:linear-gradient(135deg,#f59f00,#e67700)}
+.oCard dl{margin:0;padding:6px 18px 16px}.oCard dl div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dotted #bbb}
+.oCard dt{color:#777}.oCard dd{margin:0;font-weight:800;text-align:right;overflow-wrap:anywhere}
+</style>`);
+document.body.insertAdjacentHTML("beforeend", `<button id="oOpen" hidden></button><div id="oBox" hidden><button id="oClose">← Артка</button><h2>Покупки</h2><div id="oList"></div></div>`);
+const T = { approved: ["ok", "Аткарылды", "Сатып алганыңыз үчүн рахмат!"], rejected: ["no", "Төлөнгөн жок", "Төлөм ырасталган жок"], waiting: ["wait", "Текшерилүүдө", "Админ чекти текшерип жатат"] };
+const row = (k, v) => { const d = document.createElement("div"), a = document.createElement("dt"), b = document.createElement("dd"); a.textContent = k; b.textContent = v || "—"; d.append(a, b); return d; };
+async function load() {
+  let ids = []; try { ids = JSON.parse(localStorage.getItem("nursOrders") || "[]"); } catch {}
+  $("oList").textContent = ids.length ? "Жүктөлүүдө…" : "Азырынча заказ жок.";
+  const cards = [];
+  for (const id of ids) {
+    try {
+      const o = await (await fetch(API + "/api/manual/" + id)).json(), t = T[o.status];
+      if (!t) continue;
+      const c = document.createElement("article"), hd = document.createElement("header"), l = document.createElement("div"), dl = document.createElement("dl");
+      l.textContent = t[1]; const sm = document.createElement("small"); sm.textContent = t[2]; l.append(sm);
+      const n = document.createElement("span"); n.textContent = "№" + id.slice(0, 5).toUpperCase(); hd.append(l, n);
+      dl.append(row("Пакет", o.pack), row("Алуучу", o.nickname), row("UID", o.playerId !== "-" ? o.playerId : ""), row("Төлөм", "Finik"), row("Дата", o.created ? new Date(o.created).toLocaleString("ru") : ""));
+      c.className = "oCard " + t[0]; c.append(hd, dl); cards.push(c);
+    } catch {}
+  }
+  if (ids.length) $("oList").replaceChildren(...cards);
+}
+$("oOpen").onclick = () => { $("oBox").hidden = false; load(); };
+$("oClose").onclick = () => { $("oBox").hidden = true; };
+})();
+</script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+document.head.insertAdjacentHTML("beforeend", `<style>
+#faq{max-width:760px;margin:28px auto;padding:0 14px}
+#faq h2{font:800 26px Unbounded,system-ui;margin:0 0 14px}
+#faq details{background:linear-gradient(160deg,#ffffff1c,#ffffff08);border:1px solid #ffffff26;border-radius:18px;margin-bottom:10px;padding:0 16px;box-shadow:0 8px 24px #0005}
+#faq summary{min-height:56px;display:flex;align-items:center;cursor:pointer;font-weight:800;font-size:17px;list-style:none}
+#faq summary::after{content:"＋";margin-left:auto;color:#b6f52b;font-size:22px}
+#faq details[open] summary::after{content:"－"}
+#faq p{margin:0 0 16px;color:var(--muted);line-height:1.5}
+</style>`);
+const items = [
+  ["Free Fire ID'мди кайдан табам?", "Оюнду ачып, профилиңизге кириңиз: ID аты жанында сандар менен жазылган."],
+  ["Кантип төлөйм?", "Пакет тандап, ID жазып, «Заказ түзүү» басыңыз. Finik QR менен төлөп, чектин сүрөтүн жөнөтөсүз. Же эмиянды алдын ала толуктап коюуга болот."],
+  ["Заказымдын абалын кайдан көрөм?", "☰ менюсундагы «Менин буйрутмаларым» бөлүмүндө: текшерилүүдө, аткарылды же төлөнгөн жок."],
+  ["Көйгөй чыкса кимге жазам?", "WhatsApp: +996 227 040 830. Заказдын номерин жана чекти жөнөтүңүз."],
+  ["ID туура эмес жазылса эмне болот?", "Алмаз жазылган ID'ге түшөт, ошондуктан төлөөдөн мурун ат-атыңыз (никнейм) туура чыкканын текшериңиз."]
+];
+const sec = document.createElement("section");
+sec.id = "faq"; sec.innerHTML = "<h2>Суроо-жооп</h2>";
+for (const [q, a] of items) {
+  const d = document.createElement("details"), s = document.createElement("summary"), p = document.createElement("p");
+  s.textContent = q; p.textContent = a; d.append(s, p); sec.append(d);
+}
+($("orderSection")?.parentNode || document.body).append(sec);
+const sel = $("selectedPackage");
+if (sel) new MutationObserver(() => {
+  const id = $("playerId");
+  if (id && !id.value && sel.innerText.trim()) { id.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => id.focus({ preventScroll: true }), 500); }
+}).observe(sel, { childList: true, characterData: true, subtree: true });
+})();
+</script>
 </body>
 </html>
