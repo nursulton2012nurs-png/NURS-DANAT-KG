@@ -345,6 +345,71 @@ app.post("/api/manual", manLimiter, async (req, res, next) => {
     res.json({ id });
   } catch (e) { next(e); }
 });
+// ===== Эмиян: логин-пароль, баланс, Finik менен толуктоо =====
+const walletKey = process.env.WALLET_SECRET || process.env.CALL_SECRET || crypto.randomBytes(32).toString("hex");
+const wSign = v => crypto.createHmac("sha256", walletKey).update(v).digest("base64url");
+const wToken = u => { const p = Buffer.from(JSON.stringify([u, Date.now() + 30 * 864e5])).toString("base64url"); return `${p}.${wSign(p)}`; };
+function wRead(req) {
+  const [p, sg] = (req.headers.authorization?.replace(/^Bearer\s+/i, "") || "").split(".");
+  if (!p || !sg || sg.length !== wSign(p).length || !crypto.timingSafeEqual(Buffer.from(sg), Buffer.from(wSign(p)))) return null;
+  const [u, exp] = JSON.parse(Buffer.from(p, "base64url"));
+  return exp > Date.now() ? u : null;
+}
+let wReady; const wMem = new Map();
+const wDb = () => pool && (wReady ||= pool.query("CREATE TABLE IF NOT EXISTS wallet_users (key text PRIMARY KEY, name text NOT NULL, salt text NOT NULL, hash text NOT NULL, balance integer NOT NULL DEFAULT 0)").then(() => pool.query("ALTER TABLE wallet_users ADD COLUMN IF NOT EXISTS promo boolean NOT NULL DEFAULT false")));
+const wGet = async k => { await wDb(); return pool ? (await pool.query("SELECT * FROM wallet_users WHERE key = $1", [k])).rows[0] : wMem.get(k); };
+const wScrypt = (pw, salt) => new Promise((ok, no) => crypto.scrypt(pw, salt, 32, (e, d) => e ? no(e) : ok(d)));
+const wLimiter = rateLimit({ windowMs: 60000, limit: 10, message: { error: "1 мүнөт күтүңүз" } });
+async function wAuth(req, res, next) {
+  try { const k = wRead(req); const u = k && await wGet(k); if (!u) return res.status(401).json({ error: "Кайра кириңиз" }); req.wallet = u; next(); } catch (e) { next(e); }
+}
+for (const mode of ["register", "login"]) app.post("/api/auth/" + mode, wLimiter, async (req, res, next) => {
+  try {
+    const name = String(req.body?.login || "").trim(), pw = String(req.body?.password || ""), key = name.toLowerCase();
+    if (!/^[\p{L}\p{N}_.@+-]{3,40}$/u.test(name) || pw.length < 6 || pw.length > 72) return res.status(400).json({ error: "Логин же почта 3–40 белги, пароль кеминде 6" });
+    let u = await wGet(key);
+    if (mode === "register") {
+      if (u) return res.status(409).json({ error: "Бул логин бош эмес" });
+      const salt = crypto.randomBytes(16).toString("hex");
+      u = { key, name, salt, hash: (await wScrypt(pw, salt)).toString("hex"), balance: 0 };
+      if (pool) await pool.query("INSERT INTO wallet_users (key, name, salt, hash) VALUES ($1, $2, $3, $4)", [key, name, u.salt, u.hash]); else wMem.set(key, u);
+    } else if (!u || !crypto.timingSafeEqual(await wScrypt(pw, u.salt), Buffer.from(u.hash, "hex"))) return res.status(401).json({ error: "Логин же пароль туура эмес" });
+    res.json({ token: wToken(u.key), name: u.name, balance: u.balance });
+  } catch (e) { next(e); }
+});
+app.post("/api/admin/credit", adminOnly, async (req, res, next) => {
+  try {
+    const key = String(req.body?.login || "").trim().toLowerCase(), amount = Math.round(Number(req.body?.amount));
+    if (!(Math.abs(amount) <= 1e7) || !amount) return res.status(400).json({ error: "Сумма туура эмес" });
+    const u = await wGet(key);
+    if (!u) return res.status(404).json({ error: "Мындай колдонуучу жок (адегенде катталсын)" });
+    if (pool) await pool.query("UPDATE wallet_users SET balance = balance + $2 WHERE key = $1", [key, amount]); else u.balance += amount;
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+// Промокод Render'деги PROMO_CODE жана PROMO_AMOUNT аркылуу коюлат (коддо жазылбайт)
+app.post("/api/promo", wAuth, rateLimit({ windowMs: 600000, limit: 5 }), async (req, res, next) => {
+  try {
+    const code = String(req.body?.code || "").trim(), amount = Math.round(Number(process.env.PROMO_AMOUNT));
+    const a = crypto.createHash("sha256").update(code).digest(), b = crypto.createHash("sha256").update(process.env.PROMO_CODE || "\u0000").digest();
+    if (!process.env.PROMO_CODE || !(amount > 0) || !crypto.timingSafeEqual(a, b)) return res.status(400).json({ error: "Промокод туура эмес" });
+    const u = req.wallet;
+    if (pool) { const r = await pool.query("UPDATE wallet_users SET balance = balance + $2, promo = true WHERE key = $1 AND NOT promo RETURNING balance", [u.key, amount]); if (!r.rows[0]) return res.status(409).json({ error: "Промокод колдонулган" }); }
+    else { if (u.promo) return res.status(409).json({ error: "Промокод колдонулган" }); u.promo = true; u.balance += amount; }
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+app.get("/api/me", wAuth, (req, res) => res.json({ name: req.wallet.name, balance: req.wallet.balance }));
+app.post("/api/topup", wAuth, rateLimit({ windowMs: 600000, limit: 6 }), async (req, res, next) => {
+  try {
+    const amount = Math.round(Number(req.body?.amount)), receipt = req.body?.receipt;
+    if (!(amount >= 10 && amount <= 100000) || typeof receipt !== "string" || receipt.length > 700000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(receipt)) return res.status(400).json({ error: "Сумманы жана чектин сүрөтүн текшериңиз" });
+    const id = crypto.randomUUID(), data = { type: "topup", user: req.wallet.key, amount, playerId: "-", nickname: req.wallet.name, pack: `💰 Толуктоо ${amount} сом`, receipt };
+    await manDb();
+    if (pool) await pool.query("INSERT INTO manual_orders (id, data) VALUES ($1, $2)", [id, data]); else manMem.set(id, { id, data, status: "waiting" });
+    res.json({ id });
+  } catch (e) { next(e); }
+});
 app.get("/api/manual/:id", async (req, res, next) => {
   try {
     await manDb();
@@ -362,9 +427,14 @@ app.get("/api/admin/manual", adminOnly, async (_req, res, next) => {
 app.post("/api/admin/manual/:id", adminOnly, async (req, res, next) => {
   try {
     const status = req.body?.status === "approved" ? "approved" : "rejected";
-    await manDb();
-    if (pool) await pool.query("UPDATE manual_orders SET status = $2 WHERE id = $1", [req.params.id, status]);
-    else if (manMem.has(req.params.id)) manMem.get(req.params.id).status = status;
+    await manDb(); await wDb();
+    let done;
+    if (pool) done = (await pool.query("UPDATE manual_orders SET status = $2 WHERE id = $1 AND status = 'waiting' RETURNING data", [req.params.id, status])).rows[0]?.data;
+    else { const o = manMem.get(req.params.id); if (o?.status === "waiting") { o.status = status; done = o.data; } }
+    if (done?.type === "topup" && status === "approved") {
+      if (pool) await pool.query("UPDATE wallet_users SET balance = balance + $2 WHERE key = $1", [done.user, done.amount]);
+      else if (wMem.has(done.user)) wMem.get(done.user).balance += done.amount;
+    }
     res.json({ ok: true });
   } catch (e) { next(e); }
 });
@@ -656,7 +726,7 @@ const MAX = 6;
 function attachBattle(io, ice) {
   const users = new Map(); // id -> {name, open}
   let b = null, timer;
-  const state = () => ({ open: [...users].filter(([, u]) => u.open).map(([id, u]) => ({ id, name: u.name })), battle: b && { ids: b.ids, names: b.names, likes: b.likes, left: b.end - Date.now() } });
+  const state = () => ({ open: [...users].filter(([, u]) => u.open).map(([id, u]) => ({ id, name: u.name })), viewers: users.size, battle: b && { ids: b.ids, names: b.names, likes: b.likes, left: b.end - Date.now() } });
   app.locals.battle = state;
   const publish = () => io.emit("state", state());
   function finish(winner) {
@@ -670,7 +740,7 @@ function attachBattle(io, ice) {
     if (users.size >= 14) return s.disconnect(true);
     const u = { name: "", open: false, asks: new Set(), last: 0 };
     users.set(s.id, u);
-    s.emit("ice", ice()); s.emit("state", state());
+    s.emit("ice", ice()); publish();
     if (b) for (const f of b.ready) io.to(f).emit("peer", s.id);
     const named = n => (u.name = String(n || "").trim().slice(0, 20)).length >= 2;
     s.on("open", n => { if (!b?.ids.includes(s.id) && named(n)) { u.open = true; publish(); } });
