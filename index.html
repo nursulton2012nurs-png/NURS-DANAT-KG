@@ -1,28 +1,363 @@
-<!doctype html><html lang="ky"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NURS MARKET</title>
+<!doctype html>
+<html lang="ky">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10111a">
+<title>NURS MARKET — оюн маркетплейси жана коомчулук</title>
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:radial-gradient(circle at 50% -200px,#2b2160,#0c0b14 600px) #0c0b14;background-repeat:no-repeat;color:#f4f3ff;min-height:100vh}
-header,main{max-width:1100px;margin:auto;padding:16px}header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
-h1{margin:0;font-size:24px}h1 b{color:#8b6cff}h2{font-size:clamp(26px,6vw,42px);margin:16px 0}
-input,select,textarea,button{font:inherit;padding:11px 14px;border-radius:12px;border:1px solid #322e4d;background:#17152480;color:inherit;max-width:100%}
-select option{background:#171524}button{background:linear-gradient(135deg,#8b6cff,#5b8cff);border:0;font-weight:600;cursor:pointer}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}#q{flex:1;min-width:200px}
-#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
-.card{background:#181627;border:1px solid #2a2743;border-radius:18px;padding:16px;overflow-wrap:anywhere}.card:hover{border-color:#8b6cff}.card>b{display:block;font-size:22px;margin-bottom:10px}.card button{margin:4px 4px 0 0}
-details{margin:10px 0;background:#141222;border-radius:14px;padding:12px}
-dialog{width:min(480px,94vw);background:#141222;color:inherit;border:1px solid #322e4d;border-radius:18px}
-#msgs{height:50vh;overflow-y:auto;display:flex;flex-direction:column}#msgs p{background:#252238;border-radius:14px;padding:8px 12px;margin:4px 0;align-self:flex-start;max-width:85%;overflow-wrap:anywhere}#msgs p.me{align-self:flex-end;background:#5a45c9}
-[hidden]{display:none!important}
+:root{--bg:#f4f5fa;--paper:#fff;--ink:#171824;--muted:#85899a;--line:#e9eaf1;--purple:#7055f4;--purple2:#8c76ff;--dark:#171522;--green:#22b879;--shadow:0 14px 40px rgba(25,22,55,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}button,input{font:inherit}button{cursor:pointer}.top{background:#14131d;color:#c9c6d6;font-size:12px}.topin,.navin,.wrap,.footin{max-width:1220px;margin:auto;padding-left:22px;padding-right:22px}.topin{height:36px;display:flex;justify-content:space-between;align-items:center}.top a{color:#d9d0ff;text-decoration:none}.nav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}.navin{height:72px;display:flex;align-items:center;gap:24px}.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-size:20px;font-weight:950;letter-spacing:-.7px;white-space:nowrap}.logo{height:36px;width:36px;border-radius:12px;background:linear-gradient(140deg,#6c50ed,#a38fff);color:white;display:grid;place-items:center;box-shadow:0 6px 14px #7055f444}.search{height:43px;display:flex;align-items:center;gap:10px;background:#f5f5fa;border:1px solid #eeeef4;border-radius:12px;padding:0 13px;flex:1}.search input{border:0;outline:0;background:transparent;width:100%}.search b{font-size:19px;color:#9295a4}.actions{display:flex;gap:9px;align-items:center}.btn{border:0;border-radius:11px;padding:11px 15px;font-weight:800}.primary{background:var(--purple);color:#fff;box-shadow:0 6px 16px #7055f433}.soft{background:#f0edff;color:#654be8}.iconbtn{width:41px;height:41px;border:1px solid var(--line);background:white;border-radius:11px;font-size:18px}.navlinks{background:#fff;border-bottom:1px solid var(--line)}.navlinks>div{max-width:1220px;margin:auto;padding:0 22px;display:flex;gap:26px;overflow:auto}.navlinks a{padding:13px 0;text-decoration:none;color:#686d7c;font-size:13px;font-weight:750;white-space:nowrap}.navlinks a:hover,.navlinks a.active{color:var(--purple)}.wrap{padding-top:24px;padding-bottom:55px}.hero{min-height:220px;border-radius:23px;padding:36px 40px;color:white;position:relative;overflow:hidden;background:radial-gradient(circle at 80% 20%,#a994ff88,transparent 27%),linear-gradient(115deg,#211944,#4c35a0 58%,#846cf1);display:flex;align-items:center;justify-content:space-between}.hero:before,.hero:after{content:"";position:absolute;border:1px solid #ffffff22;border-radius:50%;width:270px;height:270px;right:80px;top:-130px;box-shadow:0 0 0 35px #ffffff09,0 0 0 70px #ffffff08}.hero:after{width:110px;height:110px;right:160px;top:70px}.heroText{position:relative;z-index:1;max-width:620px}.eyebrow{font-size:11px;font-weight:900;letter-spacing:1.7px;color:#d8d0ff}.hero h1{font-size:35px;line-height:1.12;letter-spacing:-1px;margin:10px 0}.hero p{color:#e1dcff;margin:0 0 18px}.heroArt{font-size:88px;margin-right:75px;z-index:1;filter:drop-shadow(0 15px 18px #160d3d88)}.stats{display:flex;gap:22px;margin-top:18px;color:#e5e0ff;font-size:11px}.stats b{font-size:14px;color:white;margin-right:4px}.head{display:flex;align-items:end;justify-content:space-between;margin:30px 0 14px}.head h2{font-size:21px;letter-spacing:-.5px;margin:0}.head p{margin:4px 0 0;color:var(--muted);font-size:12px}.more{color:var(--purple);text-decoration:none;font-weight:800;font-size:12px}.cats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}.cat{background:#fff;border:1px solid var(--line);border-radius:15px;text-align:center;padding:16px 8px;cursor:pointer;transition:.2s}.cat:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:#d9d0ff}.cat i{display:block;font-style:normal;font-size:27px;margin-bottom:7px}.cat b{font-size:12px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.chip{border:1px solid var(--line);background:white;border-radius:10px;padding:9px 13px;color:#676b7b;font-size:12px;font-weight:800}.chip.active{background:#f0edff;color:#654be8;border-color:#dcd4ff}.products{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.product{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:.2s}.product:hover{transform:translateY(-3px);box-shadow:var(--shadow)}.thumb{height:137px;display:grid;place-items:center;font-size:54px;color:white;background:linear-gradient(135deg,#24213f,#6554bd);position:relative}.thumb.blue{background:linear-gradient(135deg,#143e63,#3994bd)}.thumb.pink{background:linear-gradient(135deg,#47294f,#b46a9b)}.thumb.gold{background:linear-gradient(135deg,#50361e,#c58b43)}.tag{position:absolute;top:10px;left:10px;background:white;color:#6148d8;padding:5px 8px;border-radius:7px;font-size:9px;font-weight:900}.heart{position:absolute;right:10px;top:9px;border:0;background:#ffffff30;color:white;border-radius:8px;width:30px;height:30px}.pbody{padding:12px}.ptitle{font-weight:800;font-size:12px;min-height:36px}.seller{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:10px;margin:8px 0}.avatar{width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:#eeeaff;color:#6b52e9;font-weight:900}.verified{color:var(--green)}.rating{margin-left:auto;color:#d59620}.buyrow{display:flex;align-items:center;justify-content:space-between;margin-top:10px}.price{font-size:17px;font-weight:950}.price small{font-size:10px;color:var(--muted)}.buy{border:0;border-radius:9px;background:#f0edff;color:#6248e8;padding:8px 11px;font-size:10px;font-weight:900}
+.community{margin-top:34px;background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}.communityTop{padding:23px 25px;background:linear-gradient(110deg,#201943,#5943b2);color:white;display:flex;justify-content:space-between;align-items:center;gap:15px}.communityTop h2{margin:0;font-size:22px}.communityTop p{margin:5px 0 0;color:#dcd5ff;font-size:12px}.onlinePill{background:#ffffff1e;border:1px solid #ffffff30;border-radius:30px;padding:8px 12px;font-size:11px;white-space:nowrap}.onlinePill i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#43e6a2;margin-right:6px}.chatLayout{display:grid;grid-template-columns:300px 1fr;min-height:440px}.side{border-right:1px solid var(--line);padding:18px}.nickbox{background:#f7f6fc;border:1px solid #ece9fa;border-radius:14px;padding:14px}.nickbox label{font-size:11px;font-weight:900;color:#666b7a}.nickrow{display:flex;gap:7px;margin-top:8px}.nickrow input{min-width:0;width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;outline:none}.nickrow button{border:0;background:var(--purple);color:white;border-radius:9px;padding:0 12px;font-weight:900}.nickhint{font-size:10px;color:var(--muted);margin-top:7px}.sideTitle{font-size:11px;font-weight:900;color:#8b8e9c;letter-spacing:.8px;margin:20px 0 10px}.room{display:flex;align-items:center;gap:10px;padding:11px 9px;border-radius:11px;cursor:pointer}.room.active,.room:hover{background:#f3f0ff}.roomIcon{width:37px;height:37px;border-radius:12px;background:#eeeaff;display:grid;place-items:center;font-size:18px}.room b{font-size:12px;display:block}.room small{color:var(--muted);font-size:10px}.room .count{margin-left:auto;background:#7055f4;color:white;border-radius:20px;padding:2px 7px;font-size:9px}.chatMain{display:flex;flex-direction:column;min-width:0}.chatHead{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.chatHead b{font-size:14px}.chatHead small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.callBtns{display:flex;gap:7px}.callBtn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 11px;font-size:11px;font-weight:850;color:#4e5260}.callBtn.video{background:#f0edff;color:#654be8;border-color:#e3dcff}.messages{padding:20px;display:flex;flex-direction:column;gap:13px;min-height:250px;max-height:310px;overflow:auto;background:linear-gradient(#fff,#fcfbff)}.msg{max-width:78%;display:flex;gap:8px;align-items:flex-end}.msg.mine{align-self:flex-end;flex-direction:row-reverse}.bubble{background:#f1f1f7;border-radius:13px 13px 13px 4px;padding:10px 12px;font-size:12px;color:#393b49}.mine .bubble{background:#7055f4;color:white;border-radius:13px 13px 4px 13px}.msgName{font-size:9px;font-weight:900;color:#7865d8;margin-bottom:3px}.mine .msgName{color:#e5ddff}.time{font-size:8px;color:#9a9dab;margin-top:4px;text-align:right}.mine .time{color:#e4dcff}.composer{padding:13px 16px;border-top:1px solid var(--line);display:flex;gap:8px}.composer input{flex:1;min-width:0;border:1px solid var(--line);border-radius:11px;padding:12px;outline:none}.composer button{border:0;border-radius:11px;background:var(--purple);color:white;padding:0 17px;font-weight:900}.notice{font-size:10px;color:#999cac;padding:0 17px 13px}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}.feature{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;gap:11px;align-items:center}.feature i{font-style:normal;font-size:24px}.feature b{display:block;font-size:12px}.feature small{color:var(--muted);font-size:10px}.footer{background:#14131d;color:#aaa7b7;padding:28px 0}.footin{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:11px}.footin b{color:white;font-size:16px}.toast{position:fixed;z-index:20;bottom:20px;left:50%;transform:translate(-50%,20px);background:#191724;color:white;padding:12px 17px;border-radius:12px;opacity:0;transition:.2s;max-width:90%;text-align:center;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}.modal{position:fixed;inset:0;background:#100e1dcc;display:none;place-items:center;z-index:15;padding:18px}.modal.open{display:grid}.modalbox{background:#fff;border-radius:20px;max-width:520px;width:100%;overflow:hidden;box-shadow:0 25px 80px #0005}.modalhead{background:#211b3c;color:white;padding:17px 20px;display:flex;justify-content:space-between;align-items:center}.modalhead button{border:0;background:#ffffff22;color:white;border-radius:8px;padding:6px 10px}.callstage{background:radial-gradient(circle at center,#39305e,#14131d);height:280px;display:grid;place-items:center;color:white;text-align:center}.callstage .bigavatar{width:82px;height:82px;border-radius:50%;background:#8b76ff;display:grid;place-items:center;font-size:32px;margin:0 auto 12px}.callstage small{color:#c7c1dd}.callfoot{padding:16px;display:flex;justify-content:center;gap:12px}.roundcall{width:48px;height:48px;border:0;border-radius:50%;background:#eeeaff;font-size:19px}.roundcall.end{background:#ef4560;color:white}
+@media(max-width:850px){.navin{gap:12px}.cats{grid-template-columns:repeat(3,1fr)}.products{grid-template-columns:repeat(2,1fr)}.heroArt{margin-right:12px}.chatLayout{grid-template-columns:245px 1fr}.features{grid-template-columns:1fr}.navlinks>div{gap:19px}}
+@media(max-width:600px){.topin,.navin,.navlinks>div,.wrap,.footin{padding-left:14px;padding-right:14px}.topin span:last-child{display:none}.navin{height:auto;min-height:64px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}.brand{font-size:17px}.search{order:3;flex-basis:100%;height:39px}.actions .login,.actions .sell{display:none}.wrap{padding-top:15px}.hero{padding:25px 21px;min-height:195px}.hero h1{font-size:27px}.hero p{font-size:12px;max-width:270px}.heroArt{position:absolute;right:0;bottom:18px;font-size:52px;opacity:.6}.stats{gap:11px}.cats{gap:8px}.cat{padding:13px 5px}.cat i{font-size:23px}.cat b{font-size:10px}.head h2{font-size:18px}.products{gap:9px}.thumb{height:112px;font-size:42px}.pbody{padding:9px}.ptitle{font-size:11px}.price{font-size:15px}.community{border-radius:17px}.communityTop{padding:18px}.communityTop h2{font-size:18px}.onlinePill{font-size:9px}.chatLayout{display:flex;flex-direction:column}.side{border-right:0;border-bottom:1px solid var(--line);padding:12px}.sideTitle{margin:12px 0 7px}.roomlist{display:flex;overflow:auto;gap:5px}.room{min-width:125px;padding:8px}.roomIcon{width:31px;height:31px}.room .count{display:none}.chatHead{padding:12px}.callBtn{font-size:10px;padding:8px}.messages{min-height:220px;max-height:270px;padding:14px}.composer{padding:10px}.composer button{padding:0 13px}.notice{line-height:1.4}.features{gap:8px}.feature{padding:13px}}
+
+.navUnread{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;margin-left:2px;border-radius:20px;background:#ed4564;color:white;font-size:9px;font-weight:900;vertical-align:top}
+.inboxPanel{margin-top:24px;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.inboxTitle{padding:20px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line)}
+.inboxTitle h2{font-size:20px;margin:5px 0 3px}.inboxTitle p{margin:0;color:var(--muted);font-size:11px}
+.inboxBody{padding:14px 18px}.inboxList{display:flex;flex-direction:column;gap:8px}
+.inboxItem{display:flex;align-items:center;gap:11px;padding:12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.inboxItem:hover{background:#faf9ff;border-color:#dcd4ff}.inboxAvatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#eeeaff;color:#674de8;font-weight:900}
+.inboxText{min-width:0;flex:1}.inboxText b{display:block;font-size:12px}.inboxText small{display:block;color:var(--muted);font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.unreadDot{width:9px;height:9px;background:#7055f4;border-radius:50%}.emptyInbox{padding:18px;text-align:center;color:#999cac;font-size:11px}
+.inboxHint,.privateNote{font-size:10px;color:#999cac;margin-top:12px;line-height:1.5}
+.privateBox{background:#fff;border-radius:20px;max-width:540px;width:100%;overflow:hidden;box-shadow:0 25px 80px #0005}
+.modalhead small{display:block;color:#d4caff;font-size:10px;margin-top:3px}
+.privateMessages{height:330px;overflow:auto;padding:16px;background:#fcfbff;display:flex;flex-direction:column;gap:10px}
+.privateBubble{max-width:82%;padding:10px 12px;border-radius:13px;background:#f0eff6;font-size:12px;align-self:flex-start;overflow-wrap:anywhere}
+.privateBubble.mine{align-self:flex-end;background:#7055f4;color:white}
+.privateBubble b{display:block;font-size:9px;margin-bottom:4px;color:#765fe0}.privateBubble.mine b{color:#e8e1ff}
+.privateComposer{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.privateComposer input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px;outline:none}
+.privateComposer button{border:0;border-radius:10px;background:var(--purple);color:white;padding:0 14px;font-weight:900}
+.privateNote{padding:0 14px 12px;margin:0}
+@media(max-width:600px){.inboxTitle{align-items:flex-start;flex-direction:column;padding:16px}.inboxTitle h2{font-size:18px}.inboxBody{padding:10px}.privateMessages{height:300px}}
 </style>
-<header><h1>◆ NURS <b>MARKET</b></h1><div class="row" id="who"></div></header>
-<main><h2>Оюн товарларынын базары</h2><nav class="row" id="tabs" hidden><button id="home">Базар</button><button id="myorders">Заказдар</button><button id="mychats">Чаттар</button></nav>
-<details id="auth"><summary>Кирүү / Катталуу</summary><form id="af" class="row">
-<input name="name" placeholder="Аты (катталуу үчүн)"><input name="email" type="email" placeholder="Email" required><input name="password" type="password" placeholder="Пароль (8+)" required>
-<select name="role"><option value="buyer">Сатып алуучу</option><option value="seller">Сатуучу</option></select>
-<button value="login">Кирүү</button><button value="register">Катталуу</button></form></details>
-<details id="add"><summary>Товар кошуу / өзгөртүү</summary><form id="pf" class="row">
-<input name="title" placeholder="Аталышы" required><select name="category" id="pc"></select><input name="price" type="number" min="1" placeholder="Баасы (сом)" required>
-<textarea name="description" placeholder="Сүрөттөмө" required></textarea><button>Сактоо</button></form></details>
-<div class="row"><input id="q" placeholder="Издөө…"><select id="cat"><option value="">Бардык категория</option></select>
-<select id="sort"><option value="">Жаңылары</option><option value="cheap">Арзаны</option><option value="expensive">Кымбаты</option></select>
-<select id="view"><option value="">Базар</option></select></div>
-<p id="msg" role="status"></p><div id="list"></div></main><dialog id="chat"><div class="row"><b id="ct"></b><button id="close">✕</button></div><div id="msgs"></div><form id="cf" class="row"><input name="body_" placeholder="Билдирүү…" maxlength="1000" required autocomplete="off"><button>Жөнөтүү</button></form></dialog><script src="app.js"></script></html>
+</head>
+<body>
+<div class="top"><div class="topin"><span>🎮 Оюн товарлары жана оюнчулар коомчулугу</span><span>Коопсуз соода · <a href="#community">NURS коомчулугу</a> · Колдоо</span></div></div>
+<header class="nav"><div class="navin">
+<a class="brand" href="#"><span class="logo">N</span>NURS MARKET</a>
+<label class="search"><b>⌕</b><input id="search" placeholder="Оюнду же товарды издөө..."></label>
+<div class="actions"><button class="iconbtn" onclick="toast('Избранное бөлүмү кийинки этапта кошулат')">♡</button><button class="btn soft login" onclick="toast('Толук аккаунт системасы backend менен кошулат')">Кирүү</button><button class="btn primary sell" onclick="toast('Товар сатуу үчүн профиль керек')">＋ Сатуу</button></div>
+</div></header>
+<nav class="navlinks"><div><a class="active" href="#">Башкы бет</a><a href="#games">Категориялар</a><a href="#products">Товарлар</a><a href="#community">Чат жана чалуулар</a><a href="#help">Жардам</a></div></nav>
+<main class="wrap">
+<section class="hero"><div class="heroText"><div class="eyebrow">NURS MARKET · PLAY · TRADE · CONNECT</div><h1>Оюн дүйнөсүңө керектүүнүн баары</h1><p>Оюн аккаунттарын, санариптик товарларды тап. Сатуучулар менен байланыш.</p><button class="btn" style="background:#fff;color:#563fc4" onclick="document.querySelector('#products').scrollIntoView({behavior:'smooth'})">Товарларды көрүү&nbsp; →</button><div class="stats"><span><b>24/7</b> коомчулук</span><span><b>Ыңгайлуу</b> соода</span><span><b>Бир жерде</b> баары</span></div></div><div class="heroArt">🎮</div></section>
+<div class="head" id="games"><div><h2>Категориялар</h2><p>Керектүү оюнду танда</p></div><a class="more" href="#products">Баарын көрүү →</a></div>
+<section class="cats"><div class="cat" data-cat="Free Fire"><i>🔥</i><b>Free Fire</b></div><div class="cat" data-cat="PUBG"><i>🎯</i><b>PUBG Mobile</b></div><div class="cat" data-cat="Steam"><i>🖥️</i><b>Steam</b></div><div class="cat" data-cat="Roblox"><i>🧱</i><b>Roblox</b></div><div class="cat" data-cat="Аккаунт"><i>👤</i><b>Аккаунттар</b></div><div class="cat" data-cat="Валюта"><i>💎</i><b>Оюн валютасы</b></div></section>
+<div class="head" id="products"><div><h2>Популярдуу товарлар</h2><p>Демо карточкалар — чыныгы товарлар backend кошулганда чыгат</p></div><a class="more" href="#products">Баарын көрүү →</a></div>
+<div class="chips"><button class="chip active" data-filter="all">Баары</button><button class="chip" data-filter="Free Fire">Free Fire</button><button class="chip" data-filter="PUBG">PUBG</button><button class="chip" data-filter="Steam">Steam</button></div>
+<section class="products" id="grid">
+<article class="product" data-cat="Free Fire" data-name="Free Fire аккаунт 75 деңгээл"><div class="thumb"><span class="tag">ТОП СУНУШ</span><button class="heart" onclick="fav(this)">♡</button>🔥</div><div class="pbody"><div class="ptitle">Free Fire аккаунт · 75 деңгээл</div><div class="seller"><span class="avatar">N</span> nurs_store <span class="verified">✓</span><span class="rating">★ 4.9</span></div><div class="buyrow"><div class="price">2 500 <small>сом</small></div><button class="buy" onclick="openSellerChat('nurs_store','Free Fire аккаунт · 75 деңгээл')">Сатуучуга жазуу</button></div></div></article>
+<article class="product" data-cat="PUBG" data-name="PUBG Mobile аккаунт"><div class="thumb blue"><span class="tag">ЖАҢЫ</span><button class="heart" onclick="fav(this)">♡</button>🎯</div><div class="pbody"><div class="ptitle">PUBG Mobile аккаунт · даяр профиль</div><div class="seller"><span class="avatar">P</span> pro_market <span class="verified">✓</span><span class="rating">★ 5.0</span></div><div class="buyrow"><div class="price">1 800 <small>сом</small></div><button class="buy" onclick="openSellerChat('pro_market','PUBG Mobile аккаунт · даяр профиль')">Сатуучуга жазуу</button></div></div></article>
+<article class="product" data-cat="Steam" data-name="Steam аккаунт оюндар"><div class="thumb pink"><button class="heart" onclick="fav(this)">♡</button>🕹️</div><div class="pbody"><div class="ptitle">Steam аккаунт · оюндар топтому</div><div class="seller"><span class="avatar">S</span> steam_kg <span class="verified">✓</span><span class="rating">★ 4.8</span></div><div class="buyrow"><div class="price">950 <small>сом</small></div><button class="buy" onclick="openSellerChat('steam_kg','Steam аккаунт · оюндар топтому')">Сатуучуга жазуу</button></div></div></article>
+<article class="product" data-cat="Free Fire" data-name="Free Fire алмаздары"><div class="thumb gold"><span class="tag">ПОПУЛЯРДУУ</span><button class="heart" onclick="fav(this)">♡</button>💎</div><div class="pbody"><div class="ptitle">Free Fire алмаздары · топтом</div><div class="seller"><span class="avatar">D</span> diamond_shop <span class="verified">✓</span><span class="rating">★ 4.9</span></div><div class="buyrow"><div class="price">350 <small>сомдон</small></div><button class="buy" onclick="openSellerChat('diamond_shop','Free Fire алмаздары · топтом')">Сатуучуга жазуу</button></div></div></article>
+</section>
+
+<section class="inboxPanel" id="sellerInbox">
+  <div class="inboxTitle">
+    <div><span class="eyebrow" style="color:#7863e8">NURS MARKET MESSAGES</span><h2>Сатуучунун билдирүүлөрү</h2><p>Товарга кызыккан адам жазса, билдирүү ушул жерде көрүнөт.</p></div>
+    <button class="btn soft" onclick="enableNotifications()">🔔 Уведомление күйгүзүү</button>
+  </div>
+  <div class="inboxBody">
+    <div class="inboxList" id="inboxList"><div class="emptyInbox">Азырынча жаңы билдирүү жок.</div></div>
+    <div class="inboxHint">Бул — интерфейс демосу. Ар башка адамдардын телефондоруна реалдуу билдирүү жеткирүү үчүн сервер, аккаунттар жана Socket.IO/Web Push туташтырылышы керек.</div>
+  </div>
+</section>
+<section class="community" id="community">
+<div class="communityTop"><div><div class="eyebrow">NURS COMMUNITY</div><h2>Оюнчулар менен сүйлөш</h2><p>Ник ойлоп тап, чатка кошул жана жаңы адамдар менен тааныш.</p></div><div class="onlinePill"><i></i><span id="onlineCount">коомчулук демосу</span></div></div>
+<div class="chatLayout">
+<aside class="side"><div class="nickbox"><label for="nickname">СЕНИН НИКИНГ</label><div class="nickrow"><input id="nickname" maxlength="20" placeholder="Мисалы: NURS_777"><button onclick="setNick()">Кирүү</button></div><div class="nickhint">Чатта ушул ник көрүнөт. Чыныгы аты-жөнүңдү жазба.</div></div>
+<div class="sideTitle">ЧАТ БӨЛМӨЛӨРҮ</div><div class="roomlist"><div class="room active" onclick="switchRoom(this,'Жалпы чат')"><div class="roomIcon">🌐</div><div><b>Жалпы чат</b><small>Баары менен сүйлөш</small></div><span class="count">●</span></div><div class="room" onclick="switchRoom(this,'Free Fire')"><div class="roomIcon">🔥</div><div><b>Free Fire</b><small>Оюнчулар чаты</small></div></div><div class="room" onclick="switchRoom(this,'Сатып алуу / сатуу')"><div class="roomIcon">🛒</div><div><b>Сатып алуу / сатуу</b><small>Суроо-жооп</small></div></div></div>
+<div class="sideTitle">ЭСКЕРТҮҮ</div><div style="font-size:10px;color:#85899a;line-height:1.6">Купуя маалыматтарды, сырсөздөрдү жана телефон номериңди чатка жазба. Тааныш эмес адамдарга ишенүүдө этият бол.</div></aside>
+<section class="chatMain"><div class="chatHead"><div><b id="roomTitle">🌐 Жалпы чат</b><small>Ник менен баарлашуу · демо интерфейс</small></div><div class="callBtns"><button class="callBtn" onclick="toast('Аудио чалуу үчүн сервердик signaling керек')">☎ Аудио</button><button class="callBtn video" onclick="openCall()">▣ Видео</button></div></div>
+<div class="messages" id="messages"><div class="msg"><span class="avatar">A</span><div><div class="bubble"><div class="msgName">Admin</div>Кош келиңиз! Ник жазып, чатка билдирүү жөнөтүңүз 👋<div class="time">азыр</div></div></div></div><div class="msg"><span class="avatar">G</span><div><div class="bubble"><div class="msgName">GAMER_KG</div>Free Fire боюнча ким ойнойт? 🔥<div class="time">азыр</div></div></div></div></div>
+<div class="composer"><input id="messageInput" placeholder="Билдирүү жаз..." maxlength="500" onkeydown="if(event.key==='Enter')sendMsg()"><button onclick="sendMsg()">Жөнөтүү ➤</button></div><div class="notice">Бул файлдагы чат — интерфейс демосу. Башка адамдар менен чыныгы реалдуу убакытта сүйлөшүү үчүн backend жана маалымат базасы туташтырылышы керек.</div></section>
+</div></section>
+<section class="features" id="help"><div class="feature"><i>🛡️</i><div><b>Коопсуз коомчулук</b><small>Блоктоо жана даттануу функцияларын кошууга даяр</small></div></div><div class="feature"><i>💬</i><div><b>Жеке билдирүүлөр</b><small>Колдонуучулар аралык чат системасына даяр интерфейс</small></div></div><div class="feature"><i>📹</i><div><b>Видео чалуу</b><small>WhatsApp сыяктуу чалуу экранынын демосу</small></div></div></section>
+</main>
+<footer class="footer"><div class="footin"><div><b>NURS MARKET</b><br>Оюн жана санариптик товарлар маркетплейси</div><div>Эрежелер · Купуялык · Колдоо</div><div>© 2026 NURS MARKET</div></div></footer>
+
+<div class="modal" id="privateChatModal"><div class="privateBox">
+  <div class="modalhead"><div><b id="privateTitle">Сатуучу менен чат</b><small id="privateSub">Жеке сүйлөшүү</small></div><button onclick="closePrivateChat()">✕</button></div>
+  <div class="privateMessages" id="privateMessages"><div class="emptyInbox">Сүйлөшүүнү баштаңыз.</div></div>
+  <div class="privateComposer"><input id="privateInput" maxlength="500" placeholder="Сурооңузду жазыңыз..." onkeydown="if(event.key==='Enter')sendPrivateMessage()"><button onclick="sendPrivateMessage()">Жөнөтүү ➤</button></div>
+  <div class="privateNote">Ник менен жазыңыз. Сырсөз же жеке маалымат жөнөтпөңүз.</div>
+</div></div>
+<div class="modal" id="callModal"><div class="modalbox"><div class="modalhead"><b>Видео чалуу</b><button onclick="closeCall()">✕</button></div><div class="callstage"><div><div class="bigavatar">📹</div><b id="callNick">NURS MARKET</b><br><small>Чалуу интерфейсинин демосу</small></div></div><div class="callfoot"><button class="roundcall" onclick="toast('Микрофон WebRTC туташканда иштейт')">🎙️</button><button class="roundcall" onclick="toast('Камера WebRTC туташканда иштейт')">📷</button><button class="roundcall end" onclick="closeCall()">☎</button></div></div></div>
+<div class="toast" id="toastBox"></div>
+<script>
+let nick='';const $=id=>document.getElementById(id);
+function toast(s){let t=$('toastBox');t.textContent=s;t.classList.add('show');clearTimeout(window.tt);window.tt=setTimeout(()=>t.classList.remove('show'),2600)}
+function setNick(){let v=$('nickname').value.trim().replace(/[<>]/g,'');if(v.length<2){toast('Ник кеминде 2 белгиден турсун');return}nick=v;$('callNick').textContent=nick;toast('Ник коюлду: '+nick)}
+function sendMsg(){let input=$('messageInput'),v=input.value.trim();if(!v)return;if(!nick){toast('Адегенде ник жазып, Кирүү баскычын бас');$('nickname').focus();return}let row=document.createElement('div');row.className='msg mine';let bubble=document.createElement('div');bubble.className='bubble';let name=document.createElement('div');name.className='msgName';name.textContent=nick;let body=document.createElement('div');body.textContent=v;let time=document.createElement('div');time.className='time';time.textContent='азыр';bubble.append(name,body,time);row.append(bubble);$('messages').append(row);input.value='';$('messages').scrollTop=$('messages').scrollHeight}
+function switchRoom(el,name){document.querySelectorAll('.room').forEach(x=>x.classList.remove('active'));el.classList.add('active');$('roomTitle').textContent=(name==='Жалпы чат'?'🌐':name==='Free Fire'?'🔥':'🛒')+' '+name;toast(name+' бөлмөсү тандалды (демо)')}
+function openCall(){if(!nick){toast('Видео чалуу үчүн адегенде ник жаз');$('nickname').focus();return}$('callNick').textContent=nick;$('callModal').classList.add('open')}
+function closeCall(){$('callModal').classList.remove('open')}
+function fav(b){b.textContent=b.textContent==='♡'?'♥':'♡';toast('Избранное демо')}
+let active='all';function filter(){let q=$('search').value.toLowerCase(),n=0;document.querySelectorAll('.product').forEach(c=>{let ok=(active==='all'||c.dataset.cat===active)&&c.dataset.name.toLowerCase().includes(q);c.style.display=ok?'':'none';if(ok)n++})}
+$('search').addEventListener('input',filter);document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-filter]').forEach(x=>x.classList.remove('active'));b.classList.add('active');active=b.dataset.filter;filter()}));document.querySelectorAll('.cat').forEach(c=>c.addEventListener('click',()=>{active=c.dataset.cat==='Валюта'?'all':c.dataset.cat;document.querySelector('#products').scrollIntoView({behavior:'smooth'});filter()}));
+
+let activeSeller='', activeListing='';
+let privateChats = {};
+let inboxNotifications = [];
+try {
+  privateChats = JSON.parse(localStorage.getItem('nursMarketPrivateChats') || '{}');
+  inboxNotifications = JSON.parse(localStorage.getItem('nursMarketInbox') || '[]');
+} catch(e) { privateChats = {}; inboxNotifications = []; }
+
+function persistPrivateData(){
+  try {
+    localStorage.setItem('nursMarketPrivateChats', JSON.stringify(privateChats));
+    localStorage.setItem('nursMarketInbox', JSON.stringify(inboxNotifications));
+  } catch(e) {}
+}
+function unreadTotal(){ return inboxNotifications.filter(x=>!x.read).length; }
+function updateUnread(){
+  const badge=$('navUnread'); if(badge) badge.textContent=unreadTotal();
+  renderInbox();
+}
+function renderInbox(){
+  const list=$('inboxList'); if(!list) return;
+  if(!inboxNotifications.length){list.innerHTML='<div class="emptyInbox">Азырынча жаңы билдирүү жок.</div>';return;}
+  list.innerHTML='';
+  [...inboxNotifications].reverse().forEach((n)=>{
+    const item=document.createElement('div'); item.className='inboxItem';
+    const avatar=document.createElement('div');avatar.className='inboxAvatar';avatar.textContent=(n.from||'?').slice(0,1).toUpperCase();
+    const text=document.createElement('div');text.className='inboxText';
+    const name=document.createElement('b');name.textContent=n.from+' · '+n.seller;
+    const preview=document.createElement('small');preview.textContent=n.text;
+    text.append(name,preview);item.append(avatar,text);
+    if(!n.read){const dot=document.createElement('span');dot.className='unreadDot';item.append(dot);}
+    item.onclick=()=>openSellerChat(n.seller,n.listing,n.from);
+    list.append(item);
+  });
+}
+function openInbox(){
+  $('sellerInbox').scrollIntoView({behavior:'smooth',block:'center'});
+  toast(unreadTotal() ? 'Окулбаган билдирүүлөр: '+unreadTotal() : 'Билдирүүлөр бөлүмү ачылды');
+}
+function openSellerChat(seller,listing,from=''){
+  if(!nick){toast('Адегенде жогору жактагы никти киргизиңиз');$('nickname').focus();return;}
+  activeSeller=seller;activeListing=listing||'Товар боюнча суроо';
+  const key=seller+'|'+nick;
+  if(!privateChats[key]) privateChats[key]=[];
+  inboxNotifications.forEach(n=>{if(n.seller===seller && n.from===nick)n.read=true;});
+  $('privateTitle').textContent=seller+' менен чат';
+  $('privateSub').textContent=activeListing;
+  renderPrivateMessages(key);
+  $('privateChatModal').classList.add('open');
+  persistPrivateData();updateUnread();
+}
+function renderPrivateMessages(key){
+  const area=$('privateMessages');area.innerHTML='';
+  const rows=privateChats[key]||[];
+  if(!rows.length){const empty=document.createElement('div');empty.className='emptyInbox';empty.textContent='Салам! Товар боюнча сурооңузду жазыңыз.';area.append(empty);return;}
+  rows.forEach(m=>{
+    const b=document.createElement('div');b.className='privateBubble'+(m.from===nick?' mine':'');
+    const who=document.createElement('b');who.textContent=m.from;
+    const msg=document.createElement('span');msg.textContent=m.text;
+    b.append(who,msg);area.append(b);
+  });
+  area.scrollTop=area.scrollHeight;
+}
+function sendPrivateMessage(){
+  const input=$('privateInput'),value=input.value.trim();if(!value)return;
+  if(!nick){toast('Адегенде ник киргизиңиз');return;}
+  const key=activeSeller+'|'+nick;
+  if(!privateChats[key])privateChats[key]=[];
+  privateChats[key].push({from:nick,text:value,at:Date.now()});
+  // Local demo notification: in production this event must be created by the server for the seller.
+  inboxNotifications.push({seller:activeSeller,from:nick,text:value,listing:activeListing,read:false,at:Date.now()});
+  input.value='';persistPrivateData();renderPrivateMessages(key);updateUnread();
+  toast(activeSeller+' үчүн билдирүү демого кошулду');
+  if('Notification' in window && Notification.permission==='granted'){
+    try{new Notification('NURS MARKET · Жаңы билдирүү',{body:nick+': '+value});}catch(e){}
+  }
+}
+function closePrivateChat(){$('privateChatModal').classList.remove('open');}
+async function enableNotifications(){
+  if(!('Notification' in window)){toast('Бул браузер push-уведомлениени колдобойт');return;}
+  try{
+    const permission=await Notification.requestPermission();
+    toast(permission==='granted'?'Браузер уведомлениеси күйгүзүлдү':'Уведомление уруксаты берилген жок');
+  }catch(e){toast('Уведомление уруксатын алуу мүмкүн болгон жок');}
+}
+
+updateUnread();
+</script>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+(() => {
+let me = null, socket, ice = [], active = null, pc, local, calling = false;
+const tok = () => localStorage.getItem("nm") || "", E = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); k.flat().forEach(x => e.append(x)); return e; };
+async function api(path, body) {
+  const r = await fetch("/api/" + path, { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json", ...(tok() && { Authorization: "Bearer " + tok() }) }, body: body && JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(d.error || "Сервер жооп берген жок"), { field: d.field });
+  return d;
+}
+const need = () => { if (me) return true; toast("Адегенде кириңиз же катталыңыз"); authModal(); return false; };
+document.head.append(E("style", { textContent: ".fm input,.fm select,.fm textarea{width:100%;padding:12px;margin:4px 0;border-radius:12px;border:1px solid #ccd;font:inherit}.fm .er{color:#e03131;font-size:13px;min-height:16px}.pImg{max-width:70%;border-radius:12px;display:block;margin-top:4px}#fab{position:fixed;left:14px;bottom:14px;z-index:50;padding:14px 18px;border-radius:30px;border:0;background:#7048e8;color:#fff;font-weight:800;box-shadow:0 8px 24px #0005}#callVid video{width:100%;max-height:34vh;background:#000;border-radius:12px;margin-top:6px}" }));
+// ---------- вход / регистрация ----------
+function modal(id, title, body) {
+  document.getElementById(id)?.remove();
+  const m = E("div", { id, className: "modal open" }, E("div", { className: "modalbox fm" }, E("div", { className: "modalhead" }, E("b", { textContent: title }), E("button", { textContent: "✕", onclick: () => m.remove() })), body));
+  document.body.append(m); return m;
+}
+function authModal(reg = false) {
+  const f = E("form", {}), nick = E("input", { placeholder: "Ник", autocomplete: "username" }), mail = E("input", { placeholder: "Почта", type: "email" }), pass = E("input", { placeholder: "Пароль (кеминде 6)", type: "password" });
+  const er = {}; for (const k of ["name", "email", "password", "all"]) er[k] = E("div", { className: "er" });
+  f.append(...(reg ? [nick, er.name] : []), mail, er.email, pass, er.password, er.all, E("button", { className: "btn", type: "submit", textContent: reg ? "Катталуу" : "Кирүү" }), E("button", { className: "btn soft", type: "button", textContent: reg ? "Аккаунтум бар" : "Жаңы аккаунт", onclick: () => authModal(!reg) }));
+  f.onsubmit = async ev => {
+    ev.preventDefault(); Object.values(er).forEach(x => x.textContent = "");
+    try { const d = await api(reg ? "register" : "login", { name: nick.value, email: mail.value, password: pass.value }); localStorage.setItem("nm", d.token); document.getElementById("authM")?.remove(); await boot(); toast("Кош келиңиз, " + me.name); }
+    catch (e) { (er[e.field] || er.all).textContent = e.message; }
+  };
+  modal("authM", reg ? "Катталуу" : "Кирүү", f);
+}
+window.setNick = () => me ? toast("Сиз: " + me.name) : authModal();
+// ---------- товарлар ----------
+async function loadListings() {
+  try {
+    const list = await api("listings"), grid = document.getElementById("grid");
+    grid.replaceChildren(...list.map(l => {
+      const mine = me && l.user_id === me.id;
+      const btn = E("button", { className: "buy", textContent: mine ? "Сатылды" : "Сатуучуга жазуу", onclick: () => mine ? sold(l) : openSellerChat(l.user_id, l.seller, l.title) });
+      const th = E("div", { className: "thumb" }, E("span", { className: "tag", textContent: l.kind === "account" ? "АККАУНТ" : "АЛМАЗ" }), E("img", { src: l.image, alt: l.title, style: "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0" }));
+      th.firstChild.style.zIndex = 1;
+      const a = E("article", { className: "product" }, th, E("div", { className: "pbody" }, E("div", { className: "ptitle", textContent: l.title }), E("div", { className: "seller" }, E("span", { className: "avatar", textContent: l.seller[0].toUpperCase() }), " " + l.seller), E("div", { className: "buyrow" }, E("div", { className: "price", textContent: l.price + " сом" }), btn)));
+      a.dataset.cat = l.game; a.dataset.name = l.title; return a;
+    }));
+    if (!list.length) grid.replaceChildren(E("p", { textContent: "Азырынча товар жок. «➕ Товар кошуу» басыңыз." }));
+  } catch (e) { toast(e.message); }
+}
+async function sold(l) {
+  const buyer = prompt("Сатып алуучунун ники:"); if (!buyer) return;
+  try { await api("listings/" + l.id + "/sold", { buyer }); toast("Заказ жазылды, чат сакталды"); loadListings(); } catch (e) { toast(e.message); }
+}
+function sellModal() {
+  if (!need()) return;
+  const f = E("form"), sel = (o) => E("select", {}, ...o.map(x => E("option", { value: x[0], textContent: x[1] })));
+  const game = sel(["Free Fire", "PUBG", "Steam", "Roblox", "Башка"].map(x => [x, x])), kind = sel([["account", "🎮 Аккаунт"], ["diamonds", "💎 Алмаз"]]);
+  const title = E("input", { placeholder: "Аталыш" }), price = E("input", { placeholder: "Баасы (сом)", type: "number" }), desc = E("textarea", { placeholder: "Сүрөттөмө", rows: 3 }), file = E("input", { type: "file", accept: "image/*" }), er = E("div", { className: "er" });
+  f.append(game, kind, title, price, desc, file, er, E("button", { className: "btn", type: "submit", textContent: "Жарыялоо" }));
+  f.onsubmit = async ev => {
+    ev.preventDefault(); er.textContent = "";
+    try {
+      if (!file.files[0]) throw new Error("Сүрөт тандаңыз");
+      await api("listings", { game: game.value, kind: kind.value, title: title.value, price: price.value, description: desc.value, image: await shrink(file.files[0], 900) });
+      document.getElementById("sellM").remove(); loadListings(); toast("Жарыяланды");
+    } catch (e) { er.textContent = e.message; }
+  };
+  modal("sellM", "Товар кошуу", f);
+}
+async function shrink(file, max) {
+  const url = URL.createObjectURL(file), img = new Image(); img.src = url; await img.decode();
+  const k = Math.min(1, max / Math.max(img.width, img.height)), c = E("canvas", { width: img.width * k, height: img.height * k });
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); return c.toDataURL("image/jpeg", 0.75);
+}
+// ---------- чат ----------
+function bubble(m) {
+  const mine = m.from_id === me.id, b = E("div", { className: "privateBubble" + (mine ? " mine" : "") }, E("b", { textContent: mine ? me.name : active?.name || "" }));
+  if (m.text) b.append(E("span", { textContent: m.text }));
+  if (m.image) b.append(E("img", { className: "pImg", src: m.image, alt: "Сүрөт" }));
+  const a = document.getElementById("privateMessages"); a.querySelector(".emptyInbox")?.remove(); a.append(b); a.scrollTop = a.scrollHeight;
+}
+window.openSellerChat = async (id, name, listing) => {
+  if (!need()) return;
+  if (id === me.id) return toast("Бул сиздин өзүңүз");
+  try {
+    const d = await api("messages/" + id); active = { id, name: d.user.name };
+    document.getElementById("privateTitle").textContent = active.name + " менен чат";
+    document.getElementById("privateSub").textContent = listing || "Жеке сүйлөшүү";
+    const a = document.getElementById("privateMessages"); a.replaceChildren(); d.messages.forEach(bubble);
+    if (!d.messages.length) a.append(E("div", { className: "emptyInbox", textContent: "Салам! Суроону жазыңыз." }));
+    const head = document.querySelector("#privateChatModal .modalhead");
+    if (!head.querySelector(".cb")) head.prepend(E("button", { className: "cb", textContent: "📞", onclick: () => startCall(false) }), E("button", { className: "cb", textContent: "📹", onclick: () => startCall(true) }));
+    const comp = document.querySelector(".privateComposer");
+    if (!comp.querySelector("input[type=file]")) { const fi = E("input", { type: "file", accept: "image/*", hidden: true, onchange: async () => { if (fi.files[0]) send("", await shrink(fi.files[0], 800)); fi.value = ""; } }); comp.prepend(fi, E("button", { textContent: "📷", onclick: () => fi.click() })); }
+    document.getElementById("privateChatModal").classList.add("open"); refreshInbox();
+  } catch (e) { toast(e.message); }
+};
+function send(text, image) { socket.emit("msg", { to: active.id, text, image }, r => { if (r?.error) toast(r.error); }); }
+window.sendPrivateMessage = () => { const i = document.getElementById("privateInput"), v = i.value.trim(); if (v && active) { send(v); i.value = ""; } };
+window.closePrivateChat = () => { document.getElementById("privateChatModal").classList.remove("open"); active = null; refreshInbox(); };
+async function refreshInbox() {
+  if (!me) return;
+  try {
+    const list = await api("chats"), box = document.getElementById("inboxList");
+    document.getElementById("navUnread") && (document.getElementById("navUnread").textContent = list.reduce((s, c) => s + c.unread, 0));
+    box.replaceChildren(...(list.length ? list.map(c => { const it = E("div", { className: "inboxItem", onclick: () => openSellerChat(c.id, c.name) }, E("div", { className: "inboxAvatar", textContent: c.name[0].toUpperCase() }), E("div", { className: "inboxText" }, E("b", { textContent: c.name }), E("small", { textContent: c.text || "" }))); if (c.unread) it.append(E("span", { className: "unreadDot", textContent: c.unread, style: "width:auto;min-width:22px;height:22px;padding:0 6px;color:#fff;font-size:12px;text-align:center" })); return it; }) : [E("div", { className: "emptyInbox", textContent: "Азырынча чат жок." })]));
+  } catch {}
+}
+window.updateUnread = refreshInbox; window.renderInbox = refreshInbox;
+window.openInbox = () => document.getElementById("sellerInbox").scrollIntoView({ behavior: "smooth", block: "center" });
+// ---------- push ----------
+window.enableNotifications = async () => {
+  if (!need()) return;
+  if (!("serviceWorker" in navigator) || !("PushManager" in window)) return toast("Бул браузер push колдобойт");
+  try {
+    if ((await Notification.requestPermission()) !== "granted") return toast("Уруксат берилген жок");
+    const { key } = await api("push-key"); if (!key) return toast("Серверде push күйгүзүлгөн эмес");
+    const reg = await navigator.serviceWorker.register("/sw.js"), pad = "=".repeat((4 - key.length % 4) % 4), raw = atob((key + pad).replace(/-/g, "+").replace(/_/g, "/"));
+    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(raw, c => c.charCodeAt(0)) });
+    await api("push", { subscription: sub.toJSON() }); toast("Уведомление күйгүзүлдү");
+  } catch (e) { toast("Күйгүзүү мүмкүн болгон жок: " + e.message); }
+};
+// ---------- WebRTC ----------
+function callUI(name) {
+  document.getElementById("callNick").textContent = name;
+  const st = document.querySelector("#callModal .callstage"); st.replaceChildren(E("div", { id: "callVid" }, E("b", { textContent: name }), E("video", { id: "rv", autoplay: true, playsInline: true }), E("video", { id: "lv", autoplay: true, playsInline: true, muted: true })));
+  const f = document.querySelector("#callModal .callfoot").children;
+  f[0].onclick = () => local?.getAudioTracks().forEach(t => t.enabled = !t.enabled); f[1].onclick = () => local?.getVideoTracks().forEach(t => t.enabled = !t.enabled); f[2].onclick = hang;
+  document.getElementById("callModal").classList.add("open");
+}
+async function media(video) {
+  try { local = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true }, video: video && { facingMode: "user", width: { ideal: 480 } } }); document.getElementById("lv").srcObject = local; return true; }
+  catch { toast("Камерага/микрофонго уруксат бериңиз"); hang(); return false; }
+}
+function mkpc() {
+  pc = new RTCPeerConnection({ iceServers: ice }); local.getTracks().forEach(t => pc.addTrack(t, local));
+  pc.onicecandidate = e => e.candidate && socket.emit("call:signal", { data: { ice: e.candidate } });
+  pc.ontrack = e => { const v = document.getElementById("rv"); v.srcObject = e.streams[0]; v.play().catch(() => {}); };
+}
+async function startCall(video) {
+  if (!active || calling) return; calling = true; callUI(active.name);
+  socket.emit("call:invite", { to: active.id, video }, async r => { if (r?.error) { toast(r.error); return hang(true); } if (await media(video)) toast("Чалынууда…"); });
+}
+function hang(silent) { calling = false; pc?.close(); pc = null; local?.getTracks().forEach(t => t.stop()); local = null; document.getElementById("callModal").classList.remove("open"); if (silent !== true) socket.emit("call:end"); }
+window.openCall = () => startCall(true); window.closeCall = hang;
+function wire() {
+  socket = io({ auth: { token: tok() } });
+  socket.on("ice", i => ice = i);
+  socket.on("msg", m => {
+    if (active && (m.from_id === active.id || m.to_id === active.id)) { bubble(m); if (m.from_id === active.id) api("messages/" + active.id).catch(() => {}); }
+    else if (m.from_id !== me.id) toast("💬 " + m.name + ": " + (m.text || "📷 Сүрөт"));
+    refreshInbox();
+  });
+  socket.on("call:incoming", async c => {
+    if (calling || !confirm(`${c.name} ${c.video ? "видео" : "аудио"} чалып жатат. Кабыл аласызбы?`)) return socket.emit("call:answer", { accept: false });
+    calling = true; callUI(c.name);
+    if (await media(c.video)) { mkpc(); socket.emit("call:answer", { accept: true }); } else socket.emit("call:answer", { accept: false });
+  });
+  socket.on("call:answered", async a => { if (!a.accept) { toast("Чалуу четке кагылды"); return hang(true); } mkpc(); await pc.setLocalDescription(await pc.createOffer()); socket.emit("call:signal", { data: { sdp: pc.localDescription } }); });
+  socket.on("call:signal", async ({ data }) => {
+    if (!pc) return;
+    try { if (data.sdp) { await pc.setRemoteDescription(data.sdp); if (data.sdp.type === "offer") { await pc.setLocalDescription(await pc.createAnswer()); socket.emit("call:signal", { data: { sdp: pc.localDescription } }); } } else await pc.addIceCandidate(data.ice); } catch (e) { console.error(e); }
+  });
+  socket.on("call:end", () => { toast("Чалуу аяктады"); hang(true); });
+}
+async function boot() {
+  if (!tok()) return;
+  try { me = await api("me"); } catch { localStorage.removeItem("nm"); return; }
+  nick = me.name; document.getElementById("nickname").value = me.name;
+  if (!socket) wire(); refreshInbox();
+}
+document.body.append(E("button", { id: "fab", textContent: "➕ Товар кошуу", onclick: sellModal }));
+document.querySelector(".inboxHint")?.replaceChildren("Билдирүүлөр сервердик базада сакталат, сиз гана өзүңүздүн чаттарыңызды көрөсүз.");
+(async () => { await boot(); loadListings(); })();
+})();
+</script>
+</body></html>
