@@ -127,85 +127,11 @@ button,.package,.game-card{transition:background-color .18s,border-color .18s,bo
 }
 </style>
 
-<style id="market-chat-tap-fix">
-#openChatsTab{position:relative;z-index:10002;pointer-events:auto;touch-action:manipulation}
-#marketChatsSection{position:relative;z-index:2;scroll-margin-top:90px}
-.market-chat-item{min-height:64px;position:relative;z-index:3;pointer-events:auto;touch-action:manipulation}
-#nursMarketChat{z-index:100000;pointer-events:auto}
-#nursMarketChat button,#nursMarketChat input{pointer-events:auto;touch-action:manipulation}
-</style>
 </head>
 <body>
-<script>
-(() => {
-const API = "https://nurs-danat-kg-1.onrender.com";
-document.head.insertAdjacentHTML("beforeend", `<style>
-#aOpen{position:fixed;left:18px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:40}
-#aBox{position:fixed;inset:0;z-index:100;overflow:auto;background:var(--bg);color:var(--ink);padding:14px}
-#aBox[hidden]{display:none}#aBox>*{max-width:640px;margin:0 auto 12px}
-#aBox button,#aOpen{min-height:44px;padding:8px 14px;border-radius:14px;border:1px solid #9d86ff;background:#5b3fd6;color:#fff;font:inherit}
-#aBox input,#aBox textarea{display:block;width:100%;margin-bottom:8px;padding:12px;font:inherit;font-size:16px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px}
-#aList article{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:12px;overflow-wrap:anywhere}
-#aList img{width:100%;border-radius:10px}#aList a{color:var(--green);font-weight:700}
-</style>`);
-document.body.insertAdjacentHTML("beforeend", `<button id="aOpen">🛒 Акаунттар</button><div id="aBox" hidden>
-<div><button id="aClose">Жабуу</button></div>
-<div class="market-auth"><b>🔐 Чат жана жарыя үчүн аккаунт</b><input id="mLogin" placeholder="Логин" autocomplete="username"><input id="mPassword" type="password" placeholder="Пароль" autocomplete="current-password"><button id="mRegister" type="button">Катталуу</button> <button id="mLoginBtn" type="button">Кирүү</button> <button id="mLogout" type="button">Чыгуу</button><div id="mAuthMsg"></div><small>Маанилүү: NURS GARANT бул чаттарды көрүп, сүйлөшүүгө катыша аларын эки тарап тең билет.</small></div><hr><div><b>Акаунтуңузду сатыңыз</b><input id="aImg" type="file" accept="image/*"><input id="aPrice" type="number" inputmode="numeric" placeholder="Баасы (сом)"><input id="aPhone" type="tel" placeholder="Телефон номериңиз"><textarea id="aText" rows="3" maxlength="600" placeholder="Сүрөттөмө: деңгээли, скиндери…"></textarea><div>Номериңиз баарына көрүнөт. Акаунттун паролун жазбаңыз.</div><button id="aSend">Жарыялоо</button><div id="aMsg" role="alert"></div></div>
-<div id="aList"></div></div>`);
-const $ = id => document.getElementById(id);
-async function api(path, body) {
-  const r = await fetch(API + path, { method: body ? "POST" : "GET", body: body && JSON.stringify(body), headers: { ...(body && { "Content-Type": "application/json" }), ...(localStorage.getItem("nurs_market_token") ? { "Authorization": "Bearer " + localStorage.getItem("nurs_market_token") } : {}) } });
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(d.error || "Сервер жооп берген жок");
-  return d;
-}
-const el = (tag, text) => { const e = document.createElement(tag); if (text) e.textContent = text; return e; };
-async function load() {
-  $("aList").textContent = "Жүктөлүүдө…";
-  try {
-    const d = await api("/api/accounts");
-    $("aList").replaceChildren(...d.items.map(x => {
-      const card = el("article"), img = el("img"), call = el("a", "📞 " + x.phone);
-      img.src = x.image; img.alt = "Акаунт"; call.href = "tel:" + x.phone.replace(/ /g, "");
-      card.append(img, el("h3", x.price + " сом"), el("p", x.text), call);
-      const del = el("button", "🗑 Өчүрүү");
-      del.onclick = () => {
-        const code = prompt("Өчүрүү коду");
-        if (code) api("/api/accounts/" + x.id + "/delete", { code: code.trim() }).then(load, e => alert(e.message));
-      };
-      card.append(el("br"), del);
-      return card;
-    }));
-    if (!d.items.length) $("aList").textContent = "Азырынча жарыя жок.";
-  } catch (e) { $("aList").textContent = e.message; }
-}
-const shrink = async file => {
-  const url = URL.createObjectURL(file), img = new Image();
-  img.src = url; await img.decode();
-  const k = Math.min(1, 900 / Math.max(img.width, img.height)), c = el("canvas");
-  c.width = img.width * k; c.height = img.height * k; c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-  URL.revokeObjectURL(url); return c.toDataURL("image/jpeg", 0.75);
-};
-$("aSend").onclick = async () => {
-  const file = $("aImg").files[0];
-  if (!file) return $("aMsg").textContent = "Сүрөт тандаңыз";
-  $("aSend").disabled = true; $("aMsg").textContent = "Жиберилүүдө…";
-  try {
-    await api("/api/accounts", { image: await shrink(file), price: $("aPrice").value, phone: $("aPhone").value, text: $("aText").value });
-    $("aMsg").textContent = "Жарыяланды!";
-    for (const id of ["aImg", "aPrice", "aPhone", "aText"]) $(id).value = "";
-    load();
-  } catch (e) { $("aMsg").textContent = e.message; }
-  $("aSend").disabled = false;
-};
-$("aOpen").onclick = () => { $("aBox").hidden = false; load(); };
-$("aClose").onclick = () => { $("aBox").hidden = true; };
-})();
-</script>
-
 <header><div class="wrap top">
   <div class="brand"><div class="logo">N</div><div>NURS <span>DANAT KG</span></div></div>
-  <div class="topright"><div class="server" id="serverStatus">Сервер текшерилүүдө…</div><div class="balance">🟢 0 сом</div><button class="menu" id="openChatsTab" type="button">💬 Чаттар</button><button class="menu" type="button" onclick="document.getElementById('orderSection').scrollIntoView({behavior:'smooth'})">☰</button></div>
+  <div class="topright"><div class="server" id="serverStatus">Сервер текшерилүүдө…</div><div class="balance">🟢 0 сом</div><button class="menu" type="button" onclick="document.getElementById('orderSection').scrollIntoView({behavior:'smooth'})">☰</button></div>
 </div></header>
 <main class="wrap">
 <section class="hero"><div class="eyebrow">OFFICIAL TOP-UP STORE</div><h1>FREE FIRE<br><span>DIAMONDS & MORE</span></h1><p>Алмаздар, ваучерлер жана прокачка. Пакетти тандаңыз, оюн ID'иңизди текшериңиз жана заказ бериңиз.</p><div class="hero-tag">⚡ ТЕЗ · КООПСУЗ · ИШЕНИМДҮҮ</div></section>
@@ -437,7 +363,72 @@ $("cOpen").onclick = () => { $("cBox").hidden = false; connect(); };
 $("cClose").onclick = () => { if (local) return say("Адегенде «Чыгуу» басыңыз"); $("cBox").hidden = true; };
 })();
 </script>
-
+<script>
+(() => {
+const API = "https://nurs-danat-kg-1.onrender.com";
+document.head.insertAdjacentHTML("beforeend", `<style>
+#aOpen{position:fixed;left:18px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:40}
+#aBox{position:fixed;inset:0;z-index:100;overflow:auto;background:var(--bg);color:var(--ink);padding:14px}
+#aBox[hidden]{display:none}#aBox>*{max-width:640px;margin:0 auto 12px}
+#aBox button,#aOpen{min-height:44px;padding:8px 14px;border-radius:14px;border:1px solid #9d86ff;background:#5b3fd6;color:#fff;font:inherit}
+#aBox input,#aBox textarea{display:block;width:100%;margin-bottom:8px;padding:12px;font:inherit;font-size:16px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px}
+#aList article{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:12px;overflow-wrap:anywhere}
+#aList img{width:100%;border-radius:10px}#aList a{color:var(--green);font-weight:700}
+</style>`);
+document.body.insertAdjacentHTML("beforeend", `<button id="aOpen">🛒 Акаунттар</button><div id="aBox" hidden>
+<div><button id="aClose">Жабуу</button></div>
+<div class="market-auth"><b>🔐 Чат жана жарыя үчүн аккаунт</b><input id="mLogin" placeholder="Логин" autocomplete="username"><input id="mPassword" type="password" placeholder="Пароль" autocomplete="current-password"><button id="mRegister" type="button">Катталуу</button> <button id="mLoginBtn" type="button">Кирүү</button> <button id="mLogout" type="button">Чыгуу</button><div id="mAuthMsg"></div><small>Маанилүү: NURS GARANT бул чаттарды көрүп, сүйлөшүүгө катыша аларын эки тарап тең билет.</small></div><hr><div><b>Акаунтуңузду сатыңыз</b><input id="aImg" type="file" accept="image/*"><input id="aPrice" type="number" inputmode="numeric" placeholder="Баасы (сом)"><input id="aPhone" type="tel" placeholder="Телефон номериңиз"><textarea id="aText" rows="3" maxlength="600" placeholder="Сүрөттөмө: деңгээли, скиндери…"></textarea><div>Номериңиз баарына көрүнөт. Акаунттун паролун жазбаңыз.</div><button id="aSend">Жарыялоо</button><div id="aMsg" role="alert"></div></div>
+<div id="aList"></div></div>`);
+const $ = id => document.getElementById(id);
+async function api(path, body) {
+  const r = await fetch(API + path, { method: body ? "POST" : "GET", body: body && JSON.stringify(body), headers: { ...(body && { "Content-Type": "application/json" }), ...(localStorage.getItem("nurs_market_token") ? { "Authorization": "Bearer " + localStorage.getItem("nurs_market_token") } : {}) } });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || "Сервер жооп берген жок");
+  return d;
+}
+const el = (tag, text) => { const e = document.createElement(tag); if (text) e.textContent = text; return e; };
+async function load() {
+  $("aList").textContent = "Жүктөлүүдө…";
+  try {
+    const d = await api("/api/accounts");
+    $("aList").replaceChildren(...d.items.map(x => {
+      const card = el("article"), img = el("img"), call = el("a", "📞 " + x.phone);
+      img.src = x.image; img.alt = "Акаунт"; call.href = "tel:" + x.phone.replace(/ /g, "");
+      card.append(img, el("h3", x.price + " сом"), el("p", x.text), call);
+      const del = el("button", "🗑 Өчүрүү");
+      del.onclick = () => {
+        const code = prompt("Өчүрүү коду");
+        if (code) api("/api/accounts/" + x.id + "/delete", { code: code.trim() }).then(load, e => alert(e.message));
+      };
+      card.append(el("br"), del);
+      return card;
+    }));
+    if (!d.items.length) $("aList").textContent = "Азырынча жарыя жок.";
+  } catch (e) { $("aList").textContent = e.message; }
+}
+const shrink = async file => {
+  const url = URL.createObjectURL(file), img = new Image();
+  img.src = url; await img.decode();
+  const k = Math.min(1, 900 / Math.max(img.width, img.height)), c = el("canvas");
+  c.width = img.width * k; c.height = img.height * k; c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  URL.revokeObjectURL(url); return c.toDataURL("image/jpeg", 0.75);
+};
+$("aSend").onclick = async () => {
+  const file = $("aImg").files[0];
+  if (!file) return $("aMsg").textContent = "Сүрөт тандаңыз";
+  $("aSend").disabled = true; $("aMsg").textContent = "Жиберилүүдө…";
+  try {
+    await api("/api/accounts", { image: await shrink(file), price: $("aPrice").value, phone: $("aPhone").value, text: $("aText").value });
+    $("aMsg").textContent = "Жарыяланды!";
+    for (const id of ["aImg", "aPrice", "aPhone", "aText"]) $(id).value = "";
+    load();
+  } catch (e) { $("aMsg").textContent = e.message; }
+  $("aSend").disabled = false;
+};
+$("aOpen").onclick = () => { $("aBox").hidden = false; load(); };
+$("aClose").onclick = () => { $("aBox").hidden = true; };
+})();
+</script>
 <script>
 (() => {
 const API = "https://nurs-danat-kg-1.onrender.com";
@@ -632,8 +623,8 @@ $("pClose").onclick = () => { clearInterval(timer); $("pBox").hidden = true; };
 const API = "https://nurs-danat-kg-1.onrender.com", $ = id => document.getElementById(id);
 document.head.insertAdjacentHTML("beforeend", `<style>
 html body{background:linear-gradient(#0b2a4a,#0c0e2a 60%,#123a5c) fixed}
-#snow{position:fixed;inset:0;pointer-events:none;z-index:200;overflow:hidden}
-#snow i{position:absolute;top:-5vh;color:#fff;font-style:normal;animation:fall linear infinite}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:200;overflow:hidden;-webkit-mask-image:linear-gradient(to right,#000 0%,#000 13%,transparent 29%,transparent 71%,#000 87%,#000 100%);mask-image:linear-gradient(to right,#000 0%,#000 13%,transparent 29%,transparent 71%,#000 87%,#000 100%)}
+#snow i{position:absolute;top:-5vh;color:rgba(255,255,255,.78);font-style:normal;animation:fall linear infinite; text-shadow:0 0 5px rgba(150,220,255,.45)}
 @keyframes fall{to{transform:translate(30px,110vh) rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#snow{display:none}}
 html body #aOpen,html body #bOpen,html body #cOpen,html body #pAdmin{display:none}
@@ -933,14 +924,26 @@ if (sel) new MutationObserver(() => {
 <style>
 .market-auth{padding:12px;border:1px solid #b6f52b66;border-radius:14px;margin:12px 0;background:#0b1710}
 .market-auth input{display:block;width:100%;padding:12px;margin:7px 0;border-radius:10px}
-#nursMarketChat{position:fixed;z-index:99999;inset:4% 3%;background:#101512;color:white;border:1px solid #b6f52b;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px}
-#nmMessages{flex:1;overflow:auto;background:#080d0a;padding:10px;border-radius:10px}
-#nmForm{display:flex;gap:8px}#nmForm input{flex:1;min-width:0;padding:12px}
-#nmNotice{font-size:12px;color:#c8e9a8}.nm-call{display:flex;gap:8px;flex-wrap:wrap}.nm-call video{width:48%;max-height:150px;background:#000;border-radius:8px}
+#nursMarketChat{position:fixed;z-index:99999;inset:0;background:#071b17;color:#f4fff9;border:0;border-radius:0;padding:0;display:flex;flex-direction:column;gap:0;font-family:Arial,sans-serif;overflow:hidden}
+#nmTop{min-height:62px;display:flex;align-items:center;gap:11px;padding:10px 13px;background:#075e54;color:#fff;box-shadow:0 2px 8px #0005}
+#nmBack{border:0;background:transparent;color:white;font-size:25px;padding:4px 8px}#nmAvatar{width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:grid;place-items:center;background:#c7f5d8;color:#075e54;font-weight:900;font-size:18px}
+#nmHeadText{min-width:0;flex:1}#nmTitle{font-size:16px;font-weight:800}#nmStatus{font-size:11px;opacity:.8;margin-top:3px}#nmTop .nm-head-actions{display:flex;gap:12px}#nmTop .nm-head-actions button{border:0;background:transparent;color:#fff;font-size:20px;padding:5px}
+#nmNotice{font-size:11px;line-height:1.4;text-align:center;color:#e8f5e9;background:#174d43;padding:7px 12px}
+#nmMessages{flex:1;overflow:auto;padding:14px 12px;background-color:#0b211c;background-image:radial-gradient(#ffffff08 1px,transparent 1px);background-size:18px 18px;display:flex;flex-direction:column;gap:7px}
+.nm-msg{max-width:82%;padding:8px 10px 5px;border-radius:12px;color:#f7fff9;box-shadow:0 1px 1px #0003;overflow-wrap:anywhere;white-space:pre-wrap;font-size:14px;line-height:1.35}.nm-msg.out{align-self:flex-end;background:#075e54;border-top-right-radius:3px}.nm-msg.in{align-self:flex-start;background:#203b34;border-top-left-radius:3px}.nm-msg.guarant{border:1px solid #b6f52b99;background:#34472c;align-self:center;max-width:90%}.nm-msg-name{font-size:10px;color:#c6f5d9;font-weight:700;margin-bottom:3px}.nm-msg-time{font-size:9px;color:#c0d9ce;text-align:right;margin-top:4px}.nm-msg-tick{color:#9ee7d0;font-size:11px;margin-left:4px}
+#nmComposer{display:flex;align-items:center;gap:8px;padding:9px;background:#102d26;padding-bottom:max(9px,env(safe-area-inset-bottom))}#nmForm{display:flex;gap:8px;align-items:center;flex:1;min-width:0}#nmText{flex:1;min-width:0;padding:12px 15px;border:0;border-radius:24px;background:#f2f7f4;color:#15251e;font-size:15px;outline:none}#nmForm button{width:44px;height:44px;border:0;border-radius:50%;background:#20a879;color:white;font-size:18px;font-weight:800}
+.nm-call{display:flex;gap:7px;flex-wrap:wrap;padding:8px;background:#102d26}.nm-call button{border:1px solid #ffffff22;background:#174d43;color:#fff;border-radius:18px;padding:7px 10px;font-size:11px}.nm-call video{width:48%;max-height:115px;background:#000;border-radius:8px}
 .guarant-box{margin-top:20px;padding:14px;border:1px solid #b6f52b66;border-radius:14px}
 #guarantList button{display:block;width:100%;margin:6px 0;padding:10px}
 #guarantThread{max-height:300px;overflow:auto}
-#marketChatsSection{scroll-margin-top:90px}
+#marketChatsSection{scroll-margin-top:90px;position:fixed!important;right:18px;bottom:88px;z-index:99990;width:min(410px,calc(100vw - 28px));max-height:min(72vh,620px);overflow:auto;margin:0!important;box-shadow:0 18px 55px #0009;border:1px solid #b6f52b88;border-radius:18px;background:#0b1710}
+#marketChatsSection .section-head{position:sticky;top:0;z-index:2;background:#0b1710;padding:10px;border-bottom:1px solid #ffffff18}
+#marketChatsSection .section-head h2{font-size:17px}
+#marketChatsSection .market-chat-list{padding:10px}
+#marketChatsSection .notice{margin:10px}
+#marketChatsLauncher{position:fixed;right:20px;bottom:20px;z-index:99991;width:60px;height:60px;border:2px solid #b6f52b;border-radius:50%;background:#14220e;color:#d9ff8a;box-shadow:0 8px 24px #0009;font-size:25px;display:grid;place-items:center;cursor:pointer}
+#marketChatsLauncher:active{transform:scale(.96)}
+@media(max-width:520px){#marketChatsSection{right:10px;bottom:82px;width:calc(100vw - 20px);max-height:72vh}#marketChatsLauncher{right:16px;bottom:16px;width:56px;height:56px}}
 .market-chat-list{display:flex;flex-direction:column;gap:8px}
 .market-chat-item{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:13px;border:1px solid #ffffff20;border-radius:15px;background:#111b16;color:inherit;cursor:pointer}
 .market-chat-avatar{width:46px;height:46px;flex:0 0 46px;border-radius:50%;display:grid;place-items:center;background:#b6f52b;color:#14200b;font-size:20px;font-weight:900}
@@ -951,9 +954,10 @@ if (sel) new MutationObserver(() => {
 const API="https://nurs-danat-kg-1.onrender.com", $=id=>document.getElementById(id);
 async function auth(mode){try{const r=await fetch(API+"/api/auth/"+mode,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({login:$("mLogin").value.trim(),password:$("mPassword").value})});const d=await r.json();if(!r.ok)throw Error(d.error);localStorage.setItem("nurs_market_token",d.token);$("mAuthMsg").textContent="Кирдиңиз: "+d.name;}catch(e){$("mAuthMsg").textContent=e.message;}}
 $("mRegister")?.addEventListener("click",()=>auth("register"));$("mLoginBtn")?.addEventListener("click",()=>auth("login"));$("mLogout")?.addEventListener("click",()=>{localStorage.removeItem("nurs_market_token");$("mAuthMsg").textContent="Аккаунттан чыктыңыз";});
-window.NursMarketChat={async open(id){let panel=$("nursMarketChat");if(!panel){panel=document.createElement("section");panel.id="nursMarketChat";panel.innerHTML='<div style="display:flex;justify-content:space-between"><b>💬 Жеке чат · NURS GARANT</b><button id="nmClose">×</button></div><div id="nmNotice">Эскертүү: сатуучу, сатып алуучу жана NURS GARANT бул сүйлөшүүнү көрө алат.</div><div id="nmMessages"></div><form id="nmForm"><input id="nmText" maxlength="2000" placeholder="Билдирүү…" required><button>Жөнөтүү</button></form><div class="nm-call"><button id="nmCall" type="button">📹 Видео чалуу</button><button id="nmShare" type="button">🖥 Экран көрсөтүү</button><button id="nmHangup" type="button">Чалууну бүтүрүү</button><video id="nmLocal" autoplay muted playsinline></video><video id="nmRemote" autoplay playsinline></video></div>';document.body.append(panel);$("nmClose").onclick=()=>panel.remove();}
+window.NursMarketChat={async open(id){let panel=$("nursMarketChat");if(!panel){panel=document.createElement("section");panel.id="nursMarketChat";panel.innerHTML='<div id="nmTop"><button id="nmClose" type="button" aria-label="Артка">‹</button><div id="nmAvatar">N</div><div id="nmHeadText"><div id="nmTitle">Жеке сүйлөшүү</div><div id="nmStatus">онлайн чат</div></div><div class="nm-head-actions"><button id="nmCall" type="button" title="Видео чалуу">📹</button><button id="nmShare" type="button" title="Экран көрсөтүү">▣</button></div></div><div id="nmNotice">🔒 Эскертүү: сатуучу, сатып алуучу жана NURS GARANT бул сүйлөшүүнү көрө алат.</div><div id="nmMessages" aria-live="polite"></div><div id="nmComposer"><form id="nmForm"><input id="nmText" maxlength="2000" placeholder="Билдирүү жазыңыз…" autocomplete="off" required><button aria-label="Жөнөтүү">➤</button></form></div><div class="nm-call"><button id="nmHangup" type="button">Чалууну бүтүрүү</button><video id="nmLocal" autoplay muted playsinline></video><video id="nmRemote" autoplay playsinline></video></div>';document.body.append(panel);$("nmClose").onclick=()=>{if(panel._timer)clearInterval(panel._timer);panel.remove();};}
 const token=localStorage.getItem("nurs_market_token"), box=$("nmMessages");
-const refresh=async()=>{const r=await fetch(API+"/api/market/chats/"+id+"/messages",{headers:{Authorization:"Bearer "+token}}),d=await r.json();if(!r.ok)throw Error(d.error);box.replaceChildren(...d.items.map(m=>{const p=document.createElement("p");p.textContent=m.sender_name+": "+m.body;return p;}));box.scrollTop=box.scrollHeight;};
+let myRole="buyer", peerName="Сүйлөшүү";try{const cr=await fetch(API+"/api/market/chats",{headers:{Authorization:"Bearer "+token}}),cd=await cr.json(),chat=(cd.items||[]).find(x=>x.id===id);if(chat){myRole=chat.role;peerName=myRole==="buyer"?chat.sellerName:chat.buyerName;}}catch(_){}$("nmTitle").textContent=peerName;$("nmAvatar").textContent=(peerName||"N").trim().charAt(0).toUpperCase();
+const refresh=async()=>{const r=await fetch(API+"/api/market/chats/"+id+"/messages",{headers:{Authorization:"Bearer "+token}}),d=await r.json();if(!r.ok)throw Error(d.error);const wasNearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<90;box.replaceChildren(...d.items.map(m=>{const p=document.createElement("div");p.className="nm-msg "+(m.sender_role==="guarant"?"guarant":m.sender_role===myRole?"out":"in");if(m.sender_role==="guarant"){const n=document.createElement("div");n.className="nm-msg-name";n.textContent="🛡 "+m.sender_name;p.append(n);}const body=document.createElement("div");body.textContent=m.body;p.append(body);const tm=document.createElement("div");tm.className="nm-msg-time";const dt=m.created_at?new Date(m.created_at):null;tm.textContent=dt&&!isNaN(dt)?dt.toLocaleTimeString("ky-KG",{hour:"2-digit",minute:"2-digit"}):"";if(m.sender_role===myRole)tm.innerHTML+=' <span class="nm-msg-tick">✓✓</span>';p.append(tm);return p;}));if(wasNearBottom)box.scrollTop=box.scrollHeight;};
 await refresh();if(panel._timer)clearInterval(panel._timer);panel._timer=setInterval(()=>refresh().catch(()=>{}),3000);
 $("nmForm").onsubmit=async e=>{e.preventDefault();const body=$("nmText").value.trim();const r=await fetch(API+"/api/market/chats/"+id+"/messages",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({body})}),d=await r.json();if(!r.ok)return alert(d.error);$("nmText").value="";refresh();};
 let socket=null,pc=null,localStream=null,remoteStream=null;
@@ -977,8 +981,10 @@ $("nmHangup").onclick=()=>{socket?.emit("private:signal",{type:"hangup"});stopCa
 }};
 // WhatsApp-style inbox: бардык жеке сүйлөшүүлөр бир "Чаттар" бөлүмүндө.
 const chatsSection=$("marketChatsSection"), chatsList=$("marketChatsList"), chatsAuth=$("marketChatsAuth");
-const openChats=()=>{chatsSection.style.display="block";chatsSection.scrollIntoView({behavior:"smooth",block:"start"});loadMarketChats();};
-$("openChatsTab")?.addEventListener("click",openChats);
+const launcher=document.createElement("button");launcher.id="marketChatsLauncher";launcher.type="button";launcher.title="Жеке чаттар";launcher.setAttribute("aria-label","Жеке чаттарды ачуу");launcher.textContent="💬";document.body.append(launcher);
+const closeChats=document.createElement("button");closeChats.type="button";closeChats.className="btn light";closeChats.textContent="×";closeChats.setAttribute("aria-label","Чаттарды жабуу");closeChats.style.cssText="padding:5px 12px;font-size:20px";closeChats.onclick=()=>{chatsSection.style.display="none";};chatsSection.querySelector(".section-head")?.append(closeChats);
+const openChats=()=>{chatsSection.style.display="block";loadMarketChats();};
+launcher.addEventListener("click",()=>{if(chatsSection.style.display!=="none"&&chatsSection.style.display!=""){chatsSection.style.display="none";}else openChats();});
 $("refreshMarketChats")?.addEventListener("click",loadMarketChats);
 async function loadMarketChats(){
  const token=localStorage.getItem("nurs_market_token");
