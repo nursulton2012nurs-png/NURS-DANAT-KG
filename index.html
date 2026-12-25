@@ -173,7 +173,9 @@ button,.package,.game-card{transition:background-color .18s,border-color .18s,bo
     const info=node("div","ha-info"), price=node("div","ha-price",`${x.price||"Баасы көрсөтүлгөн эмес"} сом`), desc=node("div","ha-desc",x.text||"Free Fire аккаунту");
     const call=node("a","ha-call","Сатуучуга байланышуу");
     if(x.phone){call.href="tel:"+String(x.phone).replace(/[^+\d]/g,"");} else {call.href="#";call.addEventListener("click",e=>e.preventDefault());}
-    info.append(price,desc,call); card.append(img,info); return card;
+    const chat=node("button","ha-call","💬 Сатуучуга жазуу");
+    chat.type="button"; chat.onclick=async()=>{const t=localStorage.getItem("nurs_market_token");if(!t){document.getElementById("aOpen")?.click();document.getElementById("mAuthMsg").textContent="Чат үчүн катталыңыз же кириңиз.";return;}try{const r=await fetch(API_BASE+"/api/market/chats",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify({listingId:x.id})});const d=await r.json();if(!r.ok)throw Error(d.error);window.NursMarketChat.open(d.chat.id);}catch(e){alert(e.message);}};
+    info.append(price,desc,call,chat); card.append(img,info); return card;
    }));
   } catch(e){root.replaceChildren(node("div","ha-empty","Аккаунттар азыр жүктөлбөй жатат. Кийин кайра аракет кылыңыз."));}
  }
@@ -370,11 +372,11 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 </style>`);
 document.body.insertAdjacentHTML("beforeend", `<button id="aOpen">🛒 Акаунттар</button><div id="aBox" hidden>
 <div><button id="aClose">Жабуу</button></div>
-<div><b>Акаунтуңузду сатыңыз</b><input id="aImg" type="file" accept="image/*"><input id="aPrice" type="number" inputmode="numeric" placeholder="Баасы (сом)"><input id="aPhone" type="tel" placeholder="Телефон номериңиз"><textarea id="aText" rows="3" maxlength="600" placeholder="Сүрөттөмө: деңгээли, скиндери…"></textarea><div>Номериңиз баарына көрүнөт. Акаунттун паролун жазбаңыз.</div><button id="aSend">Жарыялоо</button><div id="aMsg" role="alert"></div></div>
+<div class="market-auth"><b>🔐 Чат жана жарыя үчүн аккаунт</b><input id="mLogin" placeholder="Логин" autocomplete="username"><input id="mPassword" type="password" placeholder="Пароль" autocomplete="current-password"><button id="mRegister" type="button">Катталуу</button> <button id="mLoginBtn" type="button">Кирүү</button> <button id="mLogout" type="button">Чыгуу</button><div id="mAuthMsg"></div><small>Маанилүү: NURS GARANT бул чаттарды көрүп, сүйлөшүүгө катыша аларын эки тарап тең билет.</small></div><hr><div><b>Акаунтуңузду сатыңыз</b><input id="aImg" type="file" accept="image/*"><input id="aPrice" type="number" inputmode="numeric" placeholder="Баасы (сом)"><input id="aPhone" type="tel" placeholder="Телефон номериңиз"><textarea id="aText" rows="3" maxlength="600" placeholder="Сүрөттөмө: деңгээли, скиндери…"></textarea><div>Номериңиз баарына көрүнөт. Акаунттун паролун жазбаңыз.</div><button id="aSend">Жарыялоо</button><div id="aMsg" role="alert"></div></div>
 <div id="aList"></div></div>`);
 const $ = id => document.getElementById(id);
 async function api(path, body) {
-  const r = await fetch(API + path, { method: body ? "POST" : "GET", body: body && JSON.stringify(body), headers: { ...(body && { "Content-Type": "application/json" }) } });
+  const r = await fetch(API + path, { method: body ? "POST" : "GET", body: body && JSON.stringify(body), headers: { ...(body && { "Content-Type": "application/json" }), ...(localStorage.getItem("nurs_market_token") ? { "Authorization": "Bearer " + localStorage.getItem("nurs_market_token") } : {}) } });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || "Сервер жооп берген жок");
   return d;
@@ -913,5 +915,54 @@ if (sel) new MutationObserver(() => {
 }).observe(sel, { childList: true, characterData: true, subtree: true });
 })();
 </script>
+
+<style>
+.market-auth{padding:12px;border:1px solid #b6f52b66;border-radius:14px;margin:12px 0;background:#0b1710}
+.market-auth input{display:block;width:100%;padding:12px;margin:7px 0;border-radius:10px}
+#nursMarketChat{position:fixed;z-index:99999;inset:4% 3%;background:#101512;color:white;border:1px solid #b6f52b;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px}
+#nmMessages{flex:1;overflow:auto;background:#080d0a;padding:10px;border-radius:10px}
+#nmForm{display:flex;gap:8px}#nmForm input{flex:1;min-width:0;padding:12px}
+#nmNotice{font-size:12px;color:#c8e9a8}.nm-call{display:flex;gap:8px;flex-wrap:wrap}.nm-call video{width:48%;max-height:150px;background:#000;border-radius:8px}
+.guarant-box{margin-top:20px;padding:14px;border:1px solid #b6f52b66;border-radius:14px}
+#guarantList button{display:block;width:100%;margin:6px 0;padding:10px}
+#guarantThread{max-height:300px;overflow:auto}
+</style>
+<script>
+(()=> {
+const API="https://nurs-danat-kg-1.onrender.com", $=id=>document.getElementById(id);
+async function auth(mode){try{const r=await fetch(API+"/api/auth/"+mode,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({login:$("mLogin").value.trim(),password:$("mPassword").value})});const d=await r.json();if(!r.ok)throw Error(d.error);localStorage.setItem("nurs_market_token",d.token);$("mAuthMsg").textContent="Кирдиңиз: "+d.name;}catch(e){$("mAuthMsg").textContent=e.message;}}
+$("mRegister")?.addEventListener("click",()=>auth("register"));$("mLoginBtn")?.addEventListener("click",()=>auth("login"));$("mLogout")?.addEventListener("click",()=>{localStorage.removeItem("nurs_market_token");$("mAuthMsg").textContent="Аккаунттан чыктыңыз";});
+window.NursMarketChat={async open(id){let panel=$("nursMarketChat");if(!panel){panel=document.createElement("section");panel.id="nursMarketChat";panel.innerHTML='<div style="display:flex;justify-content:space-between"><b>💬 Жеке чат · NURS GARANT</b><button id="nmClose">×</button></div><div id="nmNotice">Эскертүү: сатуучу, сатып алуучу жана NURS GARANT бул сүйлөшүүнү көрө алат.</div><div id="nmMessages"></div><form id="nmForm"><input id="nmText" maxlength="2000" placeholder="Билдирүү…" required><button>Жөнөтүү</button></form><div class="nm-call"><button id="nmCall" type="button">📹 Видео чалуу</button><button id="nmShare" type="button">🖥 Экран көрсөтүү</button><button id="nmHangup" type="button">Чалууну бүтүрүү</button><video id="nmLocal" autoplay muted playsinline></video><video id="nmRemote" autoplay playsinline></video></div>';document.body.append(panel);$("nmClose").onclick=()=>panel.remove();}
+const token=localStorage.getItem("nurs_market_token"), box=$("nmMessages");
+const refresh=async()=>{const r=await fetch(API+"/api/market/chats/"+id+"/messages",{headers:{Authorization:"Bearer "+token}}),d=await r.json();if(!r.ok)throw Error(d.error);box.replaceChildren(...d.items.map(m=>{const p=document.createElement("p");p.textContent=m.sender_name+": "+m.body;return p;}));box.scrollTop=box.scrollHeight;};
+await refresh();if(panel._timer)clearInterval(panel._timer);panel._timer=setInterval(()=>refresh().catch(()=>{}),3000);
+$("nmForm").onsubmit=async e=>{e.preventDefault();const body=$("nmText").value.trim();const r=await fetch(API+"/api/market/chats/"+id+"/messages",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({body})}),d=await r.json();if(!r.ok)return alert(d.error);$("nmText").value="";refresh();};
+let socket=null,pc=null,localStream=null,remoteStream=null;
+const stopCall=()=>{if(pc){pc.close();pc=null;}if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null;}if(socket){socket.disconnect();socket=null;} $("nmLocal").srcObject=null;$("nmRemote").srcObject=null;};
+const startCall=async()=>{try{
+ if(!window.io)throw Error("Чалуу модулу жүктөлгөн жок");
+ socket=io(API,{transports:["websocket","polling"]});
+ socket.on("connect",()=>socket.emit("private:join",{chatId:id,token},async ack=>{if(!ack?.ok){alert(ack?.error||"Чалууга уруксат жок");return;}
+ pc=new RTCPeerConnection({iceServers:ack.ice||[{urls:"stun:stun.l.google.com:19302"}]});
+ remoteStream=new MediaStream();$("nmRemote").srcObject=remoteStream;
+ pc.ontrack=e=>e.streams[0].getTracks().forEach(t=>remoteStream.addTrack(t));
+ pc.onicecandidate=e=>{if(e.candidate)socket.emit("private:signal",{type:"candidate",data:e.candidate});};
+ socket.on("private:signal",async m=>{try{if(m.type==="offer"){await pc.setRemoteDescription(m.data);const a=await pc.createAnswer();await pc.setLocalDescription(a);socket.emit("private:signal",{type:"answer",data:pc.localDescription});}else if(m.type==="answer"){await pc.setRemoteDescription(m.data);}else if(m.type==="candidate"&&m.data){await pc.addIceCandidate(m.data);}else if(m.type==="hangup"){stopCall();}}catch(err){console.warn("WebRTC",err);}});
+ localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:true});$("nmLocal").srcObject=localStream;localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
+ if(ack.offerer){const offer=await pc.createOffer();await pc.setLocalDescription(offer);socket.emit("private:signal",{type:"offer",data:pc.localDescription});}
+ }));
+ }catch(e){alert("Видео чалуу ачылган жок: "+e.message);stopCall();}};
+$("nmCall").onclick=startCall;
+$("nmShare").onclick=async()=>{try{if(!pc)throw Error("Адегенде видео чалууну баштаңыз");const display=await navigator.mediaDevices.getDisplayMedia({video:true});const track=display.getVideoTracks()[0];const sender=pc.getSenders().find(x=>x.track?.kind==="video");if(sender)await sender.replaceTrack(track);else pc.addTrack(track,display);$("nmLocal").srcObject=display;track.onended=()=>{const cam=localStream?.getVideoTracks()[0];if(cam&&sender)sender.replaceTrack(cam);$("nmLocal").srcObject=localStream;};}catch(e){alert("Экран көрсөтүү мүмкүн болгон жок: "+e.message);}};
+$("nmHangup").onclick=()=>{socket?.emit("private:signal",{type:"hangup"});stopCall();};
+}};
+const admin=document.querySelector(".admin");if(admin){const box=document.createElement("div");box.className="guarant-box";box.innerHTML='<h3>🛡 NURS GARANT — бардык жеке чаттар</h3><p>Эки тарап гарант сүйлөшүүнү көрө аларын жана катыша аларын билет.</p><input id="guarantToken" type="password" autocomplete="off" placeholder="Renderдеги GUARANT_ADMIN_TOKEN"><button id="guarantLoad">Чаттарды көрүү</button><div id="guarantList"></div><div id="guarantThread"></div>';admin.append(box);
+const req=async(path,method="GET",body)=>{const r=await fetch(API+path,{method,headers:{Authorization:"Bearer "+$("guarantToken").value,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined}),d=await r.json();if(!r.ok)throw Error(d.error);return d;};
+$("guarantLoad").onclick=async()=>{try{const d=await req("/api/admin/guarant/chats");$("guarantList").replaceChildren(...d.items.map(c=>{const b=document.createElement("button");b.textContent=c.buyerName+" ↔ "+c.sellerName;b.onclick=()=>open(c.id);return b;}));}catch(e){$("guarantList").textContent=e.message;}};
+async function open(id){const d=await req("/api/admin/guarant/chats/"+id+"/messages");$("guarantThread").replaceChildren(...d.items.map(m=>{const p=document.createElement("p");p.textContent=m.sender_name+": "+m.body;return p;}));const f=document.createElement("form"),i=document.createElement("input"),b=document.createElement("button");i.placeholder="Гарант катары жооп…";i.required=true;b.textContent="Жөнөтүү";f.append(i,b);f.onsubmit=async e=>{e.preventDefault();try{await req("/api/admin/guarant/chats/"+id+"/messages","POST",{body:i.value});open(id);}catch(x){alert(x.message);}};$("guarantThread").append(f);}
+}
+})();
+</script>
+
 </body>
 </html>

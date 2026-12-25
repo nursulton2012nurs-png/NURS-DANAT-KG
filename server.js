@@ -305,7 +305,10 @@ app.get("/api/accounts", async (req, res, next) => {
 app.post("/api/accounts", accLimiter, async (req, res, next) => {
   try {
     const { image, price, phone, text } = req.body || {};
-    const data = { image, price: Number(price), phone: String(phone || "").trim(), text: String(text || "").trim() };
+    const walletKeyForListing = wRead(req);
+    const seller = walletKeyForListing ? await wGet(walletKeyForListing) : null;
+    const data = { image, price: Number(price), phone: String(phone || "").trim(), text: String(text || "").trim(),
+      sellerKey: seller?.key || null, sellerName: seller?.name || null };
     if (typeof image !== "string" || image.length > 400000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(image)) return res.status(400).json({ error: "Сүрөт тандаңыз" });
     if (!(data.price > 0 && data.price < 1e7) || !/^\+?[0-9 ]{9,16}$/.test(data.phone) || data.text.length < 5 || data.text.length > 600) return res.status(400).json({ error: "Баасын, номерди жана сүрөттөмөнү туура жазыңыз" });
     const id = crypto.randomUUID();
@@ -400,6 +403,98 @@ app.post("/api/promo", wAuth, rateLimit({ windowMs: 600000, limit: 5 }), async (
   } catch (e) { next(e); }
 });
 app.get("/api/me", wAuth, (req, res) => res.json({ name: req.wallet.name, balance: req.wallet.balance }));
+
+// ===== Жеке чат жана гарант: катышуучуларга ачык билдирүү =====
+const GUARANT_ADMIN_TOKEN = process.env.GUARANT_ADMIN_TOKEN || "";
+const safeEqual = (a, b) => {
+  const x = Buffer.from(String(a || "")), y = Buffer.from(String(b || ""));
+  return x.length === y.length && x.length > 0 && crypto.timingSafeEqual(x, y);
+};
+function guarantOnly(req, res, next) {
+  const token = req.headers.authorization?.replace(/^Bearer\s+/i, "") || "";
+  if (!GUARANT_ADMIN_TOKEN || !safeEqual(token, GUARANT_ADMIN_TOKEN))
+    return res.status(401).json({ error: "Гарант токени туура эмес" });
+  next();
+}
+let dmReady;
+const dmDb = () => pool && (dmReady ||= (async () => {
+  await pool.query(`CREATE TABLE IF NOT EXISTS market_chats (
+    id text PRIMARY KEY, listing_id text NOT NULL, buyer_key text NOT NULL,
+    seller_key text NOT NULL, buyer_name text NOT NULL, seller_name text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
+    UNIQUE(listing_id,buyer_key))`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS market_messages (
+    id bigserial PRIMARY KEY, chat_id text NOT NULL REFERENCES market_chats(id) ON DELETE CASCADE,
+    sender_key text NOT NULL, sender_name text NOT NULL, sender_role text NOT NULL,
+    body text NOT NULL, created_at timestamptz NOT NULL DEFAULT now())`);
+  await pool.query("CREATE INDEX IF NOT EXISTS market_messages_chat_idx ON market_messages(chat_id,id)");
+})());
+const dmMemChats = new Map(), dmMemMessages = new Map();
+const chatMember = (c, key) => c && (c.buyer_key === key || c.seller_key === key);
+async function getDmChat(id) {
+  await dmDb();
+  return pool ? (await pool.query("SELECT * FROM market_chats WHERE id=$1", [id])).rows[0] : dmMemChats.get(id);
+}
+app.post("/api/market/chats", wAuth, chatLimiter, async (req,res,next) => {
+ try {
+  const listingId=String(req.body?.listingId||"");
+  await accDb(); await dmDb();
+  const listing=pool ? (await pool.query("SELECT data FROM accounts WHERE id=$1 AND approved=true",[listingId])).rows[0]?.data : accMem.get(listingId)?.data;
+  if(!listing?.sellerKey) return res.status(409).json({error:"Бул эски жарыяда сатуучунун сайт аккаунту жок. Сатуучу жаңы жарыя түзүшү керек."});
+  if(listing.sellerKey===req.wallet.key) return res.status(400).json({error:"Өз жарыяңызга чат ачылбайт"});
+  let chat;
+  if(pool) {
+   const id=crypto.randomUUID();
+   const r=await pool.query(`INSERT INTO market_chats(id,listing_id,buyer_key,seller_key,buyer_name,seller_name)
+    VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(listing_id,buyer_key) DO UPDATE SET updated_at=now() RETURNING *`,
+    [id,listingId,req.wallet.key,listing.sellerKey,req.wallet.name,listing.sellerName||"Сатуучу"]);
+   chat=r.rows[0];
+  } else {
+   chat=[...dmMemChats.values()].find(c=>c.listing_id===listingId&&c.buyer_key===req.wallet.key);
+   if(!chat){chat={id:crypto.randomUUID(),listing_id:listingId,buyer_key:req.wallet.key,seller_key:listing.sellerKey,buyer_name:req.wallet.name,seller_name:listing.sellerName||"Сатуучу"};dmMemChats.set(chat.id,chat);}
+  }
+  res.json({chat:{id:chat.id,listingId:chat.listing_id,buyerName:chat.buyer_name,sellerName:chat.seller_name}});
+ } catch(e){next(e);}
+});
+app.get("/api/market/chats", wAuth, async(req,res,next)=>{
+ try {
+  await dmDb();
+  const rows=pool?(await pool.query("SELECT * FROM market_chats WHERE buyer_key=$1 OR seller_key=$1 ORDER BY updated_at DESC",[req.wallet.key])).rows:[...dmMemChats.values()].filter(c=>chatMember(c,req.wallet.key));
+  res.json({items:rows.map(c=>({id:c.id,listingId:c.listing_id,buyerName:c.buyer_name,sellerName:c.seller_name,role:c.buyer_key===req.wallet.key?"buyer":"seller"}))});
+ }catch(e){next(e);}
+});
+app.get("/api/market/chats/:id/messages", wAuth, async(req,res,next)=>{
+ try {
+  const c=await getDmChat(req.params.id); if(!chatMember(c,req.wallet.key)) return res.status(403).json({error:"Бул чат сизге тиешелүү эмес"});
+  await dmDb();
+  const rows=pool?(await pool.query("SELECT sender_name,sender_role,body,created_at FROM market_messages WHERE chat_id=$1 ORDER BY id ASC LIMIT 300",[c.id])).rows:(dmMemMessages.get(c.id)||[]);
+  res.json({items:rows});
+ }catch(e){next(e);}
+});
+app.post("/api/market/chats/:id/messages", wAuth, chatLimiter, async(req,res,next)=>{
+ try {
+  const c=await getDmChat(req.params.id); if(!chatMember(c,req.wallet.key)) return res.status(403).json({error:"Бул чат сизге тиешелүү эмес"});
+  const body=String(req.body?.body||"").trim().slice(0,2000); if(!body) return res.status(400).json({error:"Билдирүү бош"});
+  const row={sender_name:req.wallet.name,sender_role:c.buyer_key===req.wallet.key?"buyer":"seller",body,created_at:new Date().toISOString()};
+  await dmDb();
+  if(pool){await pool.query("INSERT INTO market_messages(chat_id,sender_key,sender_name,sender_role,body) VALUES($1,$2,$3,$4,$5)",[c.id,req.wallet.key,row.sender_name,row.sender_role,body]);await pool.query("UPDATE market_chats SET updated_at=now() WHERE id=$1",[c.id]);}
+  else {const a=dmMemMessages.get(c.id)||[];a.push(row);dmMemMessages.set(c.id,a);c.updated_at=row.created_at;}
+  res.json({ok:true});
+ }catch(e){next(e);}
+});
+app.get("/api/admin/guarant/chats", guarantOnly, async(_req,res,next)=>{
+ try {await dmDb();const rows=pool?(await pool.query("SELECT * FROM market_chats ORDER BY updated_at DESC LIMIT 200")).rows:[...dmMemChats.values()];res.json({items:rows.map(c=>({id:c.id,listingId:c.listing_id,buyerName:c.buyer_name,sellerName:c.seller_name}))});}
+ catch(e){next(e);}
+});
+app.get("/api/admin/guarant/chats/:id/messages", guarantOnly, async(req,res,next)=>{
+ try {const c=await getDmChat(req.params.id);if(!c)return res.status(404).json({error:"Чат табылган жок"});await dmDb();const rows=pool?(await pool.query("SELECT sender_name,sender_role,body,created_at FROM market_messages WHERE chat_id=$1 ORDER BY id ASC LIMIT 300",[c.id])).rows:(dmMemMessages.get(c.id)||[]);res.json({chat:{id:c.id,buyerName:c.buyer_name,sellerName:c.seller_name},items:rows});}
+ catch(e){next(e);}
+});
+app.post("/api/admin/guarant/chats/:id/messages", guarantOnly, async(req,res,next)=>{
+ try {const c=await getDmChat(req.params.id);if(!c)return res.status(404).json({error:"Чат табылган жок"});const body=String(req.body?.body||"").trim().slice(0,2000);if(!body)return res.status(400).json({error:"Билдирүү бош"});const row={sender_name:"NURS GARANT",sender_role:"guarant",body,created_at:new Date().toISOString()};await dmDb();if(pool){await pool.query("INSERT INTO market_messages(chat_id,sender_key,sender_name,sender_role,body) VALUES($1,'GUARANT_ADMIN','NURS GARANT','guarant',$2)",[c.id,body]);await pool.query("UPDATE market_chats SET updated_at=now() WHERE id=$1",[c.id]);}else{const a=dmMemMessages.get(c.id)||[];a.push(row);dmMemMessages.set(c.id,a);}res.json({ok:true});}
+ catch(e){next(e);}
+});
+
 app.post("/api/topup", wAuth, rateLimit({ windowMs: 600000, limit: 6 }), async (req, res, next) => {
   try {
     const amount = Math.round(Number(req.body?.amount)), receipt = req.body?.receipt;
@@ -832,6 +927,21 @@ function attachCalls(server, { origins }) {
     });
     s.on("signal", m => {
       if (m && room.has(s.id) && room.has(m.to)) io.to(m.to).emit("signal", { from: s.id, data: m.data });
+    });
+    s.on("private:join", async (payload, ack) => {
+      try {
+        const fakeReq = { headers: { authorization: "Bearer " + String(payload?.token || "") } };
+        const key = wRead(fakeReq), user = key && await wGet(key), chat = await getDmChat(String(payload?.chatId || ""));
+        if (!user || !chatMember(chat, key)) return ack?.({ error: "Бул жеке чалууга уруксат жок" });
+        if (s.data.privateChatId) s.leave("private:" + s.data.privateChatId);
+        s.data.privateChatId = chat.id; s.join("private:" + chat.id);
+        ack?.({ ok: true, ice: ice(), offerer: chat.buyer_key === key });
+      } catch { ack?.({ error: "Чалууга туташуу катасы" }); }
+    });
+    s.on("private:signal", payload => {
+      const chatId = s.data.privateChatId;
+      if (!chatId || !payload || !["offer","answer","candidate","hangup"].includes(payload.type)) return;
+      s.to("private:" + chatId).emit("private:signal", { type: payload.type, data: payload.data });
     });
     s.on("leave", leave);
     s.on("disconnect", leave);
