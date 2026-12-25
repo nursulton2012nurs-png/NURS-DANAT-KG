@@ -131,7 +131,7 @@ button,.package,.game-card{transition:background-color .18s,border-color .18s,bo
 <body>
 <header><div class="wrap top">
   <div class="brand"><div class="logo">N</div><div>NURS <span>DANAT KG</span></div></div>
-  <div class="topright"><div class="server" id="serverStatus">Сервер текшерилүүдө…</div><div class="balance">🟢 0 сом</div><button class="menu" type="button" onclick="document.getElementById('orderSection').scrollIntoView({behavior:'smooth'})">☰</button></div>
+  <div class="topright"><div class="server" id="serverStatus">Сервер текшерилүүдө…</div><div class="balance">🟢 0 сом</div><button class="menu" id="openChatsTab" type="button">💬 Чаттар</button><button class="menu" type="button" onclick="document.getElementById('orderSection').scrollIntoView({behavior:'smooth'})">☰</button></div>
 </div></header>
 <main class="wrap">
 <section class="hero"><div class="eyebrow">OFFICIAL TOP-UP STORE</div><h1>FREE FIRE<br><span>DIAMONDS & MORE</span></h1><p>Алмаздар, ваучерлер жана прокачка. Пакетти тандаңыз, оюн ID'иңизди текшериңиз жана заказ бериңиз.</p><div class="hero-tag">⚡ ТЕЗ · КООПСУЗ · ИШЕНИМДҮҮ</div></section>
@@ -182,6 +182,11 @@ button,.package,.game-card{transition:background-color .18s,border-color .18s,bo
  showAccounts();
 })();
 </script>
+<section class="section card" id="marketChatsSection" style="display:none">
+ <div class="section-head"><div><h2>💬 Чаттар</h2><div class="sub">Сатуучулар жана сатып алуучулар менен жеке сүйлөшүүлөр</div></div><button class="btn light" id="refreshMarketChats" type="button">↻ Жаңыртуу</button></div>
+ <div id="marketChatsAuth" class="notice">Чаттарды көрүү үчүн аккаунтка кириңиз.</div>
+ <div id="marketChatsList" class="market-chat-list"><div class="notice">Чаттар жүктөлө элек.</div></div>
+</section>
  <section class="section" id="gamesSection"><div class="section-head"><div><h2>Оюндар</h2><div class="sub">Оюнду тандаңыз — товарлар каталогу ачылат</div></div></div><div class="games-note">Free Fire азыр жеткиликтүү. Калган оюндар жакында кошулат.</div><div class="games-grid" id="gamesGrid"></div></section>
 <section class="section"><div class="section-head"><div><h2>Каталог</h2><div class="sub">Өзүңүзгө керектүү пакетти тандаңыз</div></div></div><div class="tabs" id="tabs"></div><div id="packages" class="grid"><div class="notice">Каталог жүктөлүүдө…</div></div><div id="catalogMessage" class="msg"></div><button class="btn light hidden" id="retryBtn" type="button">↻ Кайра жүктөө</button></section>
 <section class="section card" id="orderSection"><div class="section-head"><div><h2>Заказ берүү</h2><div class="sub">Оюн ID'иңизди текшерип, заказды түзүңүз</div></div></div><div class="selected" id="selectedPackage">Адегенде каталогдон пакет тандаңыз.</div><div class="order-layout"><div><div class="field"><label for="playerId">FREE FIRE ОЮН ID</label><input id="playerId" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="Оюн ID'иңизди жазыңыз"></div><button class="btn dark" id="validateBtn" type="button">ID текшерүү</button><div id="playerMessage" class="msg"></div><div class="field"><label for="nickname">ОЮНДАГЫ НИКНЕЙМ</label><input id="nickname" readonly placeholder="ID текшергенде автоматтык чыгат"></div></div><div><div class="notice">ID туура экенин текшергенден кийин гана заказ түзүлөт. Никнеймди сөзсүз карап чыгыңыз.</div><button class="btn" style="width:100%;margin-top:12px" id="orderBtn" type="button" disabled>Заказ түзүү →</button><div id="orderMessage" class="msg"></div><div id="paymentArea" class="hidden"><div class="notice" id="orderInfo"></div><div class="row" style="margin-top:10px"><button class="btn" id="payBtn" type="button">Finik төлөм</button><button class="btn light" id="statusBtn" type="button">Абалды текшерүү</button></div><div id="paymentMessage" class="msg"></div></div></div></div></section>
@@ -926,6 +931,11 @@ if (sel) new MutationObserver(() => {
 .guarant-box{margin-top:20px;padding:14px;border:1px solid #b6f52b66;border-radius:14px}
 #guarantList button{display:block;width:100%;margin:6px 0;padding:10px}
 #guarantThread{max-height:300px;overflow:auto}
+#marketChatsSection{scroll-margin-top:90px}
+.market-chat-list{display:flex;flex-direction:column;gap:8px}
+.market-chat-item{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:13px;border:1px solid #ffffff20;border-radius:15px;background:#111b16;color:inherit;cursor:pointer}
+.market-chat-avatar{width:46px;height:46px;flex:0 0 46px;border-radius:50%;display:grid;place-items:center;background:#b6f52b;color:#14200b;font-size:20px;font-weight:900}
+.market-chat-meta{min-width:0;flex:1}.market-chat-name{font-weight:900}.market-chat-preview{font-size:12px;color:#aeb9b0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}.market-chat-role{font-size:10px;color:#b6f52b;margin-top:3px}
 </style>
 <script>
 (()=> {
@@ -956,6 +966,28 @@ $("nmCall").onclick=startCall;
 $("nmShare").onclick=async()=>{try{if(!pc)throw Error("Адегенде видео чалууну баштаңыз");const display=await navigator.mediaDevices.getDisplayMedia({video:true});const track=display.getVideoTracks()[0];const sender=pc.getSenders().find(x=>x.track?.kind==="video");if(sender)await sender.replaceTrack(track);else pc.addTrack(track,display);$("nmLocal").srcObject=display;track.onended=()=>{const cam=localStream?.getVideoTracks()[0];if(cam&&sender)sender.replaceTrack(cam);$("nmLocal").srcObject=localStream;};}catch(e){alert("Экран көрсөтүү мүмкүн болгон жок: "+e.message);}};
 $("nmHangup").onclick=()=>{socket?.emit("private:signal",{type:"hangup"});stopCall();};
 }};
+// WhatsApp-style inbox: бардык жеке сүйлөшүүлөр бир "Чаттар" бөлүмүндө.
+const chatsSection=$("marketChatsSection"), chatsList=$("marketChatsList"), chatsAuth=$("marketChatsAuth");
+const openChats=()=>{chatsSection.style.display="block";chatsSection.scrollIntoView({behavior:"smooth",block:"start"});loadMarketChats();};
+$("openChatsTab")?.addEventListener("click",openChats);
+$("refreshMarketChats")?.addEventListener("click",loadMarketChats);
+async function loadMarketChats(){
+ const token=localStorage.getItem("nurs_market_token");
+ if(!token){chatsAuth.style.display="block";chatsAuth.textContent="Чаттарды көрүү үчүн жогорудагы аккаунт бөлүмүнөн катталыңыз же кириңиз.";chatsList.replaceChildren();return;}
+ chatsAuth.style.display="none";chatsList.textContent="Чаттар жүктөлүүдө…";
+ try{
+  const r=await fetch(API+"/api/market/chats",{headers:{Authorization:"Bearer "+token}}),d=await r.json();
+  if(!r.ok)throw Error(d.error||"Чаттарды жүктөө мүмкүн болгон жок");
+  if(!d.items?.length){chatsList.textContent="Азырынча чат жок. Аккаунт жарыясынан «Сатуучуга жазуу» баскычын басыңыз.";return;}
+  const rows=await Promise.all(d.items.map(async c=>{let last="Сүйлөшүүнү ачуу";try{const mr=await fetch(API+"/api/market/chats/"+encodeURIComponent(c.id)+"/messages",{headers:{Authorization:"Bearer "+token}});const md=await mr.json();if(mr.ok&&md.items?.length)last=md.items[md.items.length-1].body||last;}catch(_){}return {c,last};}));
+  chatsList.replaceChildren(...rows.map(({c,last})=>{const b=document.createElement("button");b.type="button";b.className="market-chat-item";const avatar=document.createElement("span");avatar.className="market-chat-avatar";avatar.textContent="💬";const meta=document.createElement("span");meta.className="market-chat-meta";const name=document.createElement("div");name.className="market-chat-name";name.textContent=c.role==="buyer"?c.sellerName:c.buyerName;const preview=document.createElement("div");preview.className="market-chat-preview";preview.textContent=last;const role=document.createElement("div");role.className="market-chat-role";role.textContent=c.role==="buyer"?"Сатып алуучу":"Сатуучу";meta.append(name,preview,role);b.append(avatar,meta);b.onclick=()=>window.NursMarketChat.open(c.id);return b;}));
+ }catch(e){chatsList.textContent=e.message;}
+}
+// Account sign-in updates inbox immediately; refresh while the inbox is open.
+$("mRegister")?.addEventListener("click",()=>setTimeout(loadMarketChats,500));
+$("mLoginBtn")?.addEventListener("click",()=>setTimeout(loadMarketChats,500));
+$("mLogout")?.addEventListener("click",()=>setTimeout(loadMarketChats,50));
+setInterval(()=>{if(chatsSection.style.display!=="none")loadMarketChats();},12000);
 const admin=document.querySelector(".admin");if(admin){const box=document.createElement("div");box.className="guarant-box";box.innerHTML='<h3>🛡 NURS GARANT — бардык жеке чаттар</h3><p>Эки тарап гарант сүйлөшүүнү көрө аларын жана катыша аларын билет.</p><input id="guarantToken" type="password" autocomplete="off" placeholder="Renderдеги GUARANT_ADMIN_TOKEN"><button id="guarantLoad">Чаттарды көрүү</button><div id="guarantList"></div><div id="guarantThread"></div>';admin.append(box);
 const req=async(path,method="GET",body)=>{const r=await fetch(API+path,{method,headers:{Authorization:"Bearer "+$("guarantToken").value,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined}),d=await r.json();if(!r.ok)throw Error(d.error);return d;};
 $("guarantLoad").onclick=async()=>{try{const d=await req("/api/admin/guarant/chats");$("guarantList").replaceChildren(...d.items.map(c=>{const b=document.createElement("button");b.textContent=c.buyerName+" ↔ "+c.sellerName;b.onclick=()=>open(c.id);return b;}));}catch(e){$("guarantList").textContent=e.message;}};
