@@ -360,4 +360,66 @@ document.querySelector(".inboxHint")?.replaceChildren("Билдирүүлөр с
 (async () => { await boot(); loadListings(); })();
 })();
 </script>
+<script>
+(() => {
+const E = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); k.flat().forEach(x => e.append(x)); return e; }, tok = () => localStorage.getItem("nm") || "";
+let adminToken = "", cfg = {};
+async function call(path, body, admin) {
+  const r = await fetch("/api/" + path, { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json", ...(tok() && { Authorization: "Bearer " + tok() }), ...(admin && { "X-Admin": adminToken }) }, body: body && JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(d.error || "Сервер жооп берген жок"), { field: d.field });
+  return d;
+}
+const M = (id, title, ...body) => { document.getElementById(id)?.remove(); const m = E("div", { id, className: "modal open" }, E("div", { className: "modalbox fm", style: "max-height:88vh;overflow:auto" }, E("div", { className: "modalhead" }, E("b", { textContent: title }), E("button", { textContent: "✕", onclick: () => m.remove() })), ...body)); document.body.append(m); return m; };
+async function shrink(file) {
+  const url = URL.createObjectURL(file), img = new Image(); img.src = url; await img.decode();
+  const k = Math.min(1, 1100 / Math.max(img.width, img.height)), c = E("canvas", { width: img.width * k, height: img.height * k });
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); return c.toDataURL("image/jpeg", 0.75);
+}
+// ---- Google ----
+fetch("/api/config").then(r => r.json()).then(c => { cfg = c; if (!c.google) return; document.head.append(E("script", { src: "https://accounts.google.com/gsi/client", async: true })); });
+new MutationObserver(() => {
+  const m = document.getElementById("authM");
+  if (!m || m.querySelector("#gBtn") || !cfg.google || !window.google?.accounts) return;
+  const box = E("div", { id: "gBtn", style: "margin-top:10px" }); m.querySelector("form").append(box);
+  google.accounts.id.initialize({ client_id: cfg.google, callback: async r => {
+    try { const d = await call("google", { credential: r.credential }); localStorage.setItem("nm", d.token); location.reload(); } catch (e) { toast(e.message); }
+  } });
+  google.accounts.id.renderButton(box, { theme: "outline", size: "large", text: "continue_with", width: 260 });
+}).observe(document.body, { childList: true, subtree: true });
+// ---- баланс ----
+async function wallet() {
+  if (!tok()) return toast("Адегенде кириңиз");
+  let w; try { w = await call("wallet"); } catch (e) { return toast(e.message); }
+  const er = {}, form = (fields, label, onSend) => {
+    const f = E("form"), box = E("div", { className: "er" });
+    f.append(...fields, box, E("button", { className: "btn", type: "submit", textContent: label }));
+    f.onsubmit = async ev => { ev.preventDefault(); box.textContent = ""; try { await onSend(); wallet(); toast("Жөнөтүлдү, админ текшерет"); } catch (e) { box.textContent = e.message; } };
+    return f;
+  };
+  const amt = E("input", { type: "number", placeholder: "Сумма (сом)" }), file = E("input", { type: "file", accept: "image/*" });
+  const amt2 = E("input", { type: "number", placeholder: "Сумма (эң аз 50)" }), req = E("input", { placeholder: "Реквизит: банк жана номер" });
+  const hist = E("div", {}, ...w.items.map(i => E("p", { textContent: `${i.kind === "topup" ? "➕ Толуктоо" : "➖ Чыгаруу"} ${i.amount} сом · ${({ waiting: "⏳ күтүүдө", approved: "✅ аткарылды", rejected: "❌ четке кагылды" })[i.status]}` })));
+  M("walM", "💰 Баланс", E("h2", { textContent: w.balance + " сом" }),
+    E("b", { textContent: "Толуктоо" }), E("p", { textContent: cfg.payInfo ? "Төлөм: " + cfg.payInfo : "Төлөм реквизити админден сураңыз." }),
+    form([amt, file], "Чекти жөнөтүү", async () => call("wallet/topup", { amount: amt.value, receipt: file.files[0] ? await shrink(file.files[0]) : null })),
+    E("b", { textContent: "Чыгарып алуу" }), form([amt2, req], "Суроо жөнөтүү", () => call("wallet/withdraw", { amount: amt2.value, requisites: req.value })),
+    E("b", { textContent: "Тарых" }), hist);
+}
+// ---- админ ----
+async function admin() {
+  adminToken = adminToken || prompt("Админ токен") || "";
+  let d; try { d = await call("admin/overview", null, true); } catch (e) { adminToken = ""; return toast(e.message); }
+  const act = (label, fn, cls = "btn") => E("button", { className: cls, textContent: label, onclick: async () => { try { await fn(); admin(); } catch (e) { toast(e.message); } } });
+  M("admM", "🛡 Админ",
+    E("b", { textContent: `Күтүүдө: ${d.tx.length}` }),
+    ...d.tx.map(t => E("div", { style: "border:1px solid #ccd;border-radius:12px;padding:8px;margin:6px 0" }, E("p", { textContent: `${t.kind === "topup" ? "➕ Толуктоо" : "➖ Чыгаруу"} · ${t.name} · ${t.amount} сом${t.data.requisites ? " · " + t.data.requisites : ""}` }), t.data.receipt ? E("img", { src: t.data.receipt, style: "width:100%;border-radius:10px" }) : "", act("Ырастоо", () => call("admin/tx/" + t.id, { action: "approve" }, true)), act("Жок", () => call("admin/tx/" + t.id, { action: "reject" }, true), "btn soft"))),
+    E("b", { textContent: "Колдонуучулар" }), ...d.users.map(u => E("p", {}, `${u.name} · ${u.email} · ${u.balance} сом `, act(u.banned ? "Ачуу" : "Бөгөттөө", () => call(`admin/users/${u.id}/ban`, { banned: !u.banned }, true), "btn soft"))),
+    E("b", { textContent: "Жарыялар" }), ...d.listings.map(l => E("p", {}, `${l.title} · ${l.price} сом · ${l.seller} `, act("Өчүрүү", () => call(`admin/listings/${l.id}/delete`, {}, true), "btn soft"))));
+}
+const css = "position:fixed;z-index:50;padding:14px 18px;border-radius:30px;border:0;color:#fff;font-weight:800;box-shadow:0 8px 24px #0005;";
+document.body.append(E("button", { textContent: "💰 Баланс", style: css + "left:14px;bottom:76px;background:#0b8f5a", onclick: wallet }));
+document.querySelector("footer")?.append(E("a", { textContent: " · Админ", href: "#", onclick: e => { e.preventDefault(); admin(); } }));
+})();
+</script>
 </body></html>
