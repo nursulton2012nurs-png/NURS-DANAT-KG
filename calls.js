@@ -1,39 +1,61 @@
 (() => {
-const API = "https://nurs-danat-kg-1.onrender.com";
+const API = "https://nurs-danat-kg-1.onrender.com", KEY = "nursCallToken";
 document.head.insertAdjacentHTML("beforeend", `<style>
-#cOpen{position:fixed;left:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:40}
-#cBox{position:fixed;inset:0;z-index:100;background:#f6f7fb;color:#171923;overflow:auto;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+#cOpen{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:50}
+#cBox{position:fixed;inset:0;z-index:100;background:var(--bg);overflow:auto;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
 #cBox [hidden],#cBox[hidden]{display:none!important}
 #cBox>div{max-width:720px;margin:0 auto 12px}
-#cBox button,#cOpen{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid #171923;background:#171923;color:#fff;font:inherit}
-#cBox input{width:100%;margin-bottom:8px;padding:12px;font:inherit;font-size:16px;background:#fff;color:#171923;border:1px solid var(--line);border-radius:10px}
+#cBox button,#cOpen{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--green);background:var(--panel2);color:var(--text);font:inherit}
+#cBox input{width:100%;margin-bottom:8px;padding:12px;font:inherit;font-size:16px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px}
 .cRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cRow>span{flex:1}
 .cUser{padding:8px 0;border-bottom:1px solid var(--line)}
 #cGrid{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
-#cGrid figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+#cGrid figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 #cGrid video{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#000}
 #cGrid figcaption{padding:4px 8px}
-#cBox button.cRed{background:#ff6b6b;border-color:#ff6b6b;color:#000}
+#cBox button.cRed{background:var(--red);border-color:var(--red);color:#000}
 </style>`);
-document.body.insertAdjacentHTML("beforeend", `<button id="cOpen">🎙 Сүйлөшүү</button>
+document.body.insertAdjacentHTML("beforeend", `<button id="cOpen">📞 Чалуу</button>
 <div id="cBox" hidden>
-<div class="cRow"><span>NURS DANAT сүйлөшүү</span><button id="cClose">Жабуу</button></div>
+<div class="cRow"><span id="cMe">NURS DANAT чалуу</span><button id="cOut" hidden>Аккаунттан чыгуу</button><button id="cClose">Жабуу</button></div>
 <div id="cMsg" role="status"></div>
-<div id="cWho"></div>
-<div id="cAuth"><input id="cName" maxlength="20" placeholder="Атыңыз"><button id="cIn">Кошулуу</button></div>
-<div id="cLive" hidden><div id="cGrid"></div><p class="cRow"><button id="cMic">Микрофонду өчүрүү</button><button id="cCam">Камераны күйгүзүү</button><button id="cEnd" class="cRed">Чыгуу</button></p></div></div>`);
+<div id="cAuth"><input id="cName" placeholder="Атыңыз" autocomplete="username"><input id="cPass" type="password" placeholder="Сырсөз (кеминде 6)" autocomplete="current-password"><div class="cRow"><button id="cIn">Кирүү</button><button id="cReg">Катталуу</button></div></div>
+<div id="cRing" class="cRow" hidden><span id="cFrom"></span><button id="cYes">Кабыл алуу</button><button id="cNo" class="cRed">Четке кагуу</button></div>
+<div id="cLive" hidden><div id="cGrid"></div><p class="cRow"><button id="cMic">Микрофонду өчүрүү</button><button id="cCam">Камераны өчүрүү</button><button id="cEnd" class="cRed">Чалууну бүтүрүү</button></p></div>
+<div id="cList" hidden></div></div>`);
 const $ = id => document.getElementById(id), peers = new Map();
-let socket, local, ice, names = [], busy = false;
+let socket, me, ice, local, invite, busy = false;
 const say = t => $("cMsg").textContent = t || "";
+const store = { get: () => { try { return localStorage.getItem(KEY) || ""; } catch { return ""; } }, set: v => { try { localStorage.setItem(KEY, v); } catch {} } };
 
 function connect() {
   if (socket) return;
-  if (!window.io) return say("Жүктөлгөн жок, баракты жаңыртыңыз");
+  if (!window.io) return say("Socket.IO жүктөлгөн жок, баракты жаңыртыңыз");
   say("Серверге туташууда…");
-  socket = io(API);
+  socket = io(API, { auth: cb => cb({ token: store.get() }) });
   socket.on("connect", () => say(""));
   socket.on("connect_error", () => say("Сервер ойгонууда, күтө туруңуз…"));
-  socket.on("room", l => { names = l; $("cWho").textContent = l.length ? "🟢 Азыр сүйлөшүүдө: " + l.map(u => u.name).join(", ") : "Азырынча эч ким жок."; });
+  socket.on("ready", d => { me = d.name; ice = d.ice; store.set(d.token); $("cMe").textContent = me; $("cAuth").hidden = true; $("cList").hidden = $("cOut").hidden = false; });
+  socket.on("online", users => {
+    const others = users.filter(u => u.name !== me);
+    $("cList").replaceChildren(...others.map(u => {
+      const row = document.createElement("div"), n = document.createElement("span");
+      row.className = "cRow cUser"; n.textContent = "🟢 " + u.name + (u.busy ? " (бош эмес)" : ""); row.append(n);
+      for (const [label, video] of [["Аудио", false], ["Видео", true]]) {
+        const b = document.createElement("button"); b.textContent = local ? "Кошуу" : label; b.disabled = u.busy; b.onclick = () => call(u.name, video);
+        row.append(b); if (local) break;
+      }
+      return row;
+    }));
+    if (!others.length) $("cList").textContent = "Азырынча башка эч ким онлайн эмес.";
+  });
+  socket.on("invite", d => {
+    if (local || invite || busy) return socket.emit("reject", d);
+    invite = d; $("cFrom").textContent = `${d.from}: ${d.video ? "видео" : "аудио"} чалуу`;
+    $("cRing").hidden = $("cBox").hidden = false; navigator.vibrate?.([400, 200, 400]);
+  });
+  socket.on("cancel", id => { if (invite?.room === id) { invite = null; $("cRing").hidden = true; say("Өткөрүлгөн чалуу"); } });
+  socket.on("rejected", n => say(n + " четке какты"));
   socket.on("signal", async ({ from, data }) => {
     if (!local) return;
     const p = peer(from);
@@ -46,7 +68,9 @@ function connect() {
     } catch (e) { console.error(e); say("Байланыш катасы"); }
   });
   socket.on("left", drop);
-  socket.on("disconnect", () => { stop(); say("Байланыш үзүлдү, кайра кошулуңуз"); });
+  socket.on("ended", () => { stop(); say("Чалуу аяктады"); });
+  socket.on("kicked", () => { stop(); say("Аккаунт башка түзмөктөн ачылды"); });
+  socket.on("disconnect", () => { stop(); invite = null; $("cRing").hidden = true; say("Байланыш үзүлдү"); });
 }
 const send = (to, data) => socket.emit("signal", { to, data });
 function tile(name, stream, muted) {
@@ -55,8 +79,7 @@ function tile(name, stream, muted) {
 }
 function peer(name) {
   if (peers.has(name)) return peers.get(name);
-  const label = names.find(u => u.id === name)?.name || "Конок";
-  const pc = new RTCPeerConnection({ iceServers: ice }), stream = new MediaStream(), el = tile(label, stream, false), p = { pc, el, queue: [] };
+  const pc = new RTCPeerConnection({ iceServers: ice }), stream = new MediaStream(), el = tile(name, stream, false), p = { pc, el, queue: [] };
   peers.set(name, p);
   local.getTracks().forEach(t => pc.addTrack(t, local));
   pc.onicecandidate = e => e.candidate && send(name, { ice: e.candidate });
@@ -66,37 +89,50 @@ function peer(name) {
   return p;
 }
 function drop(name) { const p = peers.get(name); if (p) { p.pc.close(); p.el.remove(); peers.delete(name); } }
+async function media(video) {
+  if (local) return true;
+  try {
+    local = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true }, video: video && { facingMode: "user", width: { ideal: 640 } } });
+  } catch { say("Камерага/микрофонго уруксат бериңиз"); return false; }
+  tile("Сиз", local, true); $("cLive").hidden = false; $("cCam").hidden = !video;
+  $("cMic").textContent = "Микрофонду өчүрүү"; $("cCam").textContent = "Камераны өчүрүү";
+  return true;
+}
 function stop() {
   [...peers.keys()].forEach(drop);
   local?.getTracks().forEach(t => t.stop()); local = null;
-  $("cGrid").replaceChildren(); $("cLive").hidden = true; $("cAuth").hidden = false;
+  $("cGrid").replaceChildren(); $("cLive").hidden = true;
 }
-$("cIn").onclick = async () => {
-  const name = $("cName").value.trim();
-  if (busy || local) return;
-  if (name.length < 2) return say("Атыңызды жазыңыз");
-  connect(); if (!socket?.connected) return say("Сервер туташканда кайра басыңыз");
-  busy = true;
-  const audio = { echoCancellation: true };
-  try {
-    local = await navigator.mediaDevices.getUserMedia({ audio, video: { facingMode: "user", width: { ideal: 480 } } })
-      .catch(() => navigator.mediaDevices.getUserMedia({ audio }));
-  } catch { busy = false; return say("Микрофонго уруксат бериңиз"); }
-  local.getVideoTracks().forEach(t => t.enabled = false);
-  $("cCam").hidden = !local.getVideoTracks().length;
-  $("cMic").textContent = "Микрофонду өчүрүү"; $("cCam").textContent = "Камераны күйгүзүү";
-  socket.emit("join", name, async r => {
-    busy = false;
-    if (r.error) { stop(); return say(r.error); }
-    ice = r.ice; say(""); tile("Сиз", local, true); $("cLive").hidden = false; $("cAuth").hidden = true;
-    for (const u of r.peers) { const { pc } = peer(u.id); await pc.setLocalDescription(await pc.createOffer()); send(u.id, { sdp: pc.localDescription }); }
+async function call(to, video) {
+  if (busy) return; busy = true;
+  const fresh = !local;
+  if (await media(video)) socket.emit("call", { to, video }, r => {
+    say(r.error || "Чалынууда: " + to);
+    if (r.error && fresh) stop();
   });
+  busy = false;
+}
+$("cYes").onclick = async () => {
+  const d = invite; if (!d || busy) return; busy = true;
+  if (await media(d.video)) {
+    socket.emit("accept", d, async r => {
+      if (r.error) { stop(); return say(r.error); }
+      for (const n of r.peers) { const { pc } = peer(n); await pc.setLocalDescription(await pc.createOffer()); send(n, { sdp: pc.localDescription }); }
+    });
+    invite = null; $("cRing").hidden = true;
+  }
+  busy = false;
 };
+$("cNo").onclick = () => { if (invite) socket.emit("reject", invite); invite = null; $("cRing").hidden = true; };
 $("cEnd").onclick = () => { socket.emit("leave"); stop(); say(""); };
 const toggle = (btn, kind, label) => $(btn).onclick = () => {
   for (const t of local[kind]()) { t.enabled = !t.enabled; $(btn).textContent = label + (t.enabled ? " өчүрүү" : " күйгүзүү"); }
 };
 toggle("cMic", "getAudioTracks", "Микрофонду"); toggle("cCam", "getVideoTracks", "Камераны");
+const login = isNew => { connect(); socket?.emit("login", { name: $("cName").value, password: $("cPass").value, isNew }, r => { say(r.error); if (!r.error) $("cPass").value = ""; }); };
+$("cIn").onclick = () => login(false); $("cReg").onclick = () => login(true);
 $("cOpen").onclick = () => { $("cBox").hidden = false; connect(); };
-$("cClose").onclick = () => { if (local) return say("Адегенде «Чыгуу» басыңыз"); $("cBox").hidden = true; };
+$("cClose").onclick = () => { if (local) return say("Адегенде чалууну бүтүрүңүз"); $("cBox").hidden = true; };
+$("cOut").onclick = () => { store.set(""); location.reload(); };
+if (store.get()) connect();
 })();
