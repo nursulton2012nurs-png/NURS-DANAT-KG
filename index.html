@@ -1,14 +1,20 @@
 <!doctype html><html lang="ky"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NURS MARKET</title>
 <style>
-body{margin:0;font-family:system-ui,sans-serif;background:#0f0e17;color:#f4f3ff}header,main{max-width:1000px;margin:auto;padding:16px}
-h1{margin:0;font-size:24px}h1 b{color:#ff8906}
-input,select,textarea,button{font:inherit;padding:10px;border-radius:10px;border:1px solid #38354f;background:#1b1928;color:inherit;box-sizing:border-box;max-width:100%}
-button{background:#ff8906;color:#111;border:0;cursor:pointer}.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.card{background:#1b1928;border-radius:14px;padding:14px;overflow-wrap:anywhere}
-details{margin:10px 0}[hidden]{display:none!important}
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:radial-gradient(circle at 50% -200px,#2b2160,#0c0b14 600px) #0c0b14;background-repeat:no-repeat;color:#f4f3ff;min-height:100vh}
+header,main{max-width:1100px;margin:auto;padding:16px}header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+h1{margin:0;font-size:24px}h1 b{color:#8b6cff}h2{font-size:clamp(26px,6vw,42px);margin:16px 0}
+input,select,textarea,button{font:inherit;padding:11px 14px;border-radius:12px;border:1px solid #322e4d;background:#17152480;color:inherit;max-width:100%}
+select option{background:#171524}button{background:linear-gradient(135deg,#8b6cff,#5b8cff);border:0;font-weight:600;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}#q{flex:1;min-width:200px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{background:#181627;border:1px solid #2a2743;border-radius:18px;padding:16px;overflow-wrap:anywhere}.card:hover{border-color:#8b6cff}.card>b{display:block;font-size:22px;margin-bottom:10px}.card button{margin:4px 4px 0 0}
+details{margin:10px 0;background:#141222;border-radius:14px;padding:12px}
+dialog{width:min(480px,94vw);background:#141222;color:inherit;border:1px solid #322e4d;border-radius:18px}
+#msgs{height:50vh;overflow-y:auto;display:flex;flex-direction:column}#msgs p{background:#252238;border-radius:14px;padding:8px 12px;margin:4px 0;align-self:flex-start;max-width:85%;overflow-wrap:anywhere}#msgs p.me{align-self:flex-end;background:#5a45c9}
+[hidden]{display:none!important}
 </style>
 <header><h1>◆ NURS <b>MARKET</b></h1><div class="row" id="who"></div></header>
-<main>
+<main><h2>Оюн товарларынын базары</h2><nav class="row" id="tabs" hidden><button id="home">Базар</button><button id="myorders">Заказдар</button><button id="mychats">Чаттар</button></nav>
 <details id="auth"><summary>Кирүү / Катталуу</summary><form id="af" class="row">
 <input name="name" placeholder="Аты (катталуу үчүн)"><input name="email" type="email" placeholder="Email" required><input name="password" type="password" placeholder="Пароль (8+)" required>
 <select name="role"><option value="buyer">Сатып алуучу</option><option value="seller">Сатуучу</option></select>
@@ -19,4 +25,4 @@ details{margin:10px 0}[hidden]{display:none!important}
 <div class="row"><input id="q" placeholder="Издөө…"><select id="cat"><option value="">Бардык категория</option></select>
 <select id="sort"><option value="">Жаңылары</option><option value="cheap">Арзаны</option><option value="expensive">Кымбаты</option></select>
 <select id="view"><option value="">Базар</option></select></div>
-<p id="msg" role="status"></p><div id="list"></div></main><script src="app.js"></script></html>
+<p id="msg" role="status"></p><div id="list"></div></main><dialog id="chat"><div class="row"><b id="ct"></b><button id="close">✕</button></div><div id="msgs"></div><form id="cf" class="row"><input name="body_" placeholder="Билдирүү…" maxlength="1000" required autocomplete="off"><button>Жөнөтүү</button></form></dialog><script src="app.js"></script></html>
