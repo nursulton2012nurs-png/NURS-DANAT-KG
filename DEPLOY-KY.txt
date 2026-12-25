@@ -1,0 +1,27 @@
+NURS MARKET — туташтыруу
+
+1) Бул папканы ЖАҢЫ GitHub репозиторийге жүктөңүз. Эски NURS DANAT KG репозиторийин алмаштырбаңыз.
+2) Render'де жаңы Web Service түзүп, ушул репозиторийди тандаңыз.
+   Build command: npm install
+   Start command: npm start
+3) Render Environment:
+   DATABASE_URL = NURS MARKET үчүн өзүнчө PostgreSQL connection string
+   DATABASE_SSL = true (эгер PostgreSQL провайдериңиз SSL талап кылса)
+   ALLOWED_ORIGINS = https://nursulton2012nurs-png.github.io
+4) Render URL чыккандан кийин index.html ичиндеги API_BASE маанисин ошол URL менен алмаштырыңыз:
+   const API_BASE = "https://СИЗДИН-ЖАНЫ-RENDER-URL.onrender.com";
+5) index.html'ди NURS MARKET'тин GitHub Pages репозиторийине жайгаштырыңыз.
+
+Иштеген функциялар:
+- Никти түзмөк ачкычы менен биринчи каттоо (никти башка адам ээлеп албаш үчүн).
+- Socket.IO аркылуу коомдук чат жана бөлмөлөр.
+- Товар карточкасынан сатуучуга жеке билдирүү.
+- Билдирүүлөр PostgreSQL'де сакталат; сатуучу кийин кирсе да inbox'тон көрөт.
+- Сайт ачык турганда жаңы билдирүү Socket.IO аркылуу дароо келет.
+
+Чектөөлөр:
+- Бул версияда товар жарыялоо/сатып алуу/төлөм/админ панели жок.
+- Браузер Notification уруксаты сайт ачык турганда келген билдирүүгө колдонулат; сайт жабык кезде push үчүн HTTPS service worker + VAPID Web Push өзүнчө кошулушу керек.
+- Видео/аудио чалуу интерфейси азырынча демо. Бул пакет жеке WebRTC чалууларын иштетпейт.
+- Ник менен кирүү аккаунтту калыбына келтирүү механизмине ээ эмес: ошол эле түзмөктөгү localStorage/device key сакталсын.
+- NURS MARKET backend'ин эски NURS DANAT KG серверине кошпоңуз; өзүнчө Render service жана PostgreSQL колдонуңуз.

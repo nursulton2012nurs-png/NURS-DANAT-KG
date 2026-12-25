@@ -46,7 +46,7 @@
 <section class="hero"><div class="heroText"><div class="eyebrow">NURS MARKET · PLAY · TRADE · CONNECT</div><h1>Оюн дүйнөсүңө керектүүнүн баары</h1><p>Оюн аккаунттарын, санариптик товарларды тап. Сатуучулар менен байланыш.</p><button class="btn" style="background:#fff;color:#563fc4" onclick="document.querySelector('#products').scrollIntoView({behavior:'smooth'})">Товарларды көрүү&nbsp; →</button><div class="stats"><span><b>24/7</b> коомчулук</span><span><b>Ыңгайлуу</b> соода</span><span><b>Бир жерде</b> баары</span></div></div><div class="heroArt">🎮</div></section>
 <div class="head" id="games"><div><h2>Категориялар</h2><p>Керектүү оюнду танда</p></div><a class="more" href="#products">Баарын көрүү →</a></div>
 <section class="cats"><div class="cat" data-cat="Free Fire"><i>🔥</i><b>Free Fire</b></div><div class="cat" data-cat="PUBG"><i>🎯</i><b>PUBG Mobile</b></div><div class="cat" data-cat="Steam"><i>🖥️</i><b>Steam</b></div><div class="cat" data-cat="Roblox"><i>🧱</i><b>Roblox</b></div><div class="cat" data-cat="Аккаунт"><i>👤</i><b>Аккаунттар</b></div><div class="cat" data-cat="Валюта"><i>💎</i><b>Оюн валютасы</b></div></section>
-<div class="head" id="products"><div><h2>Популярдуу товарлар</h2><p>Демо карточкалар — чыныгы товарлар backend кошулганда чыгат</p></div><a class="more" href="#products">Баарын көрүү →</a></div>
+<div class="head" id="products"><div><h2>Популярдуу товарлар</h2><p>Мисал товарлар · серверге туташкан жеке байланыш</p></div><a class="more" href="#products">Баарын көрүү →</a></div>
 <div class="chips"><button class="chip active" data-filter="all">Баары</button><button class="chip" data-filter="Free Fire">Free Fire</button><button class="chip" data-filter="PUBG">PUBG</button><button class="chip" data-filter="Steam">Steam</button></div>
 <section class="products" id="grid">
 <article class="product" data-cat="Free Fire" data-name="Free Fire аккаунт 75 деңгээл"><div class="thumb"><span class="tag">ТОП СУНУШ</span><button class="heart" onclick="fav(this)">♡</button>🔥</div><div class="pbody"><div class="ptitle">Free Fire аккаунт · 75 деңгээл</div><div class="seller"><span class="avatar">N</span> nurs_store <span class="verified">✓</span><span class="rating">★ 4.9</span></div><div class="buyrow"><div class="price">2 500 <small>сом</small></div><button class="buy" onclick="openSellerChat('nurs_store','Free Fire аккаунт · 75 деңгээл')">Сатуучуга жазуу</button></div></div></article>
@@ -62,18 +62,18 @@
   </div>
   <div class="inboxBody">
     <div class="inboxList" id="inboxList"><div class="emptyInbox">Азырынча жаңы билдирүү жок.</div></div>
-    <div class="inboxHint">Бул — интерфейс демосу. Ар башка адамдардын телефондоруна реалдуу билдирүү жеткирүү үчүн сервер, аккаунттар жана Socket.IO/Web Push туташтырылышы керек.</div>
+    <div class="inboxHint">Сатуучуга билдирүү сервер аркылуу жетет. Push үчүн браузер уруксаты керек.</div>
   </div>
 </section>
 <section class="community" id="community">
-<div class="communityTop"><div><div class="eyebrow">NURS COMMUNITY</div><h2>Оюнчулар менен сүйлөш</h2><p>Ник ойлоп тап, чатка кошул жана жаңы адамдар менен тааныш.</p></div><div class="onlinePill"><i></i><span id="onlineCount">коомчулук демосу</span></div></div>
+<div class="communityTop"><div><div class="eyebrow">NURS COMMUNITY</div><h2>Оюнчулар менен сүйлөш</h2><p>Ник ойлоп тап, чатка кошул жана жаңы адамдар менен тааныш.</p></div><div class="onlinePill"><i></i><span id="onlineCount">серверге туташуу</span></div></div>
 <div class="chatLayout">
 <aside class="side"><div class="nickbox"><label for="nickname">СЕНИН НИКИНГ</label><div class="nickrow"><input id="nickname" maxlength="20" placeholder="Мисалы: NURS_777"><button onclick="setNick()">Кирүү</button></div><div class="nickhint">Чатта ушул ник көрүнөт. Чыныгы аты-жөнүңдү жазба.</div></div>
 <div class="sideTitle">ЧАТ БӨЛМӨЛӨРҮ</div><div class="roomlist"><div class="room active" onclick="switchRoom(this,'Жалпы чат')"><div class="roomIcon">🌐</div><div><b>Жалпы чат</b><small>Баары менен сүйлөш</small></div><span class="count">●</span></div><div class="room" onclick="switchRoom(this,'Free Fire')"><div class="roomIcon">🔥</div><div><b>Free Fire</b><small>Оюнчулар чаты</small></div></div><div class="room" onclick="switchRoom(this,'Сатып алуу / сатуу')"><div class="roomIcon">🛒</div><div><b>Сатып алуу / сатуу</b><small>Суроо-жооп</small></div></div></div>
 <div class="sideTitle">ЭСКЕРТҮҮ</div><div style="font-size:10px;color:#85899a;line-height:1.6">Купуя маалыматтарды, сырсөздөрдү жана телефон номериңди чатка жазба. Тааныш эмес адамдарга ишенүүдө этият бол.</div></aside>
-<section class="chatMain"><div class="chatHead"><div><b id="roomTitle">🌐 Жалпы чат</b><small>Ник менен баарлашуу · демо интерфейс</small></div><div class="callBtns"><button class="callBtn" onclick="toast('Аудио чалуу үчүн сервердик signaling керек')">☎ Аудио</button><button class="callBtn video" onclick="openCall()">▣ Видео</button></div></div>
+<section class="chatMain"><div class="chatHead"><div><b id="roomTitle">🌐 Жалпы чат</b><small>Чыныгы убакыттагы коомдук чат</small></div><div class="callBtns"><button class="callBtn" onclick="toast('Аудио чалуу үчүн сервердик signaling керек')">☎ Аудио</button><button class="callBtn video" onclick="openCall()">▣ Видео</button></div></div>
 <div class="messages" id="messages"><div class="msg"><span class="avatar">A</span><div><div class="bubble"><div class="msgName">Admin</div>Кош келиңиз! Ник жазып, чатка билдирүү жөнөтүңүз 👋<div class="time">азыр</div></div></div></div><div class="msg"><span class="avatar">G</span><div><div class="bubble"><div class="msgName">GAMER_KG</div>Free Fire боюнча ким ойнойт? 🔥<div class="time">азыр</div></div></div></div></div>
-<div class="composer"><input id="messageInput" placeholder="Билдирүү жаз..." maxlength="500" onkeydown="if(event.key==='Enter')sendMsg()"><button onclick="sendMsg()">Жөнөтүү ➤</button></div><div class="notice">Бул файлдагы чат — интерфейс демосу. Башка адамдар менен чыныгы реалдуу убакытта сүйлөшүү үчүн backend жана маалымат базасы туташтырылышы керек.</div></section>
+<div class="composer"><input id="messageInput" placeholder="Билдирүү жаз..." maxlength="500" onkeydown="if(event.key==='Enter')sendMsg()"><button onclick="sendMsg()">Жөнөтүү ➤</button></div><div class="notice">Билдирүүлөр сервер аркылуу жөнөтүлөт.</div></section>
 </div></section>
 <section class="features" id="help"><div class="feature"><i>🛡️</i><div><b>Коопсуз коомчулук</b><small>Блоктоо жана даттануу функцияларын кошууга даяр</small></div></div><div class="feature"><i>💬</i><div><b>Жеке билдирүүлөр</b><small>Колдонуучулар аралык чат системасына даяр интерфейс</small></div></div><div class="feature"><i>📹</i><div><b>Видео чалуу</b><small>WhatsApp сыяктуу чалуу экранынын демосу</small></div></div></section>
 </main>
@@ -81,16 +81,30 @@
 
 <div class="modal" id="privateChatModal"><div class="privateBox">
   <div class="modalhead"><div><b id="privateTitle">Сатуучу менен чат</b><small id="privateSub">Жеке сүйлөшүү</small></div><button onclick="closePrivateChat()">✕</button></div>
-  <div class="privateMessages" id="privateMessages"><div class="emptyInbox">Сүйлөшүүнү баштаңыз.</div></div>
+  <div class="privateMessages" id="privateMessages"><div class="emptyInbox">Билдирүүлөр жүктөлүүдө…</div></div>
   <div class="privateComposer"><input id="privateInput" maxlength="500" placeholder="Сурооңузду жазыңыз..." onkeydown="if(event.key==='Enter')sendPrivateMessage()"><button onclick="sendPrivateMessage()">Жөнөтүү ➤</button></div>
   <div class="privateNote">Ник менен жазыңыз. Сырсөз же жеке маалымат жөнөтпөңүз.</div>
 </div></div>
 <div class="modal" id="callModal"><div class="modalbox"><div class="modalhead"><b>Видео чалуу</b><button onclick="closeCall()">✕</button></div><div class="callstage"><div><div class="bigavatar">📹</div><b id="callNick">NURS MARKET</b><br><small>Чалуу интерфейсинин демосу</small></div></div><div class="callfoot"><button class="roundcall" onclick="toast('Микрофон WebRTC туташканда иштейт')">🎙️</button><button class="roundcall" onclick="toast('Камера WebRTC туташканда иштейт')">📷</button><button class="roundcall end" onclick="closeCall()">☎</button></div></div></div>
 <div class="toast" id="toastBox"></div>
+<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
 <script>
+const API_BASE = "https://nurs-market-api.onrender.com"; // Өзүңүздүн NURS MARKET Render URL дарегиңизди жазыңыз
+let marketSocket=null, marketToken=localStorage.getItem("nursMarketToken")||"", marketUser=localStorage.getItem("nursMarketNick")||"";
 let nick='';const $=id=>document.getElementById(id);
 function toast(s){let t=$('toastBox');t.textContent=s;t.classList.add('show');clearTimeout(window.tt);window.tt=setTimeout(()=>t.classList.remove('show'),2600)}
-function setNick(){let v=$('nickname').value.trim().replace(/[<>]/g,'');if(v.length<2){toast('Ник кеминде 2 белгиден турсун');return}nick=v;$('callNick').textContent=nick;toast('Ник коюлду: '+nick)}
+async function setNick(){
+ let v=$('nickname').value.trim().replace(/[<>]/g,'');
+ if(v.length<2){toast('Ник кеминде 2 белгиден турсун');return}
+ const deviceKey=localStorage.getItem('nursMarketDeviceKey')||crypto.randomUUID();
+ localStorage.setItem('nursMarketDeviceKey',deviceKey);
+ try{
+  const r=await fetch(API_BASE+'/api/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nickname:v,deviceKey})});
+  const d=await r.json(); if(!r.ok) throw new Error(d.error||'Кирүү катасы');
+  nick=d.nickname;marketUser=nick;marketToken=d.token;localStorage.setItem('nursMarketNick',nick);localStorage.setItem('nursMarketToken',marketToken);
+  $('callNick').textContent=nick; connectMarket(); toast('Кирдиңиз: '+nick);
+ }catch(e){toast(e.message+' · Сервер URL текшериңиз');}
+}
 function sendMsg(){let input=$('messageInput'),v=input.value.trim();if(!v)return;if(!nick){toast('Адегенде ник жазып, Кирүү баскычын бас');$('nickname').focus();return}let row=document.createElement('div');row.className='msg mine';let bubble=document.createElement('div');bubble.className='bubble';let name=document.createElement('div');name.className='msgName';name.textContent=nick;let body=document.createElement('div');body.textContent=v;let time=document.createElement('div');time.className='time';time.textContent='азыр';bubble.append(name,body,time);row.append(bubble);$('messages').append(row);input.value='';$('messages').scrollTop=$('messages').scrollHeight}
 function switchRoom(el,name){document.querySelectorAll('.room').forEach(x=>x.classList.remove('active'));el.classList.add('active');$('roomTitle').textContent=(name==='Жалпы чат'?'🌐':name==='Free Fire'?'🔥':'🛒')+' '+name;toast(name+' бөлмөсү тандалды (демо)')}
 function openCall(){if(!nick){toast('Видео чалуу үчүн адегенде ник жаз');$('nickname').focus();return}$('callNick').textContent=nick;$('callModal').classList.add('open')}
@@ -99,327 +113,94 @@ function fav(b){b.textContent=b.textContent==='♡'?'♥':'♡';toast('Избр�
 let active='all';function filter(){let q=$('search').value.toLowerCase(),n=0;document.querySelectorAll('.product').forEach(c=>{let ok=(active==='all'||c.dataset.cat===active)&&c.dataset.name.toLowerCase().includes(q);c.style.display=ok?'':'none';if(ok)n++})}
 $('search').addEventListener('input',filter);document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-filter]').forEach(x=>x.classList.remove('active'));b.classList.add('active');active=b.dataset.filter;filter()}));document.querySelectorAll('.cat').forEach(c=>c.addEventListener('click',()=>{active=c.dataset.cat==='Валюта'?'all':c.dataset.cat;document.querySelector('#products').scrollIntoView({behavior:'smooth'});filter()}));
 
-let activeSeller='', activeListing='';
-let privateChats = {};
-let inboxNotifications = [];
-try {
-  privateChats = JSON.parse(localStorage.getItem('nursMarketPrivateChats') || '{}');
-  inboxNotifications = JSON.parse(localStorage.getItem('nursMarketInbox') || '[]');
-} catch(e) { privateChats = {}; inboxNotifications = []; }
 
-function persistPrivateData(){
-  try {
-    localStorage.setItem('nursMarketPrivateChats', JSON.stringify(privateChats));
-    localStorage.setItem('nursMarketInbox', JSON.stringify(inboxNotifications));
-  } catch(e) {}
+let activeSeller='', activeListing='', activeChatId='';
+let inboxNotifications=[];
+function connectMarket(){
+ if(!marketToken || marketSocket?.connected)return;
+ marketSocket=io(API_BASE,{auth:{token:marketToken}});
+ marketSocket.on('connect',()=>{ $('onlineCount').textContent='онлайн'; marketSocket.emit('chat:join'); marketSocket.emit('inbox:load');});
+ marketSocket.on('connect_error',()=>toast('NURS MARKET серверине туташкан жок'));
+ marketSocket.on('chat:history',rows=>{ $('messages').innerHTML=''; rows.forEach(addPublicMessage); });
+ marketSocket.on('chat:message',addPublicMessage);
+ marketSocket.on('dm:message',m=>{
+   if(m.chatId===activeChatId){addPrivateMessage(m);}
+   else {inboxNotifications.unshift(m);updateUnread(); notifySeller(m);}
+ });
+ marketSocket.on('inbox:data',rows=>{inboxNotifications=rows;updateUnread();});
+ marketSocket.on('dm:sent',m=>{if(m.chatId===activeChatId)addPrivateMessage(m);});
+ marketSocket.on('market:error',e=>toast(e.message||'Ката'));
 }
-function unreadTotal(){ return inboxNotifications.filter(x=>!x.read).length; }
-function updateUnread(){
-  const badge=$('navUnread'); if(badge) badge.textContent=unreadTotal();
-  renderInbox();
+function addPublicMessage(m){
+ const row=document.createElement('div');row.className='msg'+(m.from===nick?' mine':'');
+ const bubble=document.createElement('div');bubble.className='bubble';
+ const name=document.createElement('div');name.className='msgName';name.textContent=m.from;
+ const body=document.createElement('div');body.textContent=m.text;
+ const time=document.createElement('div');time.className='time';time.textContent=new Date(m.at||Date.now()).toLocaleTimeString();
+ bubble.append(name,body,time);row.append(bubble);$('messages').append(row);$('messages').scrollTop=$('messages').scrollHeight;
 }
+function sendMsg(){
+ const input=$('messageInput'),v=input.value.trim();
+ if(!v)return;if(!nick||!marketSocket?.connected){toast('Алгач ник менен кирип, серверге туташыңыз');return;}
+ marketSocket.emit('chat:send',{text:v},r=>{if(r?.error)toast(r.error);else input.value='';});
+}
+function switchRoom(el,name){
+ document.querySelectorAll('.room').forEach(x=>x.classList.remove('active'));el.classList.add('active');
+ $('roomTitle').textContent=(name==='Жалпы чат'?'🌐':name==='Free Fire'?'🔥':'🛒')+' '+name;
+ if(marketSocket?.connected)marketSocket.emit('chat:room',name);
+}
+function openCall(){if(!nick){toast('Алгач ник менен кириңиз');$('nickname').focus();return;} $('callNick').textContent=nick;$('callModal').classList.add('open');}
+function closeCall(){$('callModal').classList.remove('open');}
+function fav(b){b.textContent=b.textContent==='♡'?'♥':'♡';toast('Избранное демо')}
+
+
+function updateUnread(){const badge=$('navUnread');if(badge)badge.textContent=inboxNotifications.filter(x=>!x.read).length;renderInbox();}
 function renderInbox(){
-  const list=$('inboxList'); if(!list) return;
-  if(!inboxNotifications.length){list.innerHTML='<div class="emptyInbox">Азырынча жаңы билдирүү жок.</div>';return;}
-  list.innerHTML='';
-  [...inboxNotifications].reverse().forEach((n)=>{
-    const item=document.createElement('div'); item.className='inboxItem';
-    const avatar=document.createElement('div');avatar.className='inboxAvatar';avatar.textContent=(n.from||'?').slice(0,1).toUpperCase();
-    const text=document.createElement('div');text.className='inboxText';
-    const name=document.createElement('b');name.textContent=n.from+' · '+n.seller;
-    const preview=document.createElement('small');preview.textContent=n.text;
-    text.append(name,preview);item.append(avatar,text);
-    if(!n.read){const dot=document.createElement('span');dot.className='unreadDot';item.append(dot);}
-    item.onclick=()=>openSellerChat(n.seller,n.listing,n.from);
-    list.append(item);
-  });
+ const list=$('inboxList');if(!list)return;list.innerHTML='';
+ if(!inboxNotifications.length){list.innerHTML='<div class="emptyInbox">Азырынча жаңы билдирүү жок.</div>';return;}
+ inboxNotifications.forEach(m=>{
+  const item=document.createElement('div');item.className='inboxItem';
+  const av=document.createElement('div');av.className='inboxAvatar';av.textContent=(m.from||'?').slice(0,1).toUpperCase();
+  const tx=document.createElement('div');tx.className='inboxText';
+  const b=document.createElement('b');b.textContent=m.from+' · '+(m.listing||'Товар боюнча');
+  const sm=document.createElement('small');sm.textContent=m.text;tx.append(b,sm);item.append(av,tx);
+  item.onclick=()=>openSellerChat(m.from,m.listing,m.chatId);list.append(item);
+ });
 }
-function openInbox(){
-  $('sellerInbox').scrollIntoView({behavior:'smooth',block:'center'});
-  toast(unreadTotal() ? 'Окулбаган билдирүүлөр: '+unreadTotal() : 'Билдирүүлөр бөлүмү ачылды');
+function openInbox(){$('sellerInbox').scrollIntoView({behavior:'smooth',block:'center'});}
+function openSellerChat(seller,listing,chatId=''){
+ if(!nick||!marketSocket?.connected){toast('Алгач ник менен серверге кириңиз');$('nickname').focus();return;}
+ activeSeller=seller;activeListing=listing||'Товар боюнча суроо';
+ activeChatId=chatId||[nick,seller].sort().join(':');
+ $('privateTitle').textContent=seller+' менен чат';$('privateSub').textContent=activeListing;
+ $('privateMessages').innerHTML='<div class="emptyInbox">Билдирүүлөр жүктөлүүдө…</div>';
+ $('privateChatModal').classList.add('open');
+ marketSocket.emit('dm:open',{peer:seller,listing:activeListing},r=>{
+  if(r?.error){toast(r.error);return;}
+  activeChatId=r.chatId;$('privateMessages').innerHTML='';
+  (r.messages||[]).forEach(addPrivateMessage);
+  marketSocket.emit('dm:read',{chatId:activeChatId});
+ });
 }
-function openSellerChat(seller,listing,from=''){
-  if(!nick){toast('Адегенде жогору жактагы никти киргизиңиз');$('nickname').focus();return;}
-  activeSeller=seller;activeListing=listing||'Товар боюнча суроо';
-  const key=seller+'|'+nick;
-  if(!privateChats[key]) privateChats[key]=[];
-  inboxNotifications.forEach(n=>{if(n.seller===seller && n.from===nick)n.read=true;});
-  $('privateTitle').textContent=seller+' менен чат';
-  $('privateSub').textContent=activeListing;
-  renderPrivateMessages(key);
-  $('privateChatModal').classList.add('open');
-  persistPrivateData();updateUnread();
-}
-function renderPrivateMessages(key){
-  const area=$('privateMessages');area.innerHTML='';
-  const rows=privateChats[key]||[];
-  if(!rows.length){const empty=document.createElement('div');empty.className='emptyInbox';empty.textContent='Салам! Товар боюнча сурооңузду жазыңыз.';area.append(empty);return;}
-  rows.forEach(m=>{
-    const b=document.createElement('div');b.className='privateBubble'+(m.from===nick?' mine':'');
-    const who=document.createElement('b');who.textContent=m.from;
-    const msg=document.createElement('span');msg.textContent=m.text;
-    b.append(who,msg);area.append(b);
-  });
-  area.scrollTop=area.scrollHeight;
+function addPrivateMessage(m){
+ const area=$('privateMessages');const b=document.createElement('div');b.className='privateBubble'+(m.from===nick?' mine':'');
+ const who=document.createElement('b');who.textContent=m.from;const msg=document.createElement('span');msg.textContent=m.text;b.append(who,msg);area.append(b);area.scrollTop=area.scrollHeight;
 }
 function sendPrivateMessage(){
-  const input=$('privateInput'),value=input.value.trim();if(!value)return;
-  if(!nick){toast('Адегенде ник киргизиңиз');return;}
-  const key=activeSeller+'|'+nick;
-  if(!privateChats[key])privateChats[key]=[];
-  privateChats[key].push({from:nick,text:value,at:Date.now()});
-  // Local demo notification: in production this event must be created by the server for the seller.
-  inboxNotifications.push({seller:activeSeller,from:nick,text:value,listing:activeListing,read:false,at:Date.now()});
-  input.value='';persistPrivateData();renderPrivateMessages(key);updateUnread();
-  toast(activeSeller+' үчүн билдирүү демого кошулду');
-  if('Notification' in window && Notification.permission==='granted'){
-    try{new Notification('NURS MARKET · Жаңы билдирүү',{body:nick+': '+value});}catch(e){}
-  }
+ const input=$('privateInput'),value=input.value.trim();if(!value)return;
+ if(!activeSeller||!marketSocket?.connected){toast('Чат серверге туташкан жок');return;}
+ marketSocket.emit('dm:send',{to:activeSeller,listing:activeListing,chatId:activeChatId,text:value},r=>{
+  if(r?.error){toast(r.error);return;}input.value='';
+ });
 }
 function closePrivateChat(){$('privateChatModal').classList.remove('open');}
+function notifySeller(m){
+ if('Notification' in window && Notification.permission==='granted')try{new Notification('NURS MARKET · Жаңы билдирүү',{body:m.from+': '+m.text});}catch(e){}
+}
 async function enableNotifications(){
-  if(!('Notification' in window)){toast('Бул браузер push-уведомлениени колдобойт');return;}
-  try{
-    const permission=await Notification.requestPermission();
-    toast(permission==='granted'?'Браузер уведомлениеси күйгүзүлдү':'Уведомление уруксаты берилген жок');
-  }catch(e){toast('Уведомление уруксатын алуу мүмкүн болгон жок');}
+ if(!('Notification' in window)){toast('Бул браузер уведомлениени колдобойт');return;}
+ const p=await Notification.requestPermission();toast(p==='granted'?'Уведомление күйгүзүлдү':'Уруксат берилген жок');
 }
-
-updateUnread();
-</script>
-<script src="/socket.io/socket.io.js"></script>
-<script>
-(() => {
-let me = null, socket, ice = [], active = null, pc, local, calling = false;
-const tok = () => localStorage.getItem("nm") || "", E = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); k.flat().forEach(x => e.append(x)); return e; };
-async function api(path, body) {
-  const r = await fetch("/api/" + path, { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json", ...(tok() && { Authorization: "Bearer " + tok() }) }, body: body && JSON.stringify(body) });
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(d.error || "Сервер жооп берген жок"), { field: d.field });
-  return d;
-}
-const need = () => { if (me) return true; toast("Адегенде кириңиз же катталыңыз"); authModal(); return false; };
-document.head.append(E("style", { textContent: ".fm input,.fm select,.fm textarea{width:100%;padding:12px;margin:4px 0;border-radius:12px;border:1px solid #ccd;font:inherit}.fm .er{color:#e03131;font-size:13px;min-height:16px}.pImg{max-width:70%;border-radius:12px;display:block;margin-top:4px}#fab{position:fixed;left:14px;bottom:14px;z-index:50;padding:14px 18px;border-radius:30px;border:0;background:#7048e8;color:#fff;font-weight:800;box-shadow:0 8px 24px #0005}#callVid video{width:100%;max-height:34vh;background:#000;border-radius:12px;margin-top:6px}" }));
-// ---------- вход / регистрация ----------
-function modal(id, title, body) {
-  document.getElementById(id)?.remove();
-  const m = E("div", { id, className: "modal open" }, E("div", { className: "modalbox fm" }, E("div", { className: "modalhead" }, E("b", { textContent: title }), E("button", { textContent: "✕", onclick: () => m.remove() })), body));
-  document.body.append(m); return m;
-}
-function authModal(reg = false) {
-  const f = E("form", {}), nick = E("input", { placeholder: "Ник", autocomplete: "username" }), mail = E("input", { placeholder: "Почта", type: "email" }), pass = E("input", { placeholder: "Пароль (кеминде 6)", type: "password" });
-  const er = {}; for (const k of ["name", "email", "password", "all"]) er[k] = E("div", { className: "er" });
-  f.append(...(reg ? [nick, er.name] : []), mail, er.email, pass, er.password, er.all, E("button", { className: "btn", type: "submit", textContent: reg ? "Катталуу" : "Кирүү" }), E("button", { className: "btn soft", type: "button", textContent: reg ? "Аккаунтум бар" : "Жаңы аккаунт", onclick: () => authModal(!reg) }));
-  f.onsubmit = async ev => {
-    ev.preventDefault(); Object.values(er).forEach(x => x.textContent = "");
-    try { const d = await api(reg ? "register" : "login", { name: nick.value, email: mail.value, password: pass.value }); localStorage.setItem("nm", d.token); document.getElementById("authM")?.remove(); await boot(); toast("Кош келиңиз, " + me.name); }
-    catch (e) { (er[e.field] || er.all).textContent = e.message; }
-  };
-  modal("authM", reg ? "Катталуу" : "Кирүү", f);
-}
-window.setNick = () => me ? toast("Сиз: " + me.name) : authModal();
-// ---------- товарлар ----------
-async function loadListings() {
-  try {
-    const list = await api("listings"), grid = document.getElementById("grid");
-    grid.replaceChildren(...list.map(l => {
-      const mine = me && l.user_id === me.id;
-      const btn = E("button", { className: "buy", textContent: mine ? "Сатылды" : "Сатуучуга жазуу", onclick: () => mine ? sold(l) : openSellerChat(l.user_id, l.seller, l.title) });
-      const th = E("div", { className: "thumb" }, E("span", { className: "tag", textContent: l.kind === "account" ? "АККАУНТ" : "АЛМАЗ" }), E("img", { src: l.image, alt: l.title, style: "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0" }));
-      th.firstChild.style.zIndex = 1;
-      const a = E("article", { className: "product" }, th, E("div", { className: "pbody" }, E("div", { className: "ptitle", textContent: l.title }), E("div", { className: "seller" }, E("span", { className: "avatar", textContent: l.seller[0].toUpperCase() }), " " + l.seller), E("div", { className: "buyrow" }, E("div", { className: "price", textContent: l.price + " сом" }), btn)));
-      a.dataset.cat = l.game; a.dataset.name = l.title; return a;
-    }));
-    if (!list.length) grid.replaceChildren(E("p", { textContent: "Азырынча товар жок. «➕ Товар кошуу» басыңыз." }));
-  } catch (e) { toast(e.message); }
-}
-async function sold(l) {
-  const buyer = prompt("Сатып алуучунун ники:"); if (!buyer) return;
-  try { await api("listings/" + l.id + "/sold", { buyer }); toast("Заказ жазылды, чат сакталды"); loadListings(); } catch (e) { toast(e.message); }
-}
-function sellModal() {
-  if (!need()) return;
-  const f = E("form"), sel = (o) => E("select", {}, ...o.map(x => E("option", { value: x[0], textContent: x[1] })));
-  const game = sel(["Free Fire", "PUBG", "Steam", "Roblox", "Башка"].map(x => [x, x])), kind = sel([["account", "🎮 Аккаунт"], ["diamonds", "💎 Алмаз"]]);
-  const title = E("input", { placeholder: "Аталыш" }), price = E("input", { placeholder: "Баасы (сом)", type: "number" }), desc = E("textarea", { placeholder: "Сүрөттөмө", rows: 3 }), file = E("input", { type: "file", accept: "image/*" }), er = E("div", { className: "er" });
-  f.append(game, kind, title, price, desc, file, er, E("button", { className: "btn", type: "submit", textContent: "Жарыялоо" }));
-  f.onsubmit = async ev => {
-    ev.preventDefault(); er.textContent = "";
-    try {
-      if (!file.files[0]) throw new Error("Сүрөт тандаңыз");
-      await api("listings", { game: game.value, kind: kind.value, title: title.value, price: price.value, description: desc.value, image: await shrink(file.files[0], 900) });
-      document.getElementById("sellM").remove(); loadListings(); toast("Жарыяланды");
-    } catch (e) { er.textContent = e.message; }
-  };
-  modal("sellM", "Товар кошуу", f);
-}
-async function shrink(file, max) {
-  const url = URL.createObjectURL(file), img = new Image(); img.src = url; await img.decode();
-  const k = Math.min(1, max / Math.max(img.width, img.height)), c = E("canvas", { width: img.width * k, height: img.height * k });
-  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); return c.toDataURL("image/jpeg", 0.75);
-}
-// ---------- чат ----------
-function bubble(m) {
-  const mine = m.from_id === me.id, b = E("div", { className: "privateBubble" + (mine ? " mine" : "") }, E("b", { textContent: mine ? me.name : active?.name || "" }));
-  if (m.text) b.append(E("span", { textContent: m.text }));
-  if (m.image) b.append(E("img", { className: "pImg", src: m.image, alt: "Сүрөт" }));
-  const a = document.getElementById("privateMessages"); a.querySelector(".emptyInbox")?.remove(); a.append(b); a.scrollTop = a.scrollHeight;
-}
-window.openSellerChat = async (id, name, listing) => {
-  if (!need()) return;
-  if (id === me.id) return toast("Бул сиздин өзүңүз");
-  try {
-    const d = await api("messages/" + id); active = { id, name: d.user.name };
-    document.getElementById("privateTitle").textContent = active.name + " менен чат";
-    document.getElementById("privateSub").textContent = listing || "Жеке сүйлөшүү";
-    const a = document.getElementById("privateMessages"); a.replaceChildren(); d.messages.forEach(bubble);
-    if (!d.messages.length) a.append(E("div", { className: "emptyInbox", textContent: "Салам! Суроону жазыңыз." }));
-    const head = document.querySelector("#privateChatModal .modalhead");
-    if (!head.querySelector(".cb")) head.prepend(E("button", { className: "cb", textContent: "📞", onclick: () => startCall(false) }), E("button", { className: "cb", textContent: "📹", onclick: () => startCall(true) }));
-    const comp = document.querySelector(".privateComposer");
-    if (!comp.querySelector("input[type=file]")) { const fi = E("input", { type: "file", accept: "image/*", hidden: true, onchange: async () => { if (fi.files[0]) send("", await shrink(fi.files[0], 800)); fi.value = ""; } }); comp.prepend(fi, E("button", { textContent: "📷", onclick: () => fi.click() })); }
-    document.getElementById("privateChatModal").classList.add("open"); refreshInbox();
-  } catch (e) { toast(e.message); }
-};
-function send(text, image) { socket.emit("msg", { to: active.id, text, image }, r => { if (r?.error) toast(r.error); }); }
-window.sendPrivateMessage = () => { const i = document.getElementById("privateInput"), v = i.value.trim(); if (v && active) { send(v); i.value = ""; } };
-window.closePrivateChat = () => { document.getElementById("privateChatModal").classList.remove("open"); active = null; refreshInbox(); };
-async function refreshInbox() {
-  if (!me) return;
-  try {
-    const list = await api("chats"), box = document.getElementById("inboxList");
-    document.getElementById("navUnread") && (document.getElementById("navUnread").textContent = list.reduce((s, c) => s + c.unread, 0));
-    box.replaceChildren(...(list.length ? list.map(c => { const it = E("div", { className: "inboxItem", onclick: () => openSellerChat(c.id, c.name) }, E("div", { className: "inboxAvatar", textContent: c.name[0].toUpperCase() }), E("div", { className: "inboxText" }, E("b", { textContent: c.name }), E("small", { textContent: c.text || "" }))); if (c.unread) it.append(E("span", { className: "unreadDot", textContent: c.unread, style: "width:auto;min-width:22px;height:22px;padding:0 6px;color:#fff;font-size:12px;text-align:center" })); return it; }) : [E("div", { className: "emptyInbox", textContent: "Азырынча чат жок." })]));
-  } catch {}
-}
-window.updateUnread = refreshInbox; window.renderInbox = refreshInbox;
-window.openInbox = () => document.getElementById("sellerInbox").scrollIntoView({ behavior: "smooth", block: "center" });
-// ---------- push ----------
-window.enableNotifications = async () => {
-  if (!need()) return;
-  if (!("serviceWorker" in navigator) || !("PushManager" in window)) return toast("Бул браузер push колдобойт");
-  try {
-    if ((await Notification.requestPermission()) !== "granted") return toast("Уруксат берилген жок");
-    const { key } = await api("push-key"); if (!key) return toast("Серверде push күйгүзүлгөн эмес");
-    const reg = await navigator.serviceWorker.register("/sw.js"), pad = "=".repeat((4 - key.length % 4) % 4), raw = atob((key + pad).replace(/-/g, "+").replace(/_/g, "/"));
-    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(raw, c => c.charCodeAt(0)) });
-    await api("push", { subscription: sub.toJSON() }); toast("Уведомление күйгүзүлдү");
-  } catch (e) { toast("Күйгүзүү мүмкүн болгон жок: " + e.message); }
-};
-// ---------- WebRTC ----------
-function callUI(name) {
-  document.getElementById("callNick").textContent = name;
-  const st = document.querySelector("#callModal .callstage"); st.replaceChildren(E("div", { id: "callVid" }, E("b", { textContent: name }), E("video", { id: "rv", autoplay: true, playsInline: true }), E("video", { id: "lv", autoplay: true, playsInline: true, muted: true })));
-  const f = document.querySelector("#callModal .callfoot").children;
-  f[0].onclick = () => local?.getAudioTracks().forEach(t => t.enabled = !t.enabled); f[1].onclick = () => local?.getVideoTracks().forEach(t => t.enabled = !t.enabled); f[2].onclick = hang;
-  document.getElementById("callModal").classList.add("open");
-}
-async function media(video) {
-  try { local = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true }, video: video && { facingMode: "user", width: { ideal: 480 } } }); document.getElementById("lv").srcObject = local; return true; }
-  catch { toast("Камерага/микрофонго уруксат бериңиз"); hang(); return false; }
-}
-function mkpc() {
-  pc = new RTCPeerConnection({ iceServers: ice }); local.getTracks().forEach(t => pc.addTrack(t, local));
-  pc.onicecandidate = e => e.candidate && socket.emit("call:signal", { data: { ice: e.candidate } });
-  pc.ontrack = e => { const v = document.getElementById("rv"); v.srcObject = e.streams[0]; v.play().catch(() => {}); };
-}
-async function startCall(video) {
-  if (!active || calling) return; calling = true; callUI(active.name);
-  socket.emit("call:invite", { to: active.id, video }, async r => { if (r?.error) { toast(r.error); return hang(true); } if (await media(video)) toast("Чалынууда…"); });
-}
-function hang(silent) { calling = false; pc?.close(); pc = null; local?.getTracks().forEach(t => t.stop()); local = null; document.getElementById("callModal").classList.remove("open"); if (silent !== true) socket.emit("call:end"); }
-window.openCall = () => startCall(true); window.closeCall = hang;
-function wire() {
-  socket = io({ auth: { token: tok() } });
-  socket.on("ice", i => ice = i);
-  socket.on("msg", m => {
-    if (active && (m.from_id === active.id || m.to_id === active.id)) { bubble(m); if (m.from_id === active.id) api("messages/" + active.id).catch(() => {}); }
-    else if (m.from_id !== me.id) toast("💬 " + m.name + ": " + (m.text || "📷 Сүрөт"));
-    refreshInbox();
-  });
-  socket.on("call:incoming", async c => {
-    if (calling || !confirm(`${c.name} ${c.video ? "видео" : "аудио"} чалып жатат. Кабыл аласызбы?`)) return socket.emit("call:answer", { accept: false });
-    calling = true; callUI(c.name);
-    if (await media(c.video)) { mkpc(); socket.emit("call:answer", { accept: true }); } else socket.emit("call:answer", { accept: false });
-  });
-  socket.on("call:answered", async a => { if (!a.accept) { toast("Чалуу четке кагылды"); return hang(true); } mkpc(); await pc.setLocalDescription(await pc.createOffer()); socket.emit("call:signal", { data: { sdp: pc.localDescription } }); });
-  socket.on("call:signal", async ({ data }) => {
-    if (!pc) return;
-    try { if (data.sdp) { await pc.setRemoteDescription(data.sdp); if (data.sdp.type === "offer") { await pc.setLocalDescription(await pc.createAnswer()); socket.emit("call:signal", { data: { sdp: pc.localDescription } }); } } else await pc.addIceCandidate(data.ice); } catch (e) { console.error(e); }
-  });
-  socket.on("call:end", () => { toast("Чалуу аяктады"); hang(true); });
-}
-async function boot() {
-  if (!tok()) return;
-  try { me = await api("me"); } catch { localStorage.removeItem("nm"); return; }
-  nick = me.name; document.getElementById("nickname").value = me.name;
-  if (!socket) wire(); refreshInbox();
-}
-document.body.append(E("button", { id: "fab", textContent: "➕ Товар кошуу", onclick: sellModal }));
-document.querySelector(".inboxHint")?.replaceChildren("Билдирүүлөр сервердик базада сакталат, сиз гана өзүңүздүн чаттарыңызды көрөсүз.");
-(async () => { await boot(); loadListings(); })();
-})();
-</script>
-<script>
-(() => {
-const E = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); k.flat().forEach(x => e.append(x)); return e; }, tok = () => localStorage.getItem("nm") || "";
-let adminToken = "", cfg = {};
-async function call(path, body, admin) {
-  const r = await fetch("/api/" + path, { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json", ...(tok() && { Authorization: "Bearer " + tok() }), ...(admin && { "X-Admin": adminToken }) }, body: body && JSON.stringify(body) });
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(d.error || "Сервер жооп берген жок"), { field: d.field });
-  return d;
-}
-const M = (id, title, ...body) => { document.getElementById(id)?.remove(); const m = E("div", { id, className: "modal open" }, E("div", { className: "modalbox fm", style: "max-height:88vh;overflow:auto" }, E("div", { className: "modalhead" }, E("b", { textContent: title }), E("button", { textContent: "✕", onclick: () => m.remove() })), ...body)); document.body.append(m); return m; };
-async function shrink(file) {
-  const url = URL.createObjectURL(file), img = new Image(); img.src = url; await img.decode();
-  const k = Math.min(1, 1100 / Math.max(img.width, img.height)), c = E("canvas", { width: img.width * k, height: img.height * k });
-  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); return c.toDataURL("image/jpeg", 0.75);
-}
-// ---- Google ----
-fetch("/api/config").then(r => r.json()).then(c => { cfg = c; if (!c.google) return; document.head.append(E("script", { src: "https://accounts.google.com/gsi/client", async: true })); });
-new MutationObserver(() => {
-  const m = document.getElementById("authM");
-  if (!m || m.querySelector("#gBtn") || !cfg.google || !window.google?.accounts) return;
-  const box = E("div", { id: "gBtn", style: "margin-top:10px" }); m.querySelector("form").append(box);
-  google.accounts.id.initialize({ client_id: cfg.google, callback: async r => {
-    try { const d = await call("google", { credential: r.credential }); localStorage.setItem("nm", d.token); location.reload(); } catch (e) { toast(e.message); }
-  } });
-  google.accounts.id.renderButton(box, { theme: "outline", size: "large", text: "continue_with", width: 260 });
-}).observe(document.body, { childList: true, subtree: true });
-// ---- баланс ----
-async function wallet() {
-  if (!tok()) return toast("Адегенде кириңиз");
-  let w; try { w = await call("wallet"); } catch (e) { return toast(e.message); }
-  const er = {}, form = (fields, label, onSend) => {
-    const f = E("form"), box = E("div", { className: "er" });
-    f.append(...fields, box, E("button", { className: "btn", type: "submit", textContent: label }));
-    f.onsubmit = async ev => { ev.preventDefault(); box.textContent = ""; try { await onSend(); wallet(); toast("Жөнөтүлдү, админ текшерет"); } catch (e) { box.textContent = e.message; } };
-    return f;
-  };
-  const amt = E("input", { type: "number", placeholder: "Сумма (сом)" }), file = E("input", { type: "file", accept: "image/*" });
-  const amt2 = E("input", { type: "number", placeholder: "Сумма (эң аз 50)" }), req = E("input", { placeholder: "Реквизит: банк жана номер" });
-  const hist = E("div", {}, ...w.items.map(i => E("p", { textContent: `${i.kind === "topup" ? "➕ Толуктоо" : "➖ Чыгаруу"} ${i.amount} сом · ${({ waiting: "⏳ күтүүдө", approved: "✅ аткарылды", rejected: "❌ четке кагылды" })[i.status]}` })));
-  M("walM", "💰 Баланс", E("h2", { textContent: w.balance + " сом" }),
-    E("b", { textContent: "Толуктоо" }), E("p", { textContent: cfg.payInfo ? "Төлөм: " + cfg.payInfo : "Төлөм реквизити админден сураңыз." }),
-    form([amt, file], "Чекти жөнөтүү", async () => call("wallet/topup", { amount: amt.value, receipt: file.files[0] ? await shrink(file.files[0]) : null })),
-    E("b", { textContent: "Чыгарып алуу" }), form([amt2, req], "Суроо жөнөтүү", () => call("wallet/withdraw", { amount: amt2.value, requisites: req.value })),
-    E("b", { textContent: "Тарых" }), hist);
-}
-// ---- админ ----
-async function admin() {
-  adminToken = adminToken || prompt("Админ токен") || "";
-  let d; try { d = await call("admin/overview", null, true); } catch (e) { adminToken = ""; return toast(e.message); }
-  const act = (label, fn, cls = "btn") => E("button", { className: cls, textContent: label, onclick: async () => { try { await fn(); admin(); } catch (e) { toast(e.message); } } });
-  M("admM", "🛡 Админ",
-    E("b", { textContent: `Күтүүдө: ${d.tx.length}` }),
-    ...d.tx.map(t => E("div", { style: "border:1px solid #ccd;border-radius:12px;padding:8px;margin:6px 0" }, E("p", { textContent: `${t.kind === "topup" ? "➕ Толуктоо" : "➖ Чыгаруу"} · ${t.name} · ${t.amount} сом${t.data.requisites ? " · " + t.data.requisites : ""}` }), t.data.receipt ? E("img", { src: t.data.receipt, style: "width:100%;border-radius:10px" }) : "", act("Ырастоо", () => call("admin/tx/" + t.id, { action: "approve" }, true)), act("Жок", () => call("admin/tx/" + t.id, { action: "reject" }, true), "btn soft"))),
-    E("b", { textContent: "Колдонуучулар" }), ...d.users.map(u => E("p", {}, `${u.name} · ${u.email} · ${u.balance} сом `, act(u.banned ? "Ачуу" : "Бөгөттөө", () => call(`admin/users/${u.id}/ban`, { banned: !u.banned }, true), "btn soft"))),
-    E("b", { textContent: "Жарыялар" }), ...d.listings.map(l => E("p", {}, `${l.title} · ${l.price} сом · ${l.seller} `, act("Өчүрүү", () => call(`admin/listings/${l.id}/delete`, {}, true), "btn soft"))));
-}
-const css = "position:fixed;z-index:50;padding:14px 18px;border-radius:30px;border:0;color:#fff;font-weight:800;box-shadow:0 8px 24px #0005;";
-document.body.append(E("button", { textContent: "💰 Баланс", style: css + "left:14px;bottom:76px;background:#0b8f5a", onclick: wallet }));
-document.querySelector("footer")?.append(E("a", { textContent: " · Админ", href: "#", onclick: e => { e.preventDefault(); admin(); } }));
-})();
+if(marketUser){nick=marketUser;$('nickname').value=marketUser;$('callNick').textContent=marketUser;connectMarket();}
 </script>
 </body></html>
