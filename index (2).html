@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f3f2fb">
+<title>NURS MARKET ❄ Оюн маркетплейси</title>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--text:#141c5a;--muted:#6f769c;--p:#5265ed;--line:rgba(60,76,170,.13);--sh:0 18px 50px rgba(42,52,130,.1);font-family:"Golos Text","Segoe UI",sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{margin:0;color:var(--text);background:#f3f2fb repeating-linear-gradient(45deg,transparent 0 14px,rgba(70,100,220,.06) 14px 15px);line-height:1.5}
+body.lock{overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}button,select{cursor:pointer}a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid #8d9cff;outline-offset:3px}
+.wrap{width:min(100% - 2rem,92rem);margin-inline:auto}
+.header{position:sticky;top:0;z-index:20;background:rgba(243,242,251,.9);backdrop-filter:blur(20px)}
+.hin{min-height:4.6rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.brand{font-weight:900;font-size:1.15rem}
+.acts,.ca,.fl,.cf,.tabs{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:2.6rem;padding:.5rem 1rem;border:1px solid var(--line);border-radius:.95rem;font-weight:700;background:none}
+.pri{color:#fff;background:linear-gradient(135deg,#7487ff,#4756d8)}
+.lt{background:#fff}.dg{color:#b23855;background:#fff0f3}
+main{padding:1.2rem 0 5rem}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:2rem;align-items:center;padding:clamp(1.6rem,5vw,4.5rem);border-radius:2rem;color:#fff;background:linear-gradient(120deg,#1c2370,#3d4fc8 65%,#6f80f5)}
+h1{margin:0 0 1rem;font-size:clamp(2.3rem,5.2vw,4.6rem);line-height:1.04;letter-spacing:-.05em}
+.tiles,.cats{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.tile,.cat,.cov{display:flex;align-items:flex-end;padding:1rem;color:#fff;font-weight:800;border:0;border-radius:1.3rem;text-align:left}
+.tile{aspect-ratio:4/3}
+.g0{background:linear-gradient(145deg,#ff9a4d,#a8321f)}.g1{background:linear-gradient(145deg,#d6a63a,#5c4310)}
+.g2{background:linear-gradient(145deg,#2f6f9f,#101c33)}.g3{background:linear-gradient(145deg,#e35b6a,#6b1f45)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin:1.2rem 0 2.5rem;padding:1rem;background:#fff;border-radius:1.4rem;box-shadow:var(--sh)}
+.stats b{display:block;font-size:1.4rem}.stats span{color:var(--muted);font-size:.85rem}
+.cats{grid-template-columns:repeat(4,1fr);margin-bottom:2rem}.cat{min-height:8rem}
+input,textarea,select{width:100%;padding:.8rem .9rem;border:1px solid #dcdff2;border-radius:.8rem;background:#fbfbff}
+.bar{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:space-between;margin:1rem 0 1.5rem}
+.sort{width:auto}
+.chip{padding:.5rem .9rem;border:1px solid var(--line);border-radius:.8rem;background:#fff;font-weight:700;font-size:.85rem}
+.chip.on{background:var(--text);color:#fff}
+.grid,.revs{display:grid;grid-template-columns:repeat(auto-fill,minmax(16.5rem,1fr));gap:1.2rem}
+.card,.ic,.rev{background:#fff;border-radius:1.5rem;box-shadow:var(--sh);overflow:hidden;overflow-wrap:anywhere}
+.cov{aspect-ratio:16/10;border-radius:0}
+.cb,.ic,.rev{padding:1.2rem}.cb h3{margin:0}.cb p,.rev p,.hint{color:var(--muted)}
+.price{font-size:1.2rem;font-weight:900;margin-bottom:.8rem}
+.empty{grid-column:1/-1;text-align:center;padding:2.5rem 1rem;color:var(--muted);border:1px dashed #c9cfee;border-radius:1.5rem}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin:3rem 0}
+.star{color:#f5a623}footer{padding:1.5rem 0;color:var(--muted);text-align:center;font-size:.85rem}
+.modal{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:1rem;background:rgba(12,17,55,.55)}
+.modal.open{display:flex}
+.box{width:min(100%,32rem);max-height:92vh;overflow:auto;background:#fff;border-radius:1.6rem;padding:1.5rem}
+.mh{display:flex;justify-content:space-between;align-items:center}
+form{display:grid;gap:.8rem}label{display:grid;gap:.3rem;font-size:.85rem;font-weight:700}
+.msgs{display:flex;flex-direction:column;gap:.5rem;min-height:11rem;max-height:42vh;overflow:auto;padding:.8rem;background:#f6f7ff;border-radius:1rem;margin-bottom:.8rem}
+.m{align-self:flex-end;max-width:85%;padding:.5rem .8rem;background:#e2e6ff;border-radius:.9rem;overflow-wrap:anywhere}
+.cf{flex-wrap:nowrap}.cf input{min-width:0}
+.toast{position:fixed;left:50%;bottom:1.5rem;z-index:60;transform:translateX(-50%);display:none;padding:.8rem 1.2rem;border-radius:.9rem;background:var(--text);color:#fff}
+.toast.show{display:block}
+@media(max-width:900px){.hero,.info{grid-template-columns:1fr}.cats,.stats{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.tiles{display:none}.hm{display:none}}
+/* 2-дизайн */
+.wrap{width:min(100% - 2rem,1480px)}
+.header{border-bottom:1px solid #fff}.hin{min-height:82px}
+.brand{display:flex;align-items:center;gap:11px;letter-spacing:-.05em}
+.mark{display:grid;place-items:center;width:43px;height:43px;color:#fff;border-radius:14px;background:linear-gradient(145deg,#7788ff,#4454d4);box-shadow:0 9px 20px rgba(82,101,237,.28)}
+.btn{transition:transform .2s,box-shadow .2s}.btn:hover{transform:translateY(-2px)}
+.pri{background:linear-gradient(135deg,#7183ff,#4b5bdc);box-shadow:0 10px 22px rgba(82,101,237,.23)}
+.hero{position:relative;overflow:hidden;min-height:385px;border-radius:30px;background:linear-gradient(120deg,#242d83,#485cce 60%,#8794fa);box-shadow:0 25px 60px rgba(54,67,159,.22)}
+.hero:before,.hero:after{content:"";position:absolute;width:350px;height:350px;border:1px solid rgba(255,255,255,.13);border-radius:50%;right:-50px;top:-150px;pointer-events:none}
+.hero:after{width:480px;height:480px;right:-110px;top:-215px}
+.hero>*{position:relative;z-index:1}
+.tiles{transform:rotate(-3deg);gap:13px}.tile{aspect-ratio:auto;min-height:140px;border:1px solid rgba(255,255,255,.25)}.tile:nth-child(even){transform:translateY(20px)}
+.stats{grid-template-columns:repeat(3,1fr);border-radius:22px}
+.card{border-radius:24px;transition:transform .22s,box-shadow .22s}.card:hover{transform:translateY(-5px);box-shadow:0 24px 55px rgba(42,52,130,.15)}
+.cov{aspect-ratio:auto;height:180px}
+.ic{padding:30px}
+@media(max-width:900px){.stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:520px){.wrap .stats{gap:.5rem;font-size:.85rem}.brand{font-size:1rem}.mark{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="header"><div class="wrap hin">
+  <a class="brand" href="#top"><span class="mark">N</span>NURS MARKET</a>
+  <div class="acts">
+    <a class="btn lt hm" id="waTop" target="_blank" rel="noopener">Админге жазуу</a>
+    <button class="btn lt" id="chatBtn">Чаттар</button>
+    <button class="btn pri" id="authBtn">Кирүү</button>
+  </div>
+</div></header>
+
+<main id="top" class="wrap">
+  <section class="hero">
+    <div>
+      <h1>Оюн аккаунтун оңой сатып ал.</h1>
+      <p>Free Fire, PUBG, Steam, Roblox жана башка санарип товарларды карап, сатуучу менен түз сүйлөш.</p>
+      <div class="acts"><button class="btn lt" data-open="add">+ Жарыя кошуу</button><a class="btn" href="#market">Каталог</a></div>
+    </div>
+    <div class="tiles" id="tiles"></div>
+  </section>
+  <section class="stats">
+    <div><b id="sL">0</b><span>Жарыялар</span></div>
+    <div><b>4</b><span>Бөлүмдөр</span></div>
+    <div><b id="sI">0</b><span>ID сурамдары ушул түзмөктө</span></div>
+  </section>
+  <section class="cats" id="cats"></section>
+  <section id="market">
+    <h2>Каталог</h2>
+    <input id="q" type="search" placeholder="Издөө..." aria-label="Издөө">
+    <div class="bar"><div class="fl" id="fl"></div>
+      <select class="sort" id="sort" aria-label="Иреттөө"><option value="new">Жаңылары</option><option value="low">Арзаны</option><option value="high">Кымбаты</option></select></div>
+    <div class="grid" id="grid"></div>
+  </section>
+  <section class="info">
+    <div class="ic"><h3>ID боюнча сурам</h3><p>Оюн ID жөнөтүп, админ менен байланыш.</p>
+      <form id="idForm"><input name="gid" inputmode="numeric" placeholder="Оюн ID" required><button class="btn pri">Жөнөтүү</button></form></div>
+    <div class="ic"><h3>Коопсуздук</h3><p>Аккаунтту текшермейинче акча которбо. Сырсөзүңдү жана SMS кодду эч кимге бербе.</p></div>
+  </section>
+  <h2>Пикирлер</h2>
+  <form id="revForm"><select name="s" aria-label="Баа"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select><textarea name="t" placeholder="Пикириңди жаз" required></textarea><button class="btn pri">Пикир калтыруу</button></form>
+  <div class="revs" id="revs" style="margin-top:1rem"></div>
+</main>
+<footer>© <span id="yr"></span> NURS MARKET</footer>
+
+<div class="modal" id="m-auth"><div class="box"><div class="mh"><h2>Кирүү</h2><button class="btn" data-close>✕</button></div>
+  <form id="authForm"><label>Атың<input name="n" required maxlength="30"></label><button class="btn pri">Кирүү</button></form></div></div>
+<div class="modal" id="m-add"><div class="box"><div class="mh"><h2>Жарыя кошуу</h2><button class="btn" data-close>✕</button></div>
+  <form id="addForm">
+    <label>Аталышы<input name="t" required maxlength="60"></label>
+    <label>Бөлүм<select name="c"></select></label>
+    <label>Баасы (сом)<input name="p" type="number" min="1" required></label>
+    <label>Сүрөттөмө<textarea name="d" maxlength="300"></textarea></label>
+    <button class="btn pri">Жарыялоо</button></form></div></div>
+<div class="modal" id="m-chat"><div class="box"><div class="mh"><h2 id="chatT">Чат</h2><button class="btn" data-close>✕</button></div>
+  <p class="hint">Билдирүүлөр ушул түзмөктө гана сакталат, сатуучуга жетпейт.</p>
+  <div class="msgs" id="msgs"></div>
+  <form id="chatForm" class="cf"><input name="t" placeholder="Билдирүү" required><button class="btn pri">➤</button></form></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const WA='996000000000'; // ← өзүңдүн WhatsApp номериңди жаз
+const C=['Free Fire','PUBG','Steam','Roblox'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('nm_'+k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem('nm_'+k,JSON.stringify(v))}catch(e){}};
+let ads=load('ads',[]),revs=load('revs',[]),ids=load('ids',[]),chats=load('chats',{}),user=load('user',null),cat='Баары',room='Админ';
+
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e.h);e.h=setTimeout(()=>e.classList.remove('show'),2500)}
+function open(n){$('#m-'+n).classList.add('open');document.body.classList.add('lock')}
+function close(){document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));document.body.classList.remove('lock')}
+function chat(r){room=r;$('#chatT').textContent=r;$('#msgs').innerHTML=(chats[r]||[]).map(t=>`<div class="m">${esc(t)}</div>`).join('')||'<p class="hint">Азырынча билдирүү жок.</p>';open('chat')}
+
+function render(){
+  $('#fl').innerHTML=['Баары',...C].map(c=>`<button class="chip ${c===cat?'on':''}" data-cat="${c}">${c}</button>`).join('');
+  const q=$('#q').value.toLowerCase(),s=$('#sort').value;
+  const list=ads.filter(a=>(cat==='Баары'||a.c===cat)&&(a.t+' '+a.d).toLowerCase().includes(q))
+    .sort((a,b)=>s==='low'?a.p-b.p:s==='high'?b.p-a.p:b.id-a.id);
+  $('#grid').innerHTML=list.map(a=>`<article class="card"><div class="cov g${C.indexOf(a.c)}">${a.c}</div><div class="cb"><h3>${esc(a.t)}</h3><p>${esc(a.d)}</p><div class="price">${a.p} сом</div><div class="ca"><button class="btn pri" data-chat="${a.id}">Сатуучуга жазуу</button><button class="btn dg" data-del="${a.id}">Өчүрүү</button></div></div></article>`).join('')||'<div class="empty">Жарыя табылган жок. «Жарыя кошуу» баскычы менен биринчисин кош.</div>';
+  $('#revs').innerHTML=revs.map(r=>`<div class="rev"><b>${esc(r.n)}</b> <span class="star">${'★'.repeat(r.s)}</span><p>${esc(r.t)}</p></div>`).join('');
+  $('#sL').textContent=ads.length;$('#sI').textContent=ids.length;
+  $('#authBtn').textContent=user?user+' · Чыгуу':'Кирүү';
+}
+
+$('#tiles').innerHTML=C.map((c,i)=>`<div class="tile g${i}">${c}</div>`).join('');
+$('#cats').innerHTML=C.map((c,i)=>`<button class="cat g${i}" data-cat="${c}">${c}</button>`).join('');
+$('#addForm').c.innerHTML=C.map(c=>`<option>${c}</option>`).join('');
+$('#waTop').href='https://wa.me/'+WA;$('#yr').textContent=new Date().getFullYear();
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(e.target.classList.contains('modal'))return close();
+  if(!b)return;
+  if(b.dataset.open)open(b.dataset.open);
+  if('close' in b.dataset)close();
+  if(b.dataset.cat){cat=b.dataset.cat;render();if(b.classList.contains('cat'))$('#market').scrollIntoView()}
+  if(b.dataset.chat){const a=ads.find(x=>x.id==b.dataset.chat);chat(a.t)}
+  if(b.dataset.del){ads=ads.filter(x=>x.id!=b.dataset.del);save('ads',ads);render();toast('Жарыя өчүрүлдү')}
+  if(b.id==='chatBtn')chat('Админ');
+  if(b.id==='authBtn'){if(user){user=null;save('user',user);render()}else open('auth')}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+$('#q').oninput=$('#sort').onchange=render;
+
+const on=(id,fn)=>$(id).addEventListener('submit',e=>{e.preventDefault();const f=e.target;fn(Object.fromEntries(new FormData(f)));f.reset();render()});
+on('#authForm',d=>{user=d.n.trim();save('user',user);close()});
+on('#addForm',d=>{ads.push({...d,p:+d.p,id:Date.now()});save('ads',ads);close();toast('Жарыя жарыяланды')});
+on('#revForm',d=>{revs.unshift({n:user||'Конок',s:+d.s,t:d.t});save('revs',revs);toast('Пикир кошулду')});
+on('#idForm',d=>{ids.push(d.gid);save('ids',ids);window.open('https://wa.me/'+WA+'?text='+encodeURIComponent('Оюн ID: '+d.gid),'_blank')});
+on('#chatForm',d=>{(chats[room]=chats[room]||[]).push(d.t);save('chats',chats);chat(room)});
+render();
+</script>
+</body>
+</html>
