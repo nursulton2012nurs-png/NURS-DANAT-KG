@@ -125,7 +125,7 @@ form{display:grid;gap:.8rem}label{display:grid;gap:.3rem;font-size:.85rem;font-w
 <footer>© <span id="yr"></span> NURS MARKET</footer>
 
 <div class="modal" id="m-auth"><div class="box"><div class="mh"><h2>Кирүү</h2><button class="btn" data-close>✕</button></div>
-  <form id="authForm"><label>Атың<input name="n" required maxlength="30"></label><button class="btn pri">Кирүү</button></form></div></div>
+  <form id="authForm"><label>Логин<input name="n" required minlength="3" maxlength="40" autocomplete="username"></label><label>Сырсөз<input name="pw" type="password" required minlength="6" maxlength="72" autocomplete="current-password"></label><button class="btn pri" value="login">Кирүү</button><button class="btn" value="register">Катталуу</button></form></div></div>
 <div class="modal" id="m-add"><div class="box"><div class="mh"><h2>Жарыя кошуу</h2><button class="btn" data-close>✕</button></div>
   <form id="addForm">
     <label>Аталышы<input name="t" required maxlength="60"></label>
@@ -134,12 +134,13 @@ form{display:grid;gap:.8rem}label{display:grid;gap:.3rem;font-size:.85rem;font-w
     <label>Сүрөттөмө<textarea name="d" maxlength="300"></textarea></label>
     <button class="btn pri">Жарыялоо</button></form></div></div>
 <div class="modal" id="m-chat"><div class="box"><div class="mh"><h2 id="chatT">Чат</h2><button class="btn" data-close>✕</button></div>
-  <p class="hint">Билдирүүлөр ушул түзмөктө гана сакталат, сатуучуга жетпейт.</p>
+  <p class="hint" id="chatH"></p>
   <div class="msgs" id="msgs"></div>
   <form id="chatForm" class="cf"><input name="t" placeholder="Билдирүү" required><button class="btn pri">➤</button></form></div></div>
 <div class="modal" id="m-info"><div class="box"><div class="mh"><h2 id="infoT"></h2><button class="btn" data-close>✕</button></div><p id="infoP"></p></div></div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.8.1/socket.io.min.js"></script>
 <script>
 const WA='996000000000'; // ← өзүңдүн WhatsApp номериңди жаз
 const C=['Free Fire','PUBG','Steam','Roblox'];
@@ -152,7 +153,35 @@ let ads=load('ads',[]),revs=load('revs',[]),ids=load('ids',[]),chats=load('chats
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e.h);e.h=setTimeout(()=>e.classList.remove('show'),2500)}
 function open(n){$('#m-'+n).classList.add('open');document.body.classList.add('lock')}
 function close(){document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));document.body.classList.remove('lock')}
-function chat(r){room=r;$('#chatT').textContent=r;$('#msgs').innerHTML=(chats[r]||[]).map(t=>`<div class="m">${esc(t)}</div>`).join('')||'<p class="hint">Азырынча билдирүү жок.</p>';open('chat')}
+const API='https://nurs-danat-kg-1.onrender.com';
+let sock,gen=[],ai=[];
+function connect(){
+  if(sock||!window.io)return;
+  sock=io(API);
+  const show=()=>{if(room==='Жалпы чат')draw()};
+  sock.on('history',h=>{gen=[...h];show()});
+  sock.on('msg',m=>{gen.push(m);show()});
+  sock.on('connect',()=>{if(room==='Жалпы чат')$('#chatH').textContent='🟢 Серверге туташты'});
+  sock.on('connect_error',()=>{$('#chatH').textContent='Сервер ойгонууда же туташуу жок, күтө тур…'});
+}
+function draw(){
+  const list=room==='Жалпы чат'?gen.map(m=>m.name+': '+m.text):room==='AI жардамчы'?ai:chats[room]||[];
+  const box=$('#msgs');
+  box.innerHTML=list.map(t=>`<div class="m">${esc(t)}</div>`).join('')||'<p class="hint">Азырынча билдирүү жок.</p>';
+  box.scrollTop=box.scrollHeight;
+}
+function chat(r){
+  room=r;$('#chatT').textContent=r;
+  $('#chatH').textContent=r==='Жалпы чат'?(sock?.connected?'🟢 Серверге туташты':'Серверге туташууда…'):r==='AI жардамчы'?'Жоопту сервердеги AI берет.':'Билдирүүлөр ушул түзмөктө гана сакталат, сатуучуга жетпейт.';
+  if(r==='Жалпы чат')connect();
+  draw();open('chat');
+}
+async function post(path,body){
+  const res=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok||data.error)throw new Error(data.error||data.message||'Сервер катасы');
+  return data;
+}
 
 function render(){
   $('#fl').innerHTML=['Баары',...C].map(c=>`<button class="chip ${c===cat?'on':''}" data-cat="${c}">${c}</button>`).join('');
@@ -180,20 +209,39 @@ document.addEventListener('click',e=>{
   if(b.dataset.chat){const a=ads.find(x=>x.id==b.dataset.chat);chat(a.t)}
   if(b.dataset.del){ads=ads.filter(x=>x.id!=b.dataset.del);save('ads',ads);render();toast('Жарыя өчүрүлдү')}
   if(b.id==='chatBtn')chat('Админ');
-  if(b.id==='authBtn'){if(user){user=null;save('user',user);render()}else open('auth')}
+  if(b.id==='authBtn'){if(user){user=null;save('user',user);save('token',null);render()}else open('auth')}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 $('#q').oninput=$('#sort').onchange=render;
 
 const on=(id,fn)=>$(id).addEventListener('submit',e=>{e.preventDefault();const f=e.target;fn(Object.fromEntries(new FormData(f)));f.reset();render()});
-on('#authForm',d=>{user=d.n.trim();save('user',user);close()});
+$('#authForm').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target;
+  try{
+    const r=await post('/api/auth/'+(e.submitter?.value||'login'),{login:f.n.value.trim(),password:f.pw.value});
+    user=r.name;save('user',user);save('token',r.token);f.reset();close();render();toast('Кош келдиң, '+r.name);
+  }catch(err){toast(err instanceof TypeError?'Серверге туташкан жок':err.message)}
+});
 on('#addForm',d=>{ads.push({...d,p:+d.p,id:Date.now()});save('ads',ads);close();toast('Жарыя жарыяланды')});
 on('#revForm',d=>{revs.unshift({n:user||'Конок',s:+d.s,t:d.t});save('revs',revs);toast('Пикир кошулду')});
 on('#idForm',d=>{ids.push(d.gid);save('ids',ids);window.open('https://wa.me/'+WA+'?text='+encodeURIComponent('Оюн ID: '+d.gid),'_blank')});
-on('#chatForm',d=>{(chats[room]=chats[room]||[]).push(d.t);save('chats',chats);chat(room)});
-const F={orders:['Заказдар','Азырынча заказ жок. Заказ берүү сервер кошулгандан кийин иштейт.'],notes:['Уведомление','Азырынча уведомление жок.'],cup:['Турнирлер','Азырынча турнир жарыяланган жок.'],admin:['Админ панель','Сервер жана админ катары кирүү кошулгандан кийин ачылат.'],ai:['AI жардамчы','AI жардамчы сервер аркылуу кошулат.']};
+$('#chatForm').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,t=f.t.value.trim();if(!t)return;
+  if(room==='Жалпы чат'){
+    if(!user)return toast('Адегенде кир');
+    if(!sock?.connected)return toast('Сервер туташа элек');
+    sock.emit('msg',{name:user,text:t},r=>{if(r.error)toast(r.error);else f.reset()});
+  }else if(room==='AI жардамчы'){
+    f.reset();ai.push('Сен: '+t);draw();
+    try{ai.push('AI: '+(await post('/api/ai/chat',{message:t})).reply)}catch(err){ai.push('Ката: '+err.message)}
+    if(room==='AI жардамчы')draw();
+  }else{(chats[room]=chats[room]||[]).push(t);save('chats',chats);f.reset();draw()}
+});
+if(user&&!load('token',null)){user=null;save('user',null)}
+const F={orders:['Заказдар','Азырынча заказ жок. Заказ берүү сервер кошулгандан кийин иштейт.'],notes:['Уведомление','Азырынча уведомление жок.'],cup:['Турнирлер','Азырынча турнир жарыяланган жок.'],admin:['Админ панель','Сервер жана админ катары кирүү кошулгандан кийин ачылат.']};
 document.querySelector('.menu').addEventListener('click',e=>{
   const k=e.target.closest('button')?.dataset.f;if(!k)return;
+  if(k==='ai')return chat('AI жардамчы');
   if(k==='gen')return chat('Жалпы чат');
   if(k==='dm')return chat('Жеке чат');
   if(k==='report')return void window.open('https://wa.me/'+WA+'?text='+encodeURIComponent('Даттануу: '),'_blank');
